@@ -8,7 +8,7 @@ import { MCP_RELEASE } from "./src/mcpInstall.mjs";
 
 // Product examples and human-readable support summaries were reviewed against this release.
 // Updating the installer descriptor requires re-reviewing that editorial copy too.
-if (MCP_RELEASE.version !== "1.21.8" || MCP_RELEASE.sha256 !== "caa042a10de6e63de0a50825bbd9d9b76b6cea1119eca4ac44c6731ceac573bc") throw new Error("Review ProductPage and customer procedures against the new MCP release before publishing");
+if (MCP_RELEASE.version !== "1.21.10" || MCP_RELEASE.sha256 !== "3000c2b2fd51d5197a22cf5fb1452f9707b7fa700d1e9308ecbcfe17ad7e6127") throw new Error("Review ProductPage and customer procedures against the new MCP release before publishing");
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const destination = new URL("./dist/", import.meta.url);
