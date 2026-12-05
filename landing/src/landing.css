@@ -4,6 +4,12 @@
   --paper: #f5f5f5;
   --orange: #f06a43;
   --muted: #b3b3b3;
+  --reading-surface: #f8f7f3;
+  --reading-ink: #1c1917;
+  --reading-muted: #55504b;
+  --reading-line: #cfccc4;
+  --gutter: clamp(20px, 5vw, 64px);
+  --rail-edge: max(var(--gutter), calc((100% - 72rem) / 2));
 }
 * {
   box-sizing: border-box;
@@ -63,7 +69,7 @@ video {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  padding: 0 4vw;
+  padding: 0 var(--rail-edge);
   position: absolute;
   top: 0;
   left: 0;
@@ -147,16 +153,8 @@ video {
   letter-spacing: 1.6px;
   margin: 0 0 24px;
 }
-.live-dot {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--orange);
-  margin-right: 7px;
-}
 .section {
-  padding: 120px 8vw;
+  padding: 88px var(--rail-edge);
 }
 .micro {
   font-size: 12px;
@@ -203,9 +201,9 @@ video {
 .intro-copy {
   position: absolute;
   top: 117px;
-  left: 0;
-  right: 0;
-  text-align: center;
+  left: var(--rail-edge);
+  right: var(--rail-edge);
+  text-align: left;
   z-index: 3;
   pointer-events: none;
   opacity: clamp(0, calc(1 - var(--open) * 3), 1);
@@ -217,10 +215,12 @@ video {
   margin-bottom: 18px;
 }
 .intro-copy h1 {
-  font-size: clamp(36px, 4.8vw, 80px);
+  font-size: clamp(36px, 4vw, 58px);
   line-height: 1.14;
   font-weight: 650;
-  letter-spacing: -3.5px;
+  letter-spacing: -0.045em;
+  word-break: keep-all;
+  text-wrap: balance;
   margin: 0;
 }
 .intro-copy h1 em {
@@ -228,6 +228,9 @@ video {
   color: #a5a5a5;
 }
 .intro-sub {
+  max-width: 36rem;
+  line-height: 1.55;
+  word-break: keep-all;
   font-size: 16px;
   letter-spacing: -0.2px;
   color: #c7c7c7;
@@ -445,58 +448,59 @@ video {
   list-style: none;
 }
 .manifesto {
-  background: var(--paper);
-  color: var(--ink);
-  padding-top: 145px;
-  padding-bottom: 90px;
-}
-.manifesto .eyebrow {
-  color: #696969;
+  background: var(--reading-surface);
+  color: var(--reading-ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(40px, 7vw, 96px);
+  row-gap: 32px;
+  align-items: start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .manifesto h2 {
-  font-size: clamp(34px, 5.9vw, 86px);
-  font-weight: 600;
+  max-width: 15em;
+  font-size: clamp(30px, 3vw, 42px);
   line-height: 1.2;
-  letter-spacing: -4px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
   margin: 0;
 }
-.manifesto h2 span {
-  color: #7e7e7e;
-}
-.manifesto-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 25px;
-  margin-top: 40px;
-}
-.manifesto-bottom > p {
+.manifesto p {
+  color: var(--reading-muted);
+  max-width: 36rem;
   font-size: 16px;
-  line-height: 1.9;
-  color: #5e5e5e;
+  line-height: 1.65;
+  margin: 16px 0 0;
+}
+.connection-routes > div {
+  border-top: 1px solid var(--reading-line);
+  padding: 24px 0;
+}
+.connection-routes > div:last-child { padding-bottom: 0; }
+.connection-routes h3 {
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
   margin: 0;
 }
-.workflow-line {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 1px solid #c4c4c4;
-  padding-top: 30px;
-  margin-top: 65px;
-  font-size: clamp(12px, 1.5vw, 22px);
-  letter-spacing: -0.5px;
-}
-.workflow-line i {
-  font-style: normal;
-  color: #c25332;
+.connection-routes p { margin: 8px 0 12px; }
+.connection-routes .button { background: #b9431c; color: white; }
+.connection-routes .button:hover { background: #a63b18; color: white !important; }
+.connection-routes .text-link:hover { color: #a63b18; }
+.manifesto a:focus-visible { outline-color: #a63b18; }
+@media (max-width: 899px) {
+  .manifesto { grid-template-columns: minmax(0, 1fr); }
 }
 .refine-section {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 9vw;
   align-items: center;
-  background: #e0e0e0;
-  color: #252525;
+  background: var(--reading-surface);
+  color: var(--reading-ink);
+  border-top: 1px solid var(--reading-line);
   padding-top: 80px;
   padding-bottom: 125px;
   overflow: hidden;
@@ -726,7 +730,7 @@ video {
   text-decoration: underline;
 }
 .footer {
-  padding: 60px 8vw 30px;
+  padding: 60px var(--rail-edge) 30px;
   border-top: 1px solid #ffffff1a;
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -808,9 +812,7 @@ dialog::backdrop {
   .intro-copy {
     top: 130px;
   }
-  .intro-copy h1 {
-    font-size: 78px;
-  }
+
 }
 @media (max-width: 1050px) {
   .nav nav {
@@ -843,7 +845,7 @@ dialog::backdrop {
   .nav {
     height: auto;
     grid-template-columns: auto 1fr;
-    padding: 4px 6vw;
+    padding: 4px var(--rail-edge);
   }
   .wordmark {
     font-size: 32px;
@@ -876,7 +878,6 @@ dialog::backdrop {
   }
   .intro-copy {
     top: 119px;
-    padding: 0 6vw;
     text-align: left;
   }
   .intro-copy h1 {
@@ -952,33 +953,7 @@ dialog::backdrop {
     font-size: 12px;
   }
   .section {
-    padding: 78px 7vw;
-  }
-  .manifesto h2 {
-    font-size: 36px;
-    line-height: 1.2;
-    letter-spacing: -1.8px;
-  }
-  .manifesto .eyebrow {
-    font-size: 12px;
-    line-height: 1.7;
-    letter-spacing: 1px;
-  }
-  .manifesto-bottom {
-    display: block;
-    margin-top: 26px;
-  }
-  .manifesto-bottom p {
-    font-size: 16px;
-    line-height: 1.9;
-  }
-  .manifesto-bottom .text-link {
-    margin-top: 26px;
-  }
-  .workflow-line {
-    font-size: 12px;
-    margin-top: 35px;
-    padding-top: 22px;
+    padding: 56px var(--rail-edge);
   }
   .refine-section {
     display: flex;
@@ -1036,7 +1011,7 @@ dialog::backdrop {
   }
   .footer {
     grid-template-columns: 1fr 1fr;
-    padding: 45px 7vw 25px;
+    padding: 45px var(--rail-edge) 25px;
     gap: 28px;
   }
   .footer > div {
@@ -1073,7 +1048,7 @@ dialog::backdrop {
   gap: 16px;
   height: auto;
   min-height: 0;
-  padding: 112px 6vw 24px;
+  padding: 112px var(--rail-edge) 24px;
   --open: 0 !important;
 }
 .reduced-motion .intro-copy,
@@ -1084,7 +1059,7 @@ dialog::backdrop {
   transform: none;
   opacity: 1;
 }
-.reduced-motion .intro-copy { padding: 0; text-align: center; }
+.reduced-motion .intro-copy { width: 100%; padding: 0; text-align: left; }
 .reduced-motion #three-stage { display: none; }
 .reduced-motion .film-viewport { width: min(100%, 800px); }
 .reduced-motion .stage-caption,

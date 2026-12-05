@@ -69,3 +69,40 @@ test("reduced motion keeps the film controls and keyboard return path", async ()
     assert.ok(await page.locator(".accessible-story").evaluate(el => el.offsetHeight > 100));
   } finally { await page.close(); }
 });
+
+for (const width of [320, 375, 768, 1440]) {
+  test(`online connection guidance uses the same rail and exposes real destinations at ${width}px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    try {
+      await page.goto(origin);
+      const section = page.locator("#workflow");
+      const link = page.locator('header nav a[href="#workflow"]');
+      assert.equal(await link.count(), 1, "connection information is reachable from the first screen");
+      await link.focus();
+      await page.keyboard.press("Enter");
+      assert.equal(new URL(page.url()).hash, "#workflow");
+      const connect = section.getByRole("link", { name: "Studio에서 연결 관리" });
+      const api = section.getByRole("link", { name: "릴리스 정보 보기 (JSON)" });
+      assert.equal(await connect.getAttribute("href"), "https://studio.hi-ob.com/mcp");
+      assert.equal(await api.getAttribute("href"), "https://studio.hi-ob.com/api/mcp/install");
+      assert.equal(await section.locator('a.button').count(), 1);
+      assert.equal(await page.locator('main a[href="/help/install"]').count(), 0);
+      const geometry = await section.evaluate(el => {
+        const heading = el.querySelector("h2");
+        const routes = el.querySelector(".connection-routes");
+        const rect = routes.getBoundingClientRect(), h = heading.getBoundingClientRect();
+        const hero = document.querySelector(".intro-copy h1").getBoundingClientRect();
+        return { background: getComputedStyle(el).backgroundColor,
+          railOffset: Math.abs(h.x - hero.x), columnGap: rect.x - h.right,
+          rowGap: rect.top - h.bottom, overflow: document.documentElement.scrollWidth - innerWidth,
+          readingWidth: el.querySelector("p").getBoundingClientRect().width };
+      });
+      assert.equal(geometry.background, "rgb(248, 247, 243)");
+      assert.ok(geometry.railOffset <= 2, "hero and content share the same left edge");
+      assert.ok(geometry.readingWidth <= 620, "reading line is bounded");
+      assert.equal(geometry.overflow, 0);
+      if (width >= 900) assert.ok(geometry.columnGap >= 24, "routes sit beside the introduction");
+      else assert.ok(geometry.rowGap >= 16, "routes follow the introduction on small screens");
+    } finally { await page.close(); }
+  });
+}
