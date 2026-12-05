@@ -35,5 +35,9 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run public:test
+      - run: npx playwright-core install --with-deps --only-shell chromium
+      - run: |
+          node scripts/preview-public.mjs &
+          npm run landing:test-ui
       - run: npx eslint help-center/src/*.jsx help-center/src/*.mjs help-center/*.mjs scripts/check-public-site.mjs scripts/preview-public.mjs landing/src/*.mjs landing/src/landing.js landing/*.test.mjs
       - run: npm run help:release-check

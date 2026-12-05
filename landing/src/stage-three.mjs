@@ -12,7 +12,6 @@ import {
   SRGBColorSpace,
   LinearFilter,
 } from "three";
-import { frameLayout } from "./scroll-scene.mjs";
 
 export async function createStage({ container, video, onFail, onReady }) {
   const renderer = new WebGLRenderer({
@@ -104,7 +103,7 @@ export async function createStage({ container, video, onFail, onReady }) {
       screen.geometry = new PlaneGeometry(aspect, 1);
       chassis.geometry = new BoxGeometry(aspect + 0.016, 1 + 0.016, 0.016);
     }
-    const layout = frameLayout(width, height, state.open, aspect);
+    const layout = state.layout;
     const frameHeight = layout.width / aspect;
     screenGroup.scale.setScalar(frameHeight / unit);
     screenGroup.position.set(0, (height / 2 - layout.y) / unit, 0);
