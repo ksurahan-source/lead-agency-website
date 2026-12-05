@@ -60,9 +60,9 @@ video {
 }
 .nav {
   height: 84px;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
   padding: 0 4vw;
   position: absolute;
   top: 0;
@@ -93,10 +93,18 @@ video {
   display: flex;
   align-items: center;
   gap: 28px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .nav nav {
+  justify-self: center;
   color: #c2c2c2;
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 .nav a:hover {
   color: #fff;
@@ -112,8 +120,9 @@ video {
   background: var(--orange);
   color: #171717;
   border: 0;
-  border-radius: 30px;
-  padding: 18px 24px;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 16px 24px;
   font-size: 14px;
   font-weight: 700;
   transition:
@@ -126,15 +135,15 @@ video {
   color: #171717 !important;
 }
 .button.small {
-  padding: 12px 18px;
-  font-size: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
   gap: 24px;
 }
 .button span {
   font-size: 19px;
 }
 .eyebrow {
-  font: 500 10px/1.5 monospace;
+  font: 500 12px/1.5 monospace;
   letter-spacing: 1.6px;
   margin: 0 0 24px;
 }
@@ -150,14 +159,16 @@ video {
   padding: 120px 8vw;
 }
 .micro {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
 }
 .text-link {
-  font-size: 13px;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 7px;
-  display: inline-block;
+  font-size: 14px;
+  min-height: 44px;
+  text-underline-offset: 5px;
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
 }
 .text-link:hover {
   color: var(--orange);
@@ -202,7 +213,7 @@ video {
 }
 .intro-copy .eyebrow {
   color: #c0c0c0;
-  font-size: 9px;
+  font-size: 12px;
   margin-bottom: 18px;
 }
 .intro-copy h1 {
@@ -217,7 +228,7 @@ video {
   color: #a5a5a5;
 }
 .intro-sub {
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: -0.2px;
   color: #c7c7c7;
   margin-top: 18px;
@@ -236,7 +247,7 @@ video {
   overflow: hidden;
   box-shadow: 0 40px 85px #0005;
   z-index: 1;
-  background: #ebebeb;
+  background: #202020;
 }
 .film-viewport > img,
 .film-viewport picture,
@@ -287,7 +298,7 @@ video {
   transform: translateY(calc((1 - var(--open)) * 10px));
 }
 .chapter-count {
-  font: 10px monospace;
+  font: 12px monospace;
   color: var(--orange);
   white-space: nowrap;
 }
@@ -299,12 +310,12 @@ video {
 }
 .stage-note {
   margin-left: auto;
-  font-size: 9px;
+  font-size: 12px;
   color: #b8b8b8;
 }
 .cinema-bottom {
   position: absolute;
-  bottom: 55px;
+  bottom: 76px;
   left: 4vw;
   right: 4vw;
   display: flex;
@@ -317,7 +328,7 @@ video {
   display: flex;
   gap: 15px;
   align-items: center;
-  font: 8px/1.6 monospace;
+  font: 12px/1.5 monospace;
   letter-spacing: 1.4px;
   color: #bdbdbd;
   max-width: 165px;
@@ -338,10 +349,13 @@ video {
   padding-bottom: 15px;
 }
 .chapters button {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
   background: none;
   border: 0;
   color: #b3b3b3;
-  font-size: 12px;
+  font-size: 14px;
   padding: 10px 0;
   display: flex;
   align-items: center;
@@ -349,7 +363,7 @@ video {
   white-space: nowrap;
 }
 .chapters button > span {
-  font: 8px monospace;
+  font: 12px monospace;
   color: #a1a1a1;
 }
 .chapters button[aria-current] {
@@ -377,6 +391,7 @@ video {
   transform-origin: left;
 }
 .film-watch {
+  min-height: 44px;
   background: #ffffff08;
   border: 1px solid #ffffff3b;
   border-radius: 30px;
@@ -384,7 +399,7 @@ video {
   align-items: center;
   gap: 10px;
   padding: 13px 17px;
-  font-size: 11px;
+  font-size: 14px;
   transition: background 0.2s;
 }
 .film-watch:hover {
@@ -400,10 +415,11 @@ video {
   align-items: center;
   z-index: 5;
   color: #aaaaaa;
-  font: 9px monospace;
+  font: 12px monospace;
 }
 .motion-toggle {
-  font-size: 10px;
+  min-height: 44px;
+  font-size: 14px;
   background: none;
   border: 0;
   color: #bdbdbd;
@@ -455,7 +471,7 @@ video {
   margin-top: 40px;
 }
 .manifesto-bottom > p {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.9;
   color: #5e5e5e;
   margin: 0;
@@ -487,7 +503,7 @@ video {
 }
 .refine-copy .eyebrow {
   color: #5f5f5f;
-  font-size: 9px;
+  font-size: 12px;
 }
 .refine-copy h2 {
   font-size: clamp(32px, 3.7vw, 58px);
@@ -500,7 +516,7 @@ video {
   font-style: normal;
 }
 .refine-copy > p:not(.eyebrow) {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.8;
   color: #626262;
   margin: 30px 0;
@@ -623,8 +639,8 @@ video {
   margin: 9px 0 18px;
 }
 .start-section {
-  background: #f0754d;
-  color: #1d1d1d;
+  background: #202020;
+  color: var(--paper);
   position: relative;
   overflow: hidden;
 }
@@ -636,7 +652,7 @@ video {
   margin: 0;
 }
 .start-section h2 span {
-  color: #773621;
+  color: var(--paper);
 }
 .start-bottom {
   display: flex;
@@ -649,16 +665,8 @@ video {
   font-size: 16px;
   line-height: 1.8;
 }
-.button.light {
-  background: #222222;
-  color: #efefef;
-}
-.button.light:hover {
-  background: #353535;
-  color: #fff !important;
-}
 .start-steps {
-  border-top: 1px solid #2828284a;
+  border-top: 1px solid rgb(255 255 255 / 25%);
   margin-top: 45px;
   padding-top: 25px;
   display: flex;
@@ -667,10 +675,10 @@ video {
 }
 .start-steps i {
   font-style: normal;
-  color: #67482e;
+  color: var(--muted);
 }
 .start-section .micro {
-  color: #2c2c2c;
+  color: var(--muted);
   margin: 25px 0 0;
 }
 .faq {
@@ -692,7 +700,7 @@ video {
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   padding: 24px 0;
   cursor: pointer;
@@ -708,7 +716,7 @@ video {
   transform: rotate(45deg);
 }
 .faq details p {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.9;
   color: #b9b9b9;
   margin: 0;
@@ -746,7 +754,7 @@ video {
 }
 .footer > small {
   grid-column: 1/-1;
-  font: 8px monospace;
+  font: 12px monospace;
   letter-spacing: 1px;
   color: #979797;
   padding-top: 30px;
@@ -778,20 +786,22 @@ dialog::backdrop {
   margin: 0;
 }
 .dialog-head button {
+  min-height: 44px;
   background: none;
   border: 1px solid #ffffff45;
   padding: 8px 12px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 14px;
 }
 #full-video {
   max-height: 75svh;
   width: 100%;
-  background: #111;
+  background: #202020;
+  object-fit: contain;
 }
 .dialog-note {
   color: #b4b4b4;
-  font-size: 10px;
+  font-size: 12px;
   margin: 15px 0 0;
 }
 @media (min-width: 1800px) {
@@ -826,13 +836,14 @@ dialog::backdrop {
     letter-spacing: -2.5px;
   }
   .film-watch {
-    font-size: 10px;
+    font-size: 14px;
   }
 }
 @media (max-width: 699px) {
   .nav {
-    height: 72px;
-    padding: 0 6vw;
+    height: auto;
+    grid-template-columns: auto 1fr;
+    padding: 4px 6vw;
   }
   .wordmark {
     font-size: 32px;
@@ -841,20 +852,27 @@ dialog::backdrop {
     width: 14px;
     height: 14px;
   }
-  .nav nav,
-  .login {
-    display: none;
+  .nav nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .nav-actions {
+    justify-self: end;
+    gap: 8px;
   }
   .button.small {
-    font-size: 11px;
+    font-size: 14px;
     padding: 11px 14px;
-    gap: 15px;
+    gap: 8px;
   }
   .cinema {
     height: 1000svh;
   }
   .cinema-stage {
-    min-height: 580px;
+    min-height: 550px;
   }
   .intro-copy {
     top: 119px;
@@ -867,20 +885,19 @@ dialog::backdrop {
     letter-spacing: -1.7px;
   }
   .intro-copy .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1px;
   }
   .mobile-break {
     display: block;
   }
   .intro-sub {
-    font-size: 11px;
+    font-size: 16px;
     line-height: 1.7;
     margin-top: 16px;
   }
   .film-viewport {
-    width: 91vw;
-    top: 54%;
+    width: var(--film-width, 91vw);
   }
   .stage-caption {
     top: 128px;
@@ -896,12 +913,12 @@ dialog::backdrop {
     letter-spacing: -0.5px;
   }
   .chapter-count {
-    font-size: 9px;
+    font-size: 12px;
   }
   .cinema-bottom {
     left: 6vw;
     right: 6vw;
-    bottom: 60px;
+    bottom: 88px;
     display: flex;
     flex-wrap: wrap;
     gap: 25px;
@@ -909,20 +926,21 @@ dialog::backdrop {
   }
   .chapters {
     width: 100%;
-    justify-content: space-between;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(44px, 1fr));
+    gap: 4px;
     order: 1;
   }
   .chapters button {
-    font-size: 11px;
+    font-size: 14px;
   }
   .chapters button span {
-    font-size: 7px;
+    font-size: 12px;
   }
   .film-watch {
     order: 0;
     padding: 12px 18px;
-    font-size: 11px;
+    font-size: 14px;
   }
   .stage-utilities {
     left: 6vw;
@@ -931,7 +949,7 @@ dialog::backdrop {
   .media-status {
     bottom: 155px;
     padding: 0 6vw;
-    font-size: 10px;
+    font-size: 12px;
   }
   .section {
     padding: 78px 7vw;
@@ -942,7 +960,7 @@ dialog::backdrop {
     letter-spacing: -1.8px;
   }
   .manifesto .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
     line-height: 1.7;
     letter-spacing: 1px;
   }
@@ -951,14 +969,14 @@ dialog::backdrop {
     margin-top: 26px;
   }
   .manifesto-bottom p {
-    font-size: 12px;
+    font-size: 16px;
     line-height: 1.9;
   }
   .manifesto-bottom .text-link {
     margin-top: 26px;
   }
   .workflow-line {
-    font-size: 10px;
+    font-size: 12px;
     margin-top: 35px;
     padding-top: 22px;
   }
@@ -980,7 +998,7 @@ dialog::backdrop {
     font-size: 39px;
   }
   .refine-copy > p:not(.eyebrow) {
-    font-size: 13px;
+    font-size: 16px;
     margin: 24px 0;
   }
   .start-section h2 {
@@ -992,17 +1010,17 @@ dialog::backdrop {
     margin-top: 25px;
   }
   .start-bottom p {
-    font-size: 14px;
+    font-size: 16px;
     margin-bottom: 28px;
   }
   .start-steps {
     gap: 13px;
-    font-size: 10px;
+    font-size: 12px;
     margin-top: 32px;
     padding-top: 22px;
   }
   .start-section .micro {
-    font-size: 10px;
+    font-size: 12px;
   }
   .faq {
     display: block;
@@ -1011,10 +1029,10 @@ dialog::backdrop {
     margin-bottom: 30px;
   }
   .faq summary {
-    font-size: 13px;
+    font-size: 14px;
   }
   .faq details p {
-    font-size: 12px;
+    font-size: 16px;
   }
   .footer {
     grid-template-columns: 1fr 1fr;
@@ -1031,7 +1049,7 @@ dialog::backdrop {
     font-size: 8px;
   }
   .footer > small {
-    font-size: 7px;
+    font-size: 12px;
     line-height: 1.8;
     padding-top: 20px;
   }
@@ -1042,30 +1060,33 @@ dialog::backdrop {
     font-size: 12px;
   }
   .dialog-head button {
-    font-size: 10px;
+    font-size: 14px;
   }
 }
 .reduced-motion .cinema {
   height: auto;
 }
 .reduced-motion .cinema-stage {
-  height: 850px;
-  min-height: 0;
   position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  height: auto;
+  min-height: 0;
+  padding: 112px 6vw 24px;
   --open: 0 !important;
 }
-.reduced-motion .intro-copy {
-  opacity: 1;
+.reduced-motion .intro-copy,
+.reduced-motion .film-viewport,
+.reduced-motion .cinema-bottom,
+.reduced-motion .stage-utilities {
+  position: static;
   transform: none;
-}
-.reduced-motion #three-stage {
-  display: none;
-}
-.reduced-motion .film-viewport {
   opacity: 1;
-  width: min(85vw, 800px);
-  top: 490px;
 }
+.reduced-motion .intro-copy { padding: 0; text-align: center; }
+.reduced-motion #three-stage { display: none; }
+.reduced-motion .film-viewport { width: min(100%, 800px); }
 .reduced-motion .stage-caption,
 .reduced-motion .chapters,
 .reduced-motion .scroll-cue {
@@ -1087,7 +1108,7 @@ dialog::backdrop {
   border-top: 1px solid #ffffff22;
 }
 .accessible-story li > span {
-  font: 9px monospace;
+  font: 12px monospace;
   color: var(--orange);
 }
 .accessible-story h2 {
@@ -1096,7 +1117,7 @@ dialog::backdrop {
   font-weight: 500;
 }
 .accessible-story p {
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.8;
   color: #b3b3b3;
 }
@@ -1109,13 +1130,7 @@ dialog::backdrop {
   transform: none;
 }
 @media (max-width: 699px) {
-  .reduced-motion .cinema-stage {
-    height: 700px;
-  }
-  .reduced-motion .film-viewport {
-    top: 405px;
-    width: 91vw;
-  }
+  .reduced-motion .film-viewport { width: min(100%, 480px); }
   .reduced-motion .accessible-story {
     grid-template-columns: 1fr;
     padding: 35px 7vw 60px;
@@ -1148,7 +1163,7 @@ dialog::backdrop {
   }
   .intro-sub {
     margin-top: 10px;
-    font-size: 11px;
+    font-size: 16px;
   }
 }
 .stage-cta {
@@ -1188,11 +1203,12 @@ dialog::backdrop {
   gap: 18px;
 }
 .scene-controls button {
+  min-height: 44px;
   background: none;
   border: 0;
   padding: 7px 0;
   color: #ddd;
-  font-size: 11px;
+  font-size: 14px;
 }
 .scene-controls button:disabled {
   opacity: 0.4;
@@ -1216,18 +1232,18 @@ dialog::backdrop {
     gap: 14px;
   }
   .scene-controls button {
-    font-size: 10px;
+    font-size: 14px;
   }
 }
 @media (max-width: 699px) {
   .film-viewport {
     aspect-ratio: var(--film-aspect, 1);
-    top: 52%;
+    top: var(--film-top, 52%);
   }
 }
 @media (max-width: 699px) and (max-height: 760px) {
   .intro-copy {
-    top: 95px;
+    top: 110px;
   }
   .intro-copy .eyebrow,
   .intro-sub {
@@ -1241,7 +1257,7 @@ dialog::backdrop {
   }
   .cinema-bottom {
     gap: 10px;
-    bottom: 47px;
+    bottom: 62px;
   }
   .chapters {
     padding-bottom: 10px;

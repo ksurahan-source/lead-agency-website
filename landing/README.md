@@ -24,6 +24,9 @@ Silent previews use H.264 at 30fps with a three-frame keyframe interval (0.1 sec
 npm install
 npm run landing:build
 node --test landing/*.test.mjs
+# After the build, start node scripts/preview-public.mjs in another terminal.
+npx playwright-core install --only-shell chromium
+npm run landing:test-ui
 npx eslint landing/src/*.mjs landing/src/landing.js landing/*.test.mjs
 npx wrangler dev --config landing/wrangler.toml --port 8797 --compatibility-date 2026-06-03
 npm run landing:deploy

@@ -7,6 +7,8 @@ const hero = $("#hero-video"),
   cinema = $(".cinema"),
   stage = $(".cinema-stage"),
   canvas = $("#three-stage");
+const intro = $(".intro-copy"), caption = $(".stage-caption"),
+  chapterAction = $(".stage-cta"), controls = $(".cinema-bottom");
 const dialog = $("#video-dialog"),
   fullVideo = $("#full-video"),
   status = $(".media-status");
@@ -113,9 +115,19 @@ function layoutFallback(state) {
     state.open,
     aspect,
   );
+  // The title and controls can wrap when Korean text is enlarged.
+  const introBottom = intro.offsetTop + intro.offsetHeight;
+  const chapterBottom = Math.max(caption.offsetTop + caption.offsetHeight,
+    chapterAction.offsetTop + chapterAction.offsetHeight);
+  const top = introBottom + (chapterBottom - introBottom) * state.open + 12;
+  const bottom = controls.offsetTop - 12;
+  layout.width = Math.min(layout.width, Math.max(1, bottom - top) * aspect);
+  const halfHeight = layout.width / aspect / 2;
+  layout.y = Math.max(top + halfHeight, Math.min(layout.y, bottom - halfHeight));
   stage.style.setProperty("--film-width", `${layout.width}px`);
   stage.style.setProperty("--film-top", `${layout.y}px`);
   stage.style.setProperty("--film-aspect", aspect);
+  return layout;
 }
 function paint() {
   frame = 0;
@@ -135,7 +147,6 @@ function paint() {
   stage.style.setProperty("--progress", state.progress);
   stage.style.setProperty("--open", state.open);
   stage.style.setProperty("--dark", state.dark);
-  layoutFallback(state);
   stage.dataset.progress = state.progress.toFixed(4);
   if (!hero.hasAttribute("src") && state.chapter > 0)
     stage.classList.add("scene-loading");
@@ -149,12 +160,13 @@ function paint() {
       else button.removeAttribute("aria-current");
     });
   }
+  const layout = layoutFallback(state);
   stage.dataset.targetTime = state.time.toFixed(3);
   $("#film-time").textContent = `${state.time.toFixed(1)} / 30초 · 스크롤 연동`;
   playback.seek(state.time);
   const active = visible && !document.hidden && !dialog.open;
   engine?.setActive(active);
-  engine?.update(state);
+  engine?.update({ ...state, layout });
   playback.setActive(active);
   if (!active) {
     return;
