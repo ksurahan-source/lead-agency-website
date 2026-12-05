@@ -31,7 +31,7 @@ for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1440, 900]]
           const { width, height } = el.getBoundingClientRect();
           if (width && height && (width < 44 || height < 44)) issues.push(el.textContent.trim());
         }
-        for (const el of document.querySelectorAll(".manifesto-bottom p,.refine-copy p:not(.eyebrow),.faq details p")) {
+        for (const el of document.querySelectorAll(".manifesto p,.refine-copy > p,.faq details p")) {
           if (parseFloat(getComputedStyle(el).fontSize) < 16) issues.push("small body copy");
         }
         return issues;
@@ -117,10 +117,11 @@ for (const [width, height] of [[320, 568], [375, 812], [1440, 900]]) {
       await checkFilmPlacement(page, ".intro-copy");
       const minFraction = width === 320 ? 0.67 : width === 375 ? 0.82 : 0.6;
       assert.ok(frame.width >= width * minFraction, `opening film is ${frame.width}px wide`);
-      await page.getByRole("button", { name: /소개 영상.*30초/ }).focus();
+      await page.getByRole("button", { name: /제작 흐름.*30초/ }).focus();
       await page.keyboard.press("Enter");
       assert.ok(await page.getByRole("dialog").isVisible());
       await page.keyboard.press("Escape");
+      await page.locator(".film-watch:focus").waitFor();
 
       const faq = page.getByRole("region", { name: "자주 묻는 질문" });
       assert.equal(await faq.count(), 1);
