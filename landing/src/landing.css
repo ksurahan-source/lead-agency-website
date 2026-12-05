@@ -716,6 +716,12 @@ video {
 .faq p a {
   text-decoration: underline;
 }
+@media (max-width: 899px) {
+  .faq {
+    grid-template-columns: minmax(0, 620px);
+    gap: 24px;
+  }
+}
 .footer {
   padding: 48px var(--rail-edge) 24px;
   display: grid;
@@ -972,15 +978,6 @@ dialog::backdrop {
   }
   .start-section .micro {
     font-size: 12px;
-  }
-  .faq {
-    display: block;
-  }
-  .faq h2 {
-    margin-bottom: 24px;
-  }
-  .faq details p {
-    font-size: 16px;
   }
   .footer {
     grid-template-columns: 1fr;

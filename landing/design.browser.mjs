@@ -150,9 +150,9 @@ for (const width of [700, 720, 768, 899, 900]) {
     try {
       await page.goto(origin);
       const faq = page.getByRole("region", { name: "자주 묻는 질문" });
-      const heading = await faq.getByRole("heading").boundingBox();
       const first = faq.locator("summary").first();
       await first.click();
+      const heading = await faq.getByRole("heading").boundingBox();
       const question = await first.boundingBox();
       const answer = await faq.locator("details[open] p").boundingBox();
       if (width < 900) {
