@@ -106,3 +106,39 @@ for (const width of [320, 375, 768, 1440]) {
     } finally { await page.close(); }
   });
 }
+
+for (const [width, height] of [[320, 568], [375, 812], [1440, 900]]) {
+  test(`the opening film has room and the reading sections are usable at ${width}px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height } });
+    try {
+      await page.goto(origin);
+      await page.locator(".cinema-stage[data-progress]").waitFor();
+      const frame = await page.locator(".film-viewport").boundingBox();
+      await checkFilmPlacement(page, ".intro-copy");
+      const minFraction = width === 320 ? 0.67 : width === 375 ? 0.82 : 0.6;
+      assert.ok(frame.width >= width * minFraction, `opening film is ${frame.width}px wide`);
+      await page.getByRole("button", { name: /소개 영상.*30초/ }).focus();
+      await page.keyboard.press("Enter");
+      assert.ok(await page.getByRole("dialog").isVisible());
+      await page.keyboard.press("Escape");
+
+      const faq = page.getByRole("region", { name: "자주 묻는 질문" });
+      assert.equal(await faq.count(), 1);
+      assert.equal(await faq.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(248, 247, 243)");
+      const firstQuestion = faq.locator("summary").first();
+      await firstQuestion.focus();
+      await page.keyboard.press("Enter");
+      assert.ok(await faq.locator("details[open] p").first().evaluate(el =>
+        getComputedStyle(el).fontSize === "16px" && el.getBoundingClientRect().width <= 620));
+      const footer = page.getByRole("contentinfo").getByRole("navigation", { name: "하단 메뉴" });
+      const links = await footer.getByRole("link").all();
+      assert.equal(links.length, 4);
+      for (const link of links) {
+        const box = await link.boundingBox();
+        assert.ok(box.height >= 44 && box.width >= 44);
+        assert.ok(await link.evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 14));
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    } finally { await page.close(); }
+  });
+}
