@@ -132,8 +132,8 @@ video {
   font-size: 14px;
   font-weight: 700;
   transition:
-    transform 0.25s,
-    background 0.25s;
+    transform 130ms,
+    background 130ms;
 }
 .button:hover {
   background: #ff825d;
@@ -147,11 +147,6 @@ video {
 }
 .button span {
   font-size: 19px;
-}
-.eyebrow {
-  font: 500 12px/1.5 monospace;
-  letter-spacing: 1.6px;
-  margin: 0 0 24px;
 }
 .section {
   padding: 88px var(--rail-edge);
@@ -209,11 +204,6 @@ video {
   opacity: clamp(0, calc(1 - var(--open) * 3), 1);
   transform: translateY(calc(var(--open) * -40px));
 }
-.intro-copy .eyebrow {
-  color: #c0c0c0;
-  font-size: 12px;
-  margin-bottom: 18px;
-}
 .intro-copy h1 {
   font-size: clamp(36px, 4vw, 58px);
   line-height: 1.14;
@@ -234,10 +224,7 @@ video {
   font-size: 16px;
   letter-spacing: -0.2px;
   color: #c7c7c7;
-  margin-top: 18px;
-}
-.mobile-break {
-  display: none;
+  margin: 12px 0 0;
 }
 .film-viewport {
   position: absolute;
@@ -489,7 +476,8 @@ video {
 .connection-routes .button { background: #b9431c; color: white; }
 .connection-routes .button:hover { background: #a63b18; color: white !important; }
 .connection-routes .text-link:hover { color: #a63b18; }
-.manifesto a:focus-visible { outline-color: #a63b18; }
+.manifesto a:focus-visible,
+.faq :focus-visible { outline-color: #a63b18; }
 @media (max-width: 899px) {
   .manifesto { grid-template-columns: minmax(0, 1fr); }
 }
@@ -505,10 +493,6 @@ video {
   padding-bottom: 125px;
   overflow: hidden;
 }
-.refine-copy .eyebrow {
-  color: #5f5f5f;
-  font-size: 12px;
-}
 .refine-copy h2 {
   font-size: clamp(32px, 3.7vw, 58px);
   line-height: 1.2;
@@ -519,7 +503,7 @@ video {
   color: #a4482b;
   font-style: normal;
 }
-.refine-copy > p:not(.eyebrow) {
+.refine-copy > p {
   font-size: 16px;
   line-height: 1.8;
   color: #626262;
@@ -537,8 +521,7 @@ video {
 .refine-visual:hover {
   transform: perspective(1200px) rotateY(-2deg) rotateZ(0);
 }
-.refine-top,
-.refine-bottom {
+.refine-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -554,10 +537,8 @@ video {
   border-radius: 50%;
   background: var(--orange);
 }
-.refine-top > span,
-.refine-bottom {
-  font: 7px monospace;
-  letter-spacing: 0.7px;
+.refine-top > span {
+  font-size: 12px;
   color: #636363;
 }
 .strip {
@@ -687,16 +668,22 @@ video {
 }
 .faq {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 65px;
+  background: var(--reading-surface);
+  color: var(--reading-ink);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 620px);
+  gap: 48px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   padding-top: 90px;
   padding-bottom: 90px;
 }
-.faq .eyebrow {
-  color: #afafaf;
+.faq h2 {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 32px);
+  letter-spacing: -0.04em;
 }
 .faq details {
-  border-top: 1px solid #ffffff26;
+  border-top: 1px solid var(--reading-line);
 }
 .faq summary {
   list-style: none;
@@ -714,56 +701,58 @@ video {
 }
 .faq summary span {
   font: 22px Arial;
-  color: #b2b2b2;
+  color: var(--reading-muted);
 }
 .faq details[open] summary span {
   transform: rotate(45deg);
 }
 .faq details p {
   font-size: 16px;
-  line-height: 1.9;
-  color: #b9b9b9;
+  line-height: 1.65;
+  color: var(--reading-muted);
   margin: 0;
   padding: 0 20px 24px 0;
 }
 .faq p a {
   text-decoration: underline;
 }
+@media (max-width: 899px) {
+  .faq {
+    grid-template-columns: minmax(0, 620px);
+    gap: 24px;
+  }
+}
 .footer {
-  padding: 60px var(--rail-edge) 30px;
-  border-top: 1px solid #ffffff1a;
+  padding: 48px var(--rail-edge) 24px;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 30px;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 24px;
 }
 .footer .wordmark {
-  font-size: 64px;
+  justify-self: start;
+  min-height: 44px;
 }
-.footer .wordmark > span {
-  width: 24px;
-  height: 24px;
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
-.footer > p {
-  font: 10px/1.8 monospace;
-  letter-spacing: 1.3px;
-  color: #adadad;
-  margin: 0;
+.footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: #c2c2c2;
+  font-size: 14px;
 }
-.footer > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-  font-size: 10px;
-  color: #b6b6b6;
-}
-.footer > small {
+.footer nav a:hover { text-decoration: underline; }
+.footer small {
   grid-column: 1/-1;
-  font: 12px monospace;
-  letter-spacing: 1px;
-  color: #979797;
-  padding-top: 30px;
-  margin-top: 10px;
-  border-top: 1px solid #ffffff1a;
+  color: #b3b3b3;
+  font-size: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #ffffff26;
 }
 dialog {
   background: #1d1d1d;
@@ -881,21 +870,14 @@ dialog::backdrop {
     text-align: left;
   }
   .intro-copy h1 {
-    font-size: clamp(36px, 8.7vw, 52px);
+    font-size: clamp(28px, 7.8vw, 46px);
     line-height: 1.15;
     letter-spacing: -1.7px;
   }
-  .intro-copy .eyebrow {
-    font-size: 12px;
-    letter-spacing: 1px;
-  }
-  .mobile-break {
-    display: block;
-  }
   .intro-sub {
     font-size: 16px;
-    line-height: 1.7;
-    margin-top: 16px;
+    line-height: 1.6;
+    margin: 8px 0 0;
   }
   .film-viewport {
     width: var(--film-width, 91vw);
@@ -972,7 +954,7 @@ dialog::backdrop {
   .refine-copy h2 {
     font-size: 39px;
   }
-  .refine-copy > p:not(.eyebrow) {
+  .refine-copy > p {
     font-size: 16px;
     margin: 24px 0;
   }
@@ -997,36 +979,15 @@ dialog::backdrop {
   .start-section .micro {
     font-size: 12px;
   }
-  .faq {
-    display: block;
-  }
-  .faq > .eyebrow {
-    margin-bottom: 30px;
-  }
-  .faq summary {
-    font-size: 14px;
-  }
-  .faq details p {
-    font-size: 16px;
-  }
   .footer {
-    grid-template-columns: 1fr 1fr;
-    padding: 45px var(--rail-edge) 25px;
-    gap: 28px;
+    grid-template-columns: 1fr;
+    padding: 32px var(--rail-edge) 24px;
+    gap: 16px;
   }
-  .footer > div {
-    grid-column: 1/-1;
-  }
-  .footer .wordmark {
-    font-size: 50px;
-  }
-  .footer > p {
-    font-size: 8px;
-  }
-  .footer > small {
-    font-size: 12px;
-    line-height: 1.8;
-    padding-top: 20px;
+  .footer nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
   }
   dialog {
     padding: 14px;
@@ -1133,9 +1094,6 @@ dialog::backdrop {
   .intro-copy h1 {
     font-size: 48px;
   }
-  .intro-copy .eyebrow {
-    margin-bottom: 12px;
-  }
   .intro-sub {
     margin-top: 10px;
     font-size: 16px;
@@ -1218,9 +1176,8 @@ dialog::backdrop {
 }
 @media (max-width: 699px) and (max-height: 760px) {
   .intro-copy {
-    top: 110px;
+    top: 106px;
   }
-  .intro-copy .eyebrow,
   .intro-sub {
     display: none;
   }
@@ -1231,11 +1188,11 @@ dialog::backdrop {
     top: 70px;
   }
   .cinema-bottom {
-    gap: 10px;
-    bottom: 62px;
+    gap: 4px;
+    bottom: 60px;
   }
   .chapters {
-    padding-bottom: 10px;
+    padding-bottom: 4px;
   }
   #film-time {
     display: none;
