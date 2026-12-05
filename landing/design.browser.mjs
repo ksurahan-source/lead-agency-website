@@ -143,3 +143,25 @@ for (const [width, height] of [[320, 568], [375, 812], [1440, 900]]) {
     } finally { await page.close(); }
   });
 }
+
+for (const width of [700, 720, 768, 899, 900]) {
+  test(`FAQ heading and answers fit the tablet reading rail at ${width}px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    try {
+      await page.goto(origin);
+      const faq = page.getByRole("region", { name: "자주 묻는 질문" });
+      const heading = await faq.getByRole("heading").boundingBox();
+      const first = faq.locator("summary").first();
+      await first.click();
+      const question = await first.boundingBox();
+      const answer = await faq.locator("details[open] p").boundingBox();
+      if (width < 900) {
+        assert.ok(question.y >= heading.y + heading.height + 16, "title sits above questions");
+        assert.ok(Math.abs(question.x - heading.x) <= 1, "title and questions share a left edge");
+      } else {
+        assert.ok(question.x >= heading.x + heading.width + 24, "title sits beside questions");
+      }
+      assert.ok(answer.width <= 620, "answers stay within the reading measure");
+    } finally { await page.close(); }
+  });
+}
