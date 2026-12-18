@@ -108,6 +108,7 @@ await check("sitemap-and-robots", async () => {
   const sitemap = await (await get("/sitemap.xml")).text();
   for (const path of [
     "/",
+    "/erp",
     "/growth",
     "/creative",
     "/system",
@@ -125,6 +126,25 @@ await check("sitemap-and-robots", async () => {
 });
 await check("unknown-page-is-404", async () => {
   requireValue((await get("/help/does-not-exist")).status === 404, "Soft 404");
+});
+await check("/erp", async () => {
+  const response = await get("/erp");
+  const html = await response.text();
+  requireValue(response.status === 200, "HTTP " + response.status);
+  requireValue(
+    html.includes('rel="canonical" href="' + ORIGIN + '/erp"'),
+    "Canonical missing",
+  );
+  requireValue(
+    (html.match(/<h1(?: |>)/g) || []).length === 1,
+    "Missing or duplicate H1",
+  );
+  return { bytes: Buffer.byteLength(html) };
+});
+await check("/favicon.ico", async () => {
+  const response = await get("/favicon.ico");
+  requireValue(response.status === 200, "HTTP " + response.status);
+  return { bytes: (await response.arrayBuffer()).byteLength };
 });
 await check("legacy-path-redirect", async () => {
   const response = await get("/help/voice", { redirect: "manual" });

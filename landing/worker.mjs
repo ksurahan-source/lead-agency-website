@@ -7,6 +7,7 @@ function applySecurityHeaders(headers) {
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("X-Frame-Options", "DENY");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
   return headers;
 }
@@ -18,15 +19,27 @@ const landingWorker = {
       url.pathname === "/" ||
       url.pathname === "/erp" ||
       url.pathname === "/erp/" ||
+      url.pathname === "/favicon.ico" ||
       url.pathname.startsWith("/site/");
-    if (!allowed) return new Response("Not found", { status: 404 });
-    if (!["GET", "HEAD"].includes(request.method))
-      return new Response("Method not allowed", {
-        status: 405,
-        headers: { Allow: "GET, HEAD" },
+    if (!allowed) {
+      const headers = applySecurityHeaders(new Headers());
+      headers.set("Cache-Control", "no-store");
+      headers.set("X-Robots-Tag", "noindex");
+      return new Response(request.method === "HEAD" ? null : "Not found", {
+        status: 404,
+        headers,
       });
+    }
+    if (!["GET", "HEAD"].includes(request.method)) {
+      const headers = applySecurityHeaders(new Headers({ Allow: "GET, HEAD" }));
+      return new Response("Method not allowed", { status: 405, headers });
+    }
     if (url.pathname === "/erp/") {
       url.pathname = "/erp";
+      if (url.hostname === "hi-ob.com") {
+        url.protocol = "https:";
+        url.port = "";
+      }
       const headers = applySecurityHeaders(new Headers());
       headers.set("Location", url.toString());
       headers.set("Cache-Control", "public, max-age=300");
@@ -42,17 +55,41 @@ const landingWorker = {
     const fingerprinted =
       /-[a-f0-9]{12}\.(js|css|jpg|png|mp4|vtt)$/.test(url.pathname) ||
       /^\/site\/chunks\/[\w-]+-[A-Z0-9]{8}\.js$/.test(url.pathname);
-    headers.set(
-      "Cache-Control",
-      fingerprinted
-        ? "public, max-age=31536000, immutable"
-        : url.pathname === "/index.html" ||
-            url.pathname === "/erp.html" ||
-            url.pathname.endsWith("version.json")
-          ? "public, max-age=0, must-revalidate"
-          : "public, max-age=86400",
-    );
-    return new Response(response.body, { status: response.status, headers });
+    const cacheable = response.ok || response.status === 304;
+    if (cacheable) {
+      headers.set(
+        "Cache-Control",
+        fingerprinted
+          ? "public, max-age=31536000, immutable"
+          : url.pathname === "/index.html" ||
+              url.pathname === "/erp.html" ||
+              url.pathname.endsWith("version.json")
+            ? "public, max-age=0, must-revalidate"
+            : "public, max-age=86400",
+      );
+      if (response.ok) {
+        if (url.pathname === "/favicon.ico") {
+          headers.set("Content-Type", "image/x-icon");
+        } else if (url.pathname.endsWith(".html")) {
+          headers.set("Content-Type", "text/html; charset=utf-8");
+        }
+      }
+    } else {
+      headers.set("Cache-Control", "no-store");
+      if (response.status === 404) headers.set("X-Robots-Tag", "noindex");
+      const contentType = headers.get("Content-Type");
+      if (
+        contentType &&
+        contentType.toLowerCase().startsWith("text/html") &&
+        !/charset=/i.test(contentType)
+      ) {
+        headers.set("Content-Type", "text/html; charset=utf-8");
+      }
+    }
+    return new Response(request.method === "HEAD" ? null : response.body, {
+      status: response.status,
+      headers,
+    });
   },
 };
 

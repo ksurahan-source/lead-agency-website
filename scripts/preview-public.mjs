@@ -12,6 +12,8 @@ const mime = {
   ".js": "application/javascript",
   ".json": "application/json",
   ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
   ".svg": "image/svg+xml",
   ".mp4": "video/mp4",
   ".vtt": "text/vtt",
@@ -53,6 +55,7 @@ createServer(async (req, res) => {
       url.pathname === "/" ||
       url.pathname === "/erp" ||
       url.pathname === "/erp/" ||
+      url.pathname === "/favicon.ico" ||
       url.pathname.startsWith("/site/");
     const response = await (isLanding ? landing : help).fetch(
       request,

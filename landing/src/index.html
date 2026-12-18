@@ -10,13 +10,17 @@
       content="마케팅 영상 제작(HIOB Studio)과 거래·재고·회계·인사 운영(HIOB ERP)을 하나의 플랫폼에서 연결합니다. MCP와 REST API로 쓰던 AI와 바로 이어 쓰세요."
     />
     <link rel="canonical" href="https://hi-ob.com/" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/site/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/site/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/site/apple-icon.png" />
     <meta property="og:title" content="HIOB | AI로 만들고, AI로 운영하세요." />
     <meta
       property="og:description"
       content="마케팅 영상(Studio)부터 거래·재무·재고(ERP)까지, HIOB가 하나로 연결합니다."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
     <meta property="og:url" content="https://hi-ob.com/" />
     <meta
       property="og:image"
@@ -250,20 +254,23 @@
         <h2 id="faq-title">자주 묻는 질문</h2>
         <div>
           <details>
-            <summary>HIOB와 LLM은 각각 무엇을 하나요?<span>+</span></summary>
+            <summary>HIOB Studio에서 HIOB와 LLM은 각각 무엇을 하나요?<span>+</span></summary>
             <p>
-              당신이 제작 방향을 정하면 LLM은 자료를 읽고 기획·수정안을
-              제안합니다. HIOB MCP는 허용된 프로젝트의 재료
-              생성·음성·편집·저장·렌더 도구를 연결합니다. 중요한 제작 선택과
-              유료 생성은 확인한 뒤 진행합니다.
+              HIOB Studio에서는 당신이 제작 방향을 정하면 LLM이 자료를 읽고
+              기획·수정안을 제안하며, HIOB Studio MCP가 허용된 프로젝트의 재료
+              생성·음성·편집·저장·렌더 도구를 연결합니다. HIOB ERP에서는 원격
+              MCP와 REST API로 허용된 거래·운영 데이터를 조회·기록하고, AI 보조는
+              워크스페이스 근거 기반의 승인 전제 제안만 만듭니다.
             </p>
           </details>
           <details>
-            <summary>Codex가 있어야 하나요?<span>+</span></summary>
+            <summary>HIOB Studio를 쓰려면 Codex가 있어야 하나요?<span>+</span></summary>
             <p>
-              현재 시작 안내와 검증 기준은 Codex를 중심으로 제공합니다. 다른 MCP
-              지원 앱은 연결 방식과 도구 지원이 다를 수 있습니다. HIOB 가입과 AI
-              앱 로그인은 별도이며, Studio에서 내 프로젝트의 접근을 허용합니다.
+              HIOB Studio의 현재 시작 안내와 검증 기준은 Codex를 중심으로
+              제공하며, 다른 MCP 지원 앱은 연결 방식과 도구 지원이 다를 수
+              있습니다. HIOB 가입과 AI 앱 로그인은 별도입니다. HIOB ERP는 Codex
+              없이 웹 브라우저에서 바로 사용할 수 있으며, 외부 AI는 원격 MCP나
+              REST API로 연결합니다.
             </p>
           </details>
           <details>
@@ -281,12 +288,14 @@
             </p>
           </details>
           <details>
-            <summary>비용은 언제 발생하나요?<span>+</span></summary>
+            <summary>비용은 언제 발생하나요? (Studio · ERP)<span>+</span></summary>
             <p>
-              회원가입과 연결 설정만으로 유료 생성은 실행되지 않습니다. 영상·AI
-              음성 등을 생성할 때 표시된 견적과 허용 한도, 크레딧 잔액을
-              확인합니다. 충전 방식은
-              <a href="/help/payment">크레딧 안내</a>에서 확인하세요.
+              HIOB Studio는 회원가입과 연결 설정만으로 유료 생성이 실행되지 않으며,
+              영상·AI 음성 등을 생성할 때 표시된 견적과 허용 한도, 크레딧 잔액을
+              확인합니다(충전은 <a href="/help/payment">크레딧 안내</a> 참고).
+              HIOB ERP는 무료 셀프서브 워크스페이스로 시작하며 기본 AI 호출
+              한도(<code>erp_ai_quota = 0</code>)가 0이므로 별도 승인 없이 공유
+              LLM 비용이 발생하지 않습니다.
             </p>
           </details>
         </div>

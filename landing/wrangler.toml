@@ -6,6 +6,7 @@ routes = [
   { pattern = "hi-ob.com/", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/erp", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/erp/", zone_name = "hi-ob.com" },
+  { pattern = "hi-ob.com/favicon.ico", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/site/*", zone_name = "hi-ob.com" },
 ]
 [assets]

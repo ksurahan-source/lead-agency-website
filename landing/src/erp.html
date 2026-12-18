@@ -10,7 +10,10 @@
       content="7개 업무 영역의 36개 표준 객체와 74개 기본 관계, 3단 워크벤치, REST API v1과 원격 MCP를 제공하는 HIOB ERP. 가입 즉시 강제 데모 데이터 없는 전용 워크스페이스가 열립니다."
     />
     <link rel="canonical" href="https://hi-ob.com/erp" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/site/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/site/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/site/apple-icon.png" />
     <meta property="og:title" content="HIOB ERP | AI와 팀이 함께 쓰는 관계형 ERP" />
     <meta
       property="og:description"
@@ -19,7 +22,17 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:url" content="https://hi-ob.com/erp" />
-    <meta name="twitter:card" content="summary" />
+    <meta
+      property="og:image"
+      content="https://hi-ob.com/site/media/erp-og.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://hi-ob.com/site/media/erp-og.jpg"
+    />
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://hi-ob.com/#organization","name":"HIOB","alternateName":"히옵","url":"https://hi-ob.com/"},{"@type":"SoftwareApplication","@id":"https://hi-ob.com/erp#software","name":"HIOB ERP","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","url":"https://hi-ob.com/erp","description":"CRM, 영업, 구매, 재고, 회계, 프로젝트, 인사 7개 영역의 36개 표준 객체와 74개 기본 관계, 3단 워크벤치, REST API v1(OpenAPI 3.1), 원격 MCP(JSON-RPC 2.0)를 제공하는 AI 관계형 ERP","publisher":{"@id":"https://hi-ob.com/#organization"},"featureList":["36개 표준 객체 및 커스텀 객체·속성·관계","74개 기본 관계 정의(1:N, N:N, N:1) 및 커스텀 1:1","통합 회사(고객·공급사) 마스터","3단 레코드 워크벤치 및 5가지 보기(테이블·칸반·캘린더·타임라인·갤러리)","REST API v1(OpenAPI 3.1) 및 원격 MCP(JSON-RPC 2.0)","Rust WASM + PostgreSQL 이중 검증 및 역할 기반 필드 보안(FLS)","최대 150열 7단계 CSV 이관 마법사","견적 수락·고객·공급사·임직원 외부 포털"]}]}</script>
     <link rel="stylesheet" href="/site/erp.css" />
   </head>
@@ -378,7 +391,7 @@
                 text-anchor="middle"
               >
                 <text x="139" y="64" font-size="14" font-weight="700" fill="#1c1917">CRM · 고객</text>
-                <text x="139" y="84" font-size="12" fill="#55504b">연락처 · 리드 · 상담</text>
+                <text x="139" y="84" font-size="12" fill="#55504b">연락처 · 리드(연락처 상태) · 상담</text>
 
                 <text x="139" y="166" font-size="14" font-weight="700" fill="#1c1917">영업 · 수주 (O2C)</text>
                 <text x="139" y="186" font-size="12" fill="#55504b">기회 · 견적 · 수주 · 청구</text>
@@ -467,7 +480,8 @@
             <span class="row-num">01</span>
             <h3>CRM · 고객</h3>
             <p class="body-copy">
-              회사, 연락처, 리드와 상담 이력을 관리하고 중복 거래처를 줄입니다.
+              회사, 연락처, 리드(연락처 상태, 36개 표준 객체 중 별도 객체 아님)와
+              상담 이력을 관리하고 중복 거래처를 줄입니다.
             </p>
           </li>
           <li>
@@ -747,10 +761,11 @@
             </p>
           </li>
           <li>
-            <h3>마스터 계정 API 키 차단 (deny_master)</h3>
+            <h3>마스터 계정 토큰 인증 차단 (deny_master)</h3>
             <p class="body-copy">
-              <code>is_master</code> 계정은 API 키 인증에서 차단되어 최상위
-              권한이 토큰으로 노출되는 경로를 막습니다.
+              <code>is_master</code> 계정은 API 키뿐 아니라 OAuth 2.0 PKCE와
+              <code>/api/mcp/erp</code> 베어러 인증에서도 차단되어 최상위 권한이
+              토큰으로 노출되는 경로를 막습니다.
             </p>
           </li>
           <li>
@@ -801,8 +816,9 @@
             <p class="row-num">CSV MIGRATION</p>
             <h3>최대 150열 · 7단계 CSV 이관 마법사</h3>
             <p class="body-copy">
-              기존 도구에서 내보낸 파일을 단계별로 매핑하고 검증한 뒤
-              반영합니다.
+              기존 도구에서 내보낸 파일을 회당 최대 150열, 1 MiB, 500행 범위에서
+              단계별로 매핑하고 검증한 뒤 반영합니다. 다중 관계 구분자 분리는
+              현재 미리보기 전용입니다.
             </p>
             <ul class="detail-list">
               <li>Sanka, HubSpot, 한국어 엑셀 프리셋 제공</li>
@@ -847,10 +863,15 @@
               현재 커스텀 액션 실행은 감사 이력 기록만 수행하며, 외부 시스템
               알림은 별도 워크플로우·웹훅 설정으로 연결합니다.
             </li>
-            <li>CSV 라인아이템 묶음은 현재 미리보기 단계를 지원합니다.</li>
             <li>
-              <code>erp.hi-ob.com</code> 가입은 이메일·비밀번호 인증으로
-              제공합니다.
+              CSV 라인아이템 묶음과 다중 관계 구분자 분리는 현재 미리보기 단계를
+              지원합니다.
+            </li>
+            <li>
+              <code>erp.hi-ob.com</code> 로그인과 가입은 현재 이메일·비밀번호
+              인증만 지원합니다. Google 전용 Studio 계정은 먼저
+              <code>/recover</code> 또는 이메일 복구로 비밀번호를 설정해야
+              합니다.
             </li>
           </ul>
         </aside>
@@ -935,11 +956,11 @@
           <details>
             <summary>기존 엑셀이나 Sanka·HubSpot 데이터를 옮길 수 있나요?<span aria-hidden="true">+</span></summary>
             <p>
-              네. 최대 150열을 지원하는 7단계 CSV 이관 마법사에서 Sanka,
-              HubSpot, 한국어 엑셀 프리셋을 선택할 수 있습니다. domain,
-              external_id, short_id 업서트와 이름·도메인 참조 해석을 지원하며,
-              애매한 매칭은 별도로 분리합니다. CSV 라인아이템 묶음은 현재
-              미리보기 단계를 지원합니다.
+              네. 회당 최대 150열, 1 MiB, 500행을 지원하는 7단계 CSV 이관
+              마법사에서 Sanka, HubSpot, 한국어 엑셀 프리셋을 선택할 수 있습니다.
+              domain, external_id, short_id 업서트와 이름·도메인 참조 해석을
+              지원하며, 애매한 매칭은 별도로 분리합니다. CSV 라인아이템 묶음과
+              다중 관계 구분자 분리는 현재 미리보기 단계를 지원합니다.
             </p>
           </details>
           <details>
@@ -947,8 +968,10 @@
             <p>
               네. 같은 HIOB 계정으로 Studio와 ERP를 모두 이용할 수 있습니다.
               보안을 위해 호스트별 로그인 세션은 분리되므로 erp.hi-ob.com에서
-              별도로 로그인하며, 신규 가입은 이메일·비밀번호 인증으로
-              제공합니다.
+              별도로 로그인합니다. 현재 <code>erp.hi-ob.com</code> 로그인과
+              가입은 모두 이메일·비밀번호 인증만 지원하므로, Google 전용 Studio
+              계정은 먼저 <code>/recover</code> 또는 이메일 복구로 비밀번호를
+              설정한 뒤 로그인하세요.
             </p>
           </details>
         </div>

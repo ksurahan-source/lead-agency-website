@@ -1,6 +1,6 @@
 # HIOB product film / scroll site
 
-The `hiob-creative-landing` Worker owns only `hi-ob.com/` and `/site/*`. Help, account, Studio, credit, API and legal routes retain their existing owners. No generation endpoint is changed or called by this website.
+The `hiob-creative-landing` Worker owns only `hi-ob.com/`, `/erp`, `/erp/`, `/favicon.ico`, and `/site/*`. Help, account, Studio, credit, API and legal routes retain their existing owners. No generation endpoint is changed or called by this website.
 
 ## Experience
 

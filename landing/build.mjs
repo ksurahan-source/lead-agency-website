@@ -11,9 +11,15 @@ html = html.replace(
   "<!-- CINEMA -->",
   await readFile(new URL("./src/cinema.html", import.meta.url), "utf8"),
 );
-// Publish only assets referenced by this page. Rejected or untracked old films
+let erpHtml = await readFile(new URL("./src/erp.html", import.meta.url), "utf8");
+// Publish only assets referenced by published pages. Rejected or untracked old films
 // must never hitch a ride from the public directory into a production build.
-const references = [...new Set(html.match(/\/site\/media\/[a-zA-Z0-9.-]+/g))];
+const references = [
+  ...new Set([
+    ...(html.match(/\/site\/media\/[a-zA-Z0-9.-]+/g) || []),
+    ...(erpHtml.match(/\/site\/media\/[a-zA-Z0-9.-]+/g) || []),
+  ]),
+];
 const media = [];
 for (const ref of references) {
   const content = await readFile(new URL(`./public${ref}`, import.meta.url));
@@ -21,11 +27,24 @@ for (const ref of references) {
   const name = `${ref.slice(0, dot)}-${createHash("sha256").update(content).digest("hex").slice(0, 12)}${ref.slice(dot)}`;
   await writeFile(new URL(`.${name}`, destination), content);
   html = html.replaceAll(ref, name);
+  erpHtml = erpHtml.replaceAll(ref, name);
   media.push({ file: name, bytes: content.length });
 }
 await cp(
+  new URL("./public/favicon.ico", import.meta.url),
+  new URL("favicon.ico", destination),
+);
+await cp(
   new URL("./public/site/favicon.svg", import.meta.url),
   new URL("site/favicon.svg", destination),
+);
+await cp(
+  new URL("../public/favicon-32.png", import.meta.url),
+  new URL("site/favicon-32.png", destination),
+);
+await cp(
+  new URL("../public/apple-icon.png", import.meta.url),
+  new URL("site/apple-icon.png", destination),
 );
 const built = spawnSync(
   "npx",
@@ -51,15 +70,20 @@ for (const extension of ["js", "css"]) {
     content = await readFile(from);
   const name = `landing-${createHash("sha256").update(content).digest("hex").slice(0, 12)}.${extension}`;
   await rename(from, new URL(`site/${name}`, destination));
-  html = html.replace(`/site/landing.${extension}`, `/site/${name}`);
   assets[extension] = { file: name, bytes: content.length };
-  // The complete landing stylesheet is only 16 KB before compression. Including
-  // it in HTML removes a render-blocking round trip for the first visit.
+  // Inline the minified landing stylesheet in HTML to remove a render-blocking
+  // round trip for the first visit.
   if (extension === "css") {
+    const landingCssLink = '<link rel="stylesheet" href="/site/landing.css" />';
+    if (!html.includes(landingCssLink)) {
+      throw new Error("index.html is missing the /site/landing.css link placeholder");
+    }
     html = html.replace(
-      `<link rel="stylesheet" href="/site/${name}" />`,
+      landingCssLink,
       () => `<style>${content.toString("utf8")}</style>`,
     );
+  } else {
+    html = html.replace(`/site/landing.${extension}`, `/site/${name}`);
   }
 }
 await writeFile(new URL("index.html", destination), html);
@@ -84,7 +108,6 @@ const erpCssName = `erp-${createHash("sha256").update(erpCssContent).digest("hex
 await rename(erpCssFrom, new URL(`site/${erpCssName}`, destination));
 assets.erpCss = { file: erpCssName, bytes: erpCssContent.length };
 const erpLink = '<link rel="stylesheet" href="/site/erp.css" />';
-let erpHtml = await readFile(new URL("./src/erp.html", import.meta.url), "utf8");
 if (!erpHtml.includes(erpLink)) {
   throw new Error("erp.html is missing the /site/erp.css link placeholder");
 }

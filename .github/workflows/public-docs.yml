@@ -1,10 +1,15 @@
 name: Public website and MCP documentation
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       [
         "help-center/**",
         "landing/**",
+        "public/favicon.ico",
+        "public/favicon.svg",
+        "public/favicon-32.png",
+        "public/apple-icon.png",
         "scripts/check-public-site.mjs",
         "scripts/preview-public.mjs",
         "package*.json",
@@ -16,6 +21,10 @@ on:
       [
         "help-center/**",
         "landing/**",
+        "public/favicon.ico",
+        "public/favicon.svg",
+        "public/favicon-32.png",
+        "public/apple-icon.png",
         "scripts/check-public-site.mjs",
         "scripts/preview-public.mjs",
         "package*.json",
@@ -29,6 +38,23 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: changes
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "help=true" >> "$GITHUB_OUTPUT"
+          elif ! git diff --quiet "$BASE" "${{ github.sha }}" -- help-center/; then
+            echo "help=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "help=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -40,4 +66,5 @@ jobs:
           node scripts/preview-public.mjs &
           npm run landing:test-ui
       - run: npx eslint help-center/src/*.jsx help-center/src/*.mjs help-center/*.mjs scripts/check-public-site.mjs scripts/preview-public.mjs landing/src/*.mjs landing/src/landing.js landing/*.test.mjs
-      - run: npm run help:release-check
+      - if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || steps.changes.outputs.help == 'true'
+        run: npm run help:release-check
