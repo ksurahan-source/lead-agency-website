@@ -33,7 +33,7 @@
       name="twitter:image"
       content="https://hi-ob.com/site/media/erp-og.jpg"
     />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://hi-ob.com/#organization","name":"HIOB","alternateName":"히옵","url":"https://hi-ob.com/"},{"@type":"SoftwareApplication","@id":"https://hi-ob.com/erp#software","name":"HIOB ERP","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","url":"https://hi-ob.com/erp","description":"CRM, 영업, 구매, 재고, 회계, 프로젝트, 인사 7개 영역의 36개 표준 객체와 74개 기본 관계, 3단 워크벤치, REST API v1(OpenAPI 3.1), 원격 MCP(JSON-RPC 2.0)를 제공하는 AI 관계형 ERP","publisher":{"@id":"https://hi-ob.com/#organization"},"featureList":["36개 표준 객체 및 커스텀 객체·속성·관계","74개 기본 관계 정의(1:N, N:N, N:1) 및 커스텀 1:1","통합 회사(고객·공급사) 마스터","3단 레코드 워크벤치 및 5가지 보기(테이블·칸반·캘린더·타임라인·갤러리)","REST API v1(OpenAPI 3.1) 및 원격 MCP(JSON-RPC 2.0)","Rust WASM + PostgreSQL 이중 검증 및 역할 기반 필드 보안(FLS)","최대 150열 7단계 CSV 이관 마법사","견적 수락·고객·공급사·임직원 외부 포털"]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://hi-ob.com/#organization","name":"HIOB","alternateName":"히옵","url":"https://hi-ob.com/"},{"@type":"SoftwareApplication","@id":"https://hi-ob.com/erp#software","name":"HIOB ERP","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","url":"https://hi-ob.com/erp","description":"CRM, 영업, 구매, 재고, 회계, 프로젝트, 인사 7개 영역의 36개 표준 객체와 74개 기본 관계, 3단 워크벤치, REST API v1(OpenAPI 3.1), 원격 MCP(JSON-RPC 2.0)를 제공하는 AI 관계형 ERP","publisher":{"@id":"https://hi-ob.com/#organization"},"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"KRW","description":"좌석 무제한, 최대 250 레코드, 1 GB R2 스토리지"},{"@type":"Offer","name":"Pro","price":"100000","priceCurrency":"KRW","description":"월 100,000원(부가가치세 10% 별도, 결제금액 110,000원), 좌석 무제한, 최대 1,000,000 레코드, 100 GB R2 스토리지"}],"featureList":["36개 표준 객체 및 커스텀 객체·속성·관계","74개 기본 관계 정의(1:N, N:N, N:1) 및 커스텀 1:1","통합 회사(고객·공급사) 마스터","3단 레코드 워크벤치 및 5가지 보기(테이블·칸반·캘린더·타임라인·갤러리)","REST API v1(OpenAPI 3.1) 및 원격 MCP(JSON-RPC 2.0)","Rust WASM + PostgreSQL 이중 검증 및 역할 기반 필드 보안(FLS)","최대 150열 7단계 CSV 이관 마법사","견적 수락·고객·공급사·임직원 외부 포털"]}]}</script>
     <link rel="stylesheet" href="/site/erp.css" />
   </head>
   <body>
@@ -52,6 +52,7 @@
         <a href="#api">AI · API</a>
         <a href="#security">보안</a>
         <a href="#migrate">이관</a>
+        <a href="#pricing">요금제</a>
         <a href="/">Studio · 홈</a>
       </nav>
       <div class="header-actions">
@@ -920,6 +921,112 @@
         </div>
       </section>
 
+      <section class="band" id="pricing" aria-labelledby="pricing-title">
+        <div class="band-intro">
+          <p class="eyebrow">07 · 요금제</p>
+          <h2 id="pricing-title">
+            좌석 수 제한 없이,<br />레코드 기준으로 시작하세요.
+          </h2>
+          <p class="body-copy">
+            팀원이 늘어나도 추가 좌석 요금이 붙지 않습니다. 모든 플랜에 36개
+            표준 객체, 74개 기본 관계, R2 드라이브가 포함되며 강제 데모 데이터는
+            없습니다.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="pricing-card">
+            <div class="pricing-head">
+              <p class="row-num">FREE</p>
+            </div>
+            <h3>Free</h3>
+            <p class="pricing-price">
+              <strong>₩0</strong>
+              <span>/ 월</span>
+            </p>
+            <p class="pricing-sub">개인·소규모 팀의 첫 운영 원장</p>
+            <ul class="detail-list pricing-features">
+              <li>좌석 무제한</li>
+              <li>최대 <strong>250</strong> 레코드</li>
+              <li><strong>1 GB</strong> R2 스토리지</li>
+              <li>36개 표준 객체 · 외부 포털 4종</li>
+            </ul>
+            <div class="pricing-actions">
+              <a class="btn-outline" href="https://erp.hi-ob.com/signup"
+                >무료로 시작하기 <span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </article>
+
+          <article class="pricing-card is-featured">
+            <div class="pricing-head">
+              <p class="row-num">PRO</p>
+              <span class="pricing-badge">추천</span>
+            </div>
+            <h3>Pro</h3>
+            <p class="pricing-price">
+              <strong>₩100,000</strong>
+              <span>/ 월</span>
+            </p>
+            <p class="pricing-sub">VAT 별도 · 결제 ₩110,000</p>
+            <ul class="detail-list pricing-features">
+              <li>좌석 무제한</li>
+              <li>최대 <strong>1,000,000</strong> 레코드</li>
+              <li><strong>100 GB</strong> R2 스토리지</li>
+              <li>일일 자동화</li>
+              <li>REST API v1 &amp; 원격 MCP</li>
+              <li>전자세금계산서 연동(스마트빌·바로빌·홈택스 CSV)</li>
+            </ul>
+            <div class="pricing-actions">
+              <a class="btn-primary" href="https://erp.hi-ob.com/signup?plan=pro"
+                >Pro 시작·문의 <span aria-hidden="true">↗</span></a
+              >
+              <a
+                class="text-link"
+                href="mailto:billing@hi-ob.com?subject=HIOB%20ERP%20Pro%20%EB%AC%B8%EC%9D%98"
+                >도입·결제 문의</a
+              >
+            </div>
+          </article>
+
+          <article class="pricing-card">
+            <div class="pricing-head">
+              <p class="row-num">ENTERPRISE</p>
+            </div>
+            <h3>Enterprise</h3>
+            <p class="pricing-price">
+              <strong>별도 문의</strong>
+              <span>/ 맞춤 계약</span>
+            </p>
+            <p class="pricing-sub">대규모 조직·전담 보안·후불 정산</p>
+            <ul class="detail-list pricing-features">
+              <li>좌석 무제한</li>
+              <li><strong>1,000,000+</strong> 레코드</li>
+              <li>맞춤 스토리지</li>
+              <li>전담 보안·SSO</li>
+              <li>후불 세금계산서</li>
+              <li>전담 이관 지원</li>
+            </ul>
+            <div class="pricing-actions">
+              <a
+                class="btn-outline"
+                href="mailto:billing@hi-ob.com?subject=HIOB%20ERP%20Enterprise%20%EB%AC%B8%EC%9D%98"
+                >문의하기</a
+              >
+            </div>
+          </article>
+        </div>
+
+        <p class="pricing-note">
+          AI 코파일럿·OCR 등 공유 LLM 호출은 별도 크레딧/쿼터 정책을 따르며,
+          기본 무료 워크스페이스의 AI 호출 한도는 0입니다. 유료 결제는
+          세금계산서·계좌이체로 즉시 안내하며, 온라인 카드 결제는 PG 심사 완료
+          후 열립니다. 서비스 제공 기간은 월 단위(결제·입금 확인 즉시 적용)이며,
+          환불 규정은 <a href="/terms#terms-section-7">이용약관 제7조</a>를
+          따릅니다.
+        </p>
+      </section>
+
       <section class="band faq-band" id="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">자주 묻는 질문</h2>
         <div class="faq-list">
@@ -1017,6 +1124,15 @@
         ><a href="/help">고객 도움말</a><a href="/growth">광고 운영 상담</a
         ><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a>
       </nav>
+      <div class="footer-biz" aria-label="사업자 정보">
+        <span>부림트레이딩 (서비스명: 히옵 · HIOB)</span>
+        <span>대표자: 박청운</span>
+        <span>사업자등록번호: 481-54-00634</span>
+        <span>통신판매업신고번호: 신고 진행 중</span>
+        <span>주소: 경기도 과천시 부림3길 14-1, 201호(부림동)</span>
+        <span>이메일: <a href="mailto:support@hi-ob.com">support@hi-ob.com</a></span>
+        <span>청구·결제: <a href="mailto:billing@hi-ob.com">billing@hi-ob.com</a></span>
+      </div>
       <small>© 2026 HIOB</small>
     </footer>
   </body>
