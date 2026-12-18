@@ -5,7 +5,8 @@ import { chromium } from "playwright-core";
 const origin = process.env.LANDING_ORIGIN || "http://127.0.0.1:8798";
 const orange = "rgb(240, 106, 67)";
 let browser;
-before(async () => { browser = await chromium.launch(); });
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
+before(async () => { browser = await chromium.launch({ executablePath }); });
 after(async () => { await browser?.close(); });
 
 async function checkFilmPlacement(page, header) {
@@ -133,7 +134,7 @@ for (const [width, height] of [[320, 568], [375, 812], [1440, 900]]) {
         getComputedStyle(el).fontSize === "16px" && el.getBoundingClientRect().width <= 620));
       const footer = page.getByRole("contentinfo").getByRole("navigation", { name: "하단 메뉴" });
       const links = await footer.getByRole("link").all();
-      assert.equal(links.length, 4);
+      assert.equal(links.length, 6);
       for (const link of links) {
         const box = await link.boundingBox();
         assert.ok(box.height >= 44 && box.width >= 44);
@@ -162,6 +163,44 @@ for (const width of [700, 720, 768, 899, 900]) {
         assert.ok(question.x >= heading.x + heading.width + 24, "title sits beside questions");
       }
       assert.ok(answer.width <= 620, "answers stay within the reading measure");
+    } finally { await page.close(); }
+  });
+}
+
+for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1440, 900]]) {
+  test(`ERP page fits without overflow and keeps readable copy and 44px targets at ${width}px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height } });
+    try {
+      await page.goto(`${origin}/erp`);
+      await page.locator("h1").waitFor();
+      assert.equal(await page.locator("h1").count(), 1);
+      const problems = await page.evaluate(() => {
+        const issues = [];
+        if (document.documentElement.scrollWidth > innerWidth) {
+          issues.push(`horizontal scroll: ${document.documentElement.scrollWidth} > ${innerWidth}`);
+        }
+        for (const el of document.querySelectorAll("header a, nav a, main a, main button, summary, footer a")) {
+          const { width: w, height: h } = el.getBoundingClientRect();
+          if (w && h && (w < 44 || h < 44)) {
+            issues.push(`small target (${Math.round(w)}x${Math.round(h)}): ${el.textContent.trim()}`);
+          }
+        }
+        for (const el of document.querySelectorAll(".hero-lead, .body-copy, .detail-list li, .limits-box li, .faq-list details p, .cta-bottom p")) {
+          if (parseFloat(getComputedStyle(el).fontSize) < 16) {
+            issues.push(`small body copy: ${el.textContent.trim().slice(0, 30)}`);
+          }
+        }
+        return issues;
+      });
+      assert.deepEqual(problems, []);
+      const faq = page.locator("#faq summary").first();
+      await faq.click();
+      assert.ok(
+        await page.locator("#faq details[open] p").first().evaluate(
+          (el) => parseFloat(getComputedStyle(el).fontSize) >= 16 && el.getBoundingClientRect().width <= 620,
+        ),
+        "ERP FAQ answer stays readable and bounded",
+      );
     } finally { await page.close(); }
   });
 }

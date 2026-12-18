@@ -56,10 +56,43 @@ for (const extension of ["js", "css"]) {
   // The complete landing stylesheet is only 16 KB before compression. Including
   // it in HTML removes a render-blocking round trip for the first visit.
   if (extension === "css") {
-    html = html.replace(`<link rel="stylesheet" href="/site/${name}" />`, `<style>${content.toString()}</style>`);
+    html = html.replace(
+      `<link rel="stylesheet" href="/site/${name}" />`,
+      () => `<style>${content.toString("utf8")}</style>`,
+    );
   }
 }
 await writeFile(new URL("index.html", destination), html);
+
+const erpBuilt = spawnSync(
+  "npx",
+  [
+    "--yes",
+    "--package=esbuild@0.28.1",
+    "esbuild",
+    "landing/src/erp.css",
+    "--bundle",
+    "--minify",
+    "--outfile=landing/dist/site/erp.css",
+  ],
+  { cwd: root, stdio: "inherit" },
+);
+if (erpBuilt.status !== 0) throw new Error("ERP stylesheet build failed");
+const erpCssFrom = new URL("site/erp.css", destination);
+const erpCssContent = await readFile(erpCssFrom);
+const erpCssName = `erp-${createHash("sha256").update(erpCssContent).digest("hex").slice(0, 12)}.css`;
+await rename(erpCssFrom, new URL(`site/${erpCssName}`, destination));
+assets.erpCss = { file: erpCssName, bytes: erpCssContent.length };
+const erpLink = '<link rel="stylesheet" href="/site/erp.css" />';
+let erpHtml = await readFile(new URL("./src/erp.html", import.meta.url), "utf8");
+if (!erpHtml.includes(erpLink)) {
+  throw new Error("erp.html is missing the /site/erp.css link placeholder");
+}
+erpHtml = erpHtml.replace(
+  erpLink,
+  () => `<style>${erpCssContent.toString("utf8")}</style>`,
+);
+await writeFile(new URL("erp.html", destination), erpHtml);
 const source = spawnSync("git", ["rev-parse", "HEAD"], {
   cwd: root,
   encoding: "utf8",

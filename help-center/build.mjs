@@ -134,6 +134,7 @@ for (const route of PUBLIC_ROUTES) {
 await writeFile(new URL("help/404.html", destination), renderNotFound(context));
 const legacyPaths = [
   "/",
+  "/erp",
   "/lead",
   "/growth",
   "/creative",

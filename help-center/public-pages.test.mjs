@@ -166,6 +166,7 @@ test("sitemap preserves existing services and includes every new canonical docum
   const sitemap = await read("/sitemap.xml");
   for (const path of [
     ...documents.keys(),
+    "/erp",
     "/growth",
     "/creative",
     "/system",

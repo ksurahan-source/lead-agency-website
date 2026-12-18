@@ -49,7 +49,11 @@ createServer(async (req, res) => {
       method: req.method,
       headers: req.headers,
     });
-    const isLanding = url.pathname === "/" || url.pathname.startsWith("/site/");
+    const isLanding =
+      url.pathname === "/" ||
+      url.pathname === "/erp" ||
+      url.pathname === "/erp/" ||
+      url.pathname.startsWith("/site/");
     const response = await (isLanding ? landing : help).fetch(
       request,
       isLanding ? landingEnv : helpEnv,
