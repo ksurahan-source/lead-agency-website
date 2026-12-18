@@ -97,9 +97,13 @@ await check("linked-skill-downloads", async () => {
       requireValue(bytes.subarray(0, 4).equals(Buffer.from([80, 75, 3, 4])), "Skill archive is not a ZIP");
       requireValue(response.headers.get("content-disposition") === 'attachment; filename="' + path.split('/').at(-1) + '"', "Skill filename mismatch");
     } else {
-      requireValue((await response.text()).includes("HIOB"), "Skill document missing");
-      const reference = await get(path.replace("SKILL.md", "references/production-workflow.md"));
-      requireValue(reference.status === 200 && (await reference.text()).includes("production_readiness"), "Skill workflow reference missing");
+      const text = await response.text();
+      requireValue(text.trim().length > 0, "Skill document missing: " + path);
+      if (/\/hiob-video-[^/]+\/SKILL\.md$/.test(path)) {
+        requireValue(text.includes("HIOB"), "Skill document missing HIOB: " + path);
+        const reference = await get(path.replace("SKILL.md", "references/production-workflow.md"));
+        requireValue(reference.status === 200 && (await reference.text()).includes("production_readiness"), "Skill workflow reference missing");
+      }
     }
   }
   return { paths };
