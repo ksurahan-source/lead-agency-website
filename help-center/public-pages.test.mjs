@@ -222,6 +222,8 @@ test("every linked skill download and its references are served by the worker", 
   paths.add('/help/skills/guided-production-guide-1.15.1.md');
   paths.add('/help/skills/production-guide-1.15.2.md');
   paths.add('/help/skills/production-guide-1.21.2.md');
+  paths.add('/help/skills/production-guide-1.21.10.md');
+  paths.add('/help/skills/production-guide-1.21.64.md');
   paths.add('/help/skills/guided-production-guide-1.15.2.md');
   assert.ok(paths.size >= 4);
   for (const path of paths) {
@@ -337,4 +339,77 @@ test('only the issued Google verification file is publicly served', async () => 
   const config = await readFile(new URL('./wrangler.toml', import.meta.url), 'utf8');
   assert.ok(config.includes('hi-ob.com/google93b97dd2c655106b.html'));
   assert.ok(!config.includes('hi-ob.com/google*'));
+});
+
+test('help worker guards non-OK overrides, secures 405/308, and enforces HTML charset', async () => {
+  const assertSecurity = (res, label) => {
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff', label);
+    assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin', label);
+    assert.equal(res.headers.get('x-frame-options'), 'DENY', label);
+    assert.equal(
+      res.headers.get('permissions-policy'),
+      'camera=(), microphone=(), geolocation=()',
+      label,
+    );
+    assert.ok(res.headers.get('content-security-policy'), label);
+  };
+
+  const method = await worker.fetch(new Request(ORIGIN + '/mcp', { method: 'POST' }), env);
+  assert.equal(method.status, 405);
+  assert.equal(method.headers.get('allow'), 'GET, HEAD');
+  assertSecurity(method, '405');
+
+  const redir = await worker.fetch(new Request(ORIGIN + '/mcp/'), env);
+  assert.equal(redir.status, 308);
+  assert.equal(redir.headers.get('location'), ORIGIN + '/mcp');
+  assert.equal(redir.headers.get('cache-control'), 'public, max-age=300');
+  assertSecurity(redir, '308');
+
+  const missingEnv = {
+    ASSETS: {
+      fetch: async () =>
+        new Response('missing', { status: 404, headers: { 'Content-Type': 'text/plain' } }),
+    },
+  };
+  for (const path of [
+    '/help/mcp-release.json',
+    '/help/tools/windows-recovery-1.mjs',
+    '/help/skills/production-guide-1.21.64.md',
+    '/help/hiob-video-skill-1.9.36.zip',
+    '/sitemap.xml',
+  ]) {
+    const res = await worker.fetch(new Request(ORIGIN + path), missingEnv);
+    assert.equal(res.status, 404, path);
+    assert.equal(res.headers.get('content-type'), 'text/plain', path);
+    assert.equal(res.headers.get('content-disposition'), null, path);
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex', path);
+    assertSecurity(res, path);
+  }
+
+  const noCharsetEnv = {
+    ASSETS: {
+      fetch: async () =>
+        new Response('<!doctype html><h1>MCP</h1>', { headers: { 'Content-Type': 'text/html' } }),
+    },
+  };
+  const htmlRes = await worker.fetch(new Request(ORIGIN + '/mcp'), noCharsetEnv);
+  assert.equal(htmlRes.status, 200);
+  assert.equal(htmlRes.headers.get('content-type'), 'text/html; charset=utf-8');
+  assertSecurity(htmlRes, 'html 200');
+
+  const httpRedir = await worker.fetch(new Request('http://hi-ob.com:8080/mcp/'), env);
+  assert.equal(httpRedir.status, 308);
+  assert.equal(httpRedir.headers.get('location'), ORIGIN + '/mcp');
+  assertSecurity(httpRedir, 'http 308');
+
+  const notModEnv = {
+    ASSETS: { fetch: async () => new Response(null, { status: 304, headers: { ETag: '"v1"' } }) },
+  };
+  const notModDoc = await worker.fetch(new Request(ORIGIN + '/mcp'), notModEnv);
+  assert.equal(notModDoc.status, 304);
+  assert.equal(notModDoc.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+  assert.equal(notModDoc.headers.get('content-type'), null);
+  const notModAsset = await worker.fetch(new Request(ORIGIN + '/help/assets/help-012345abcdef.js'), notModEnv);
+  assert.equal(notModAsset.status, 304);
+  assert.equal(notModAsset.headers.get('cache-control'), 'public, max-age=31536000, immutable');
 });
