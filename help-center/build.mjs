@@ -8,7 +8,7 @@ import { MCP_RELEASE } from "./src/mcpInstall.mjs";
 
 // Product examples and human-readable support summaries were reviewed against this release.
 // Updating the installer descriptor requires re-reviewing that editorial copy too.
-if (MCP_RELEASE.version !== "1.4.1") throw new Error("Review ProductPage and customer procedures against the new MCP release before publishing");
+if (MCP_RELEASE.version !== "1.21.10" || MCP_RELEASE.sha256 !== "3000c2b2fd51d5197a22cf5fb1452f9707b7fa700d1e9308ecbcfe17ad7e6127") throw new Error("Review ProductPage and customer procedures against the new MCP release before publishing");
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const destination = new URL("./dist/", import.meta.url);
@@ -28,6 +28,8 @@ function run(command, args, capture = false) {
 await rm(destination, { recursive: true, force: true });
 await mkdir(new URL("help/assets/", destination), { recursive: true });
 await mkdir(new URL(".build/", import.meta.url), { recursive: true });
+// Exact Google-issued ownership file for the requested Search Console account.
+await cp(new URL("public/google93b97dd2c655106b.html", import.meta.url), new URL("google93b97dd2c655106b.html", destination));
 for (const file of ['broll-biological-cutaway-1.3.7.jpg', 'broll-test-products-1.3.7.jpg']) {
   await cp(new URL('public/help/assets/' + file, import.meta.url), new URL('help/assets/' + file, destination));
 }
@@ -183,7 +185,7 @@ await writeFile(
   JSON.stringify({
     source,
     mcp: MCP_RELEASE.version,
-    skill: MCP_RELEASE.version,
+    skill: "1.9.36",
     routes: PUBLIC_ROUTES.length,
     assets,
     media,

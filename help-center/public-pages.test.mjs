@@ -199,7 +199,7 @@ test("update help explains diagnosis without claiming account or creative succes
   const update = documents.get("/help/troubleshooting/update");
   assert.ok(update, "update route must exist");
   for (const term of ["release_check", "current", "update_available", "candidate", "unavailable", "무결성", "품질"]) assert.ok(update.includes(term), term);
-  assert.ok(documents.get("/help/skills").includes(`hiob-video-skill-${MCP_RELEASE.version}.zip`));
+  assert.ok(documents.get("/help/skills").includes("hiob-video-skill-1.9.36.zip"));
 });
 
 test("every linked skill download and its references are served by the worker", async () => {
@@ -210,6 +210,19 @@ test("every linked skill download and its references are served by the worker", 
   paths.add('/help/skills/hiob-video-1.3.1/references/production-workflow.md');
   paths.add('/help/skills/inspection-guide-1.3.1.md');
   paths.add('/help/skills/hiob-video-1.1.0/references/production-workflow.md');
+  paths.add('/help/skills/production-guide-1.13.45.md');
+  paths.add('/help/skills/production-guide-1.13.46.md');
+  paths.add('/help/skills/production-guide-1.13.47.md');
+  paths.add('/help/skills/production-guide-1.13.48.md');
+  paths.add('/help/skills/production-guide-1.14.1.md');
+  paths.add('/help/skills/guided-production-guide-1.14.1.md');
+  paths.add('/help/skills/production-guide-1.15.0.md');
+  paths.add('/help/skills/guided-production-guide-1.15.0.md');
+  paths.add('/help/skills/production-guide-1.15.1.md');
+  paths.add('/help/skills/guided-production-guide-1.15.1.md');
+  paths.add('/help/skills/production-guide-1.15.2.md');
+  paths.add('/help/skills/production-guide-1.21.2.md');
+  paths.add('/help/skills/guided-production-guide-1.15.2.md');
   assert.ok(paths.size >= 4);
   for (const path of paths) {
     const response = await worker.fetch(new Request(ORIGIN + path), env);
@@ -218,6 +231,25 @@ test("every linked skill download and its references are served by the worker", 
   }
   assert.equal((await worker.fetch(new Request(ORIGIN + '/help/hiob-video-skill-9.9.9.zip'), env)).status, 404);
   assert.equal((await worker.fetch(new Request(ORIGIN + '/help/skills/production-guide-9.9.9.md'), env)).status, 404);
+  assert.equal((await worker.fetch(new Request(ORIGIN + '/help/skills/production-guide-1.13.49.md'), env)).status, 404);
+});
+test('public production guidance makes music selection and customer notice mandatory',async()=>{
+ for(const path of ['/help/skills/production-guide-1.14.1.md','/help/skills/guided-production-guide-1.14.1.md']) {
+  const response=await worker.fetch(new Request(ORIGIN+path),env);
+  assert.equal(response.status,200);
+  const text=await response.text();assert.match(text,/배경음악.*필수/);assert.match(text,/곡명·분위기·선택 이유/);assert.match(text,/audio_patch/);
+ }
+});
+test('organic text guides are public and keep source preservation and actual media review explicit',async()=>{
+ for(const path of ['/help/skills/production-guide-1.15.0.md','/help/skills/guided-production-guide-1.15.0.md','/help/skills/production-guide-1.15.1.md','/help/skills/guided-production-guide-1.15.1.md','/help/skills/production-guide-1.15.2.md','/help/skills/guided-production-guide-1.15.2.md']) {
+  const response=await worker.fetch(new Request(ORIGIN+path),env);
+  assert.equal(response.status,200);
+  const text=await response.text();assert.match(text,/prepare_text/);assert.match(text,/organicTreatment/);
+  assert.match(text,/배경음악.*필수/);assert.match(text,/최종 MP4/);
+ }
+ const create=documents.get('/help/create');
+ assert.ok(create.includes('단어마다 튀는 자막은 사용하지 않습니다'));
+ assert.ok(create.includes('승인 대본·목소리·발화 시간과 기존 수동 편집을 보존'));
 });
 
 test("new-customer entries return to the welcome hub and explain setup before Codex approval", () => {
@@ -294,4 +326,15 @@ test("asset sharing guide distinguishes placement from editable import", () => {
 test('public manual contains executable one-pain guidance and customer review',()=>{
  assert.ok(documents.get('/help/advertising').includes('customer-primary-pain.md'));
  assert.ok(documents.get('/help/advertising').includes('고객의 개인적 고통 하나'));
+});
+
+test('only the issued Google verification file is publicly served', async () => {
+  const response = await worker.fetch(new Request(ORIGIN + '/google93b97dd2c655106b.html'), env);
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'google-site-verification: google93b97dd2c655106b.html');
+  const unknown = await worker.fetch(new Request(ORIGIN + '/google-other.html'), env);
+  assert.equal(unknown.status, 404);
+  const config = await readFile(new URL('./wrangler.toml', import.meta.url), 'utf8');
+  assert.ok(config.includes('hi-ob.com/google93b97dd2c655106b.html'));
+  assert.ok(!config.includes('hi-ob.com/google*'));
 });
