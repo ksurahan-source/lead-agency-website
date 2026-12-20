@@ -226,6 +226,7 @@ test("every linked skill download and its references are served by the worker", 
   paths.add('/help/skills/production-guide-1.21.64.md');
   paths.add('/help/skills/production-guide-1.21.77.md');
   paths.add('/help/skills/production-guide-1.21.78.md');
+  paths.add('/help/skills/production-guide-1.21.79.md');
   paths.add('/help/skills/guided-production-guide-1.15.2.md');
   assert.ok(paths.size >= 4);
   for (const path of paths) {
