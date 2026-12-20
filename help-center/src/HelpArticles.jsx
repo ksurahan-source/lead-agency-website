@@ -663,7 +663,7 @@ export function HelpArticle({ id }) {
               항목은 launcher-v4.mjs입니다. 모두 출력된 절대 경로를 사용하세요.
             </p>
             <p>
-              1.21.77 설치 프로그램은 선택 옵션 <code>--claude</code>(Claude Code 사용자
+              1.21.77 이상 설치 프로그램은 선택 옵션 <code>--claude</code>(Claude Code 사용자
               범위 등록), <code>--gemini</code>(<code>~/.gemini/settings.json</code>의{" "}
               <code>mcpServers.hiob</code>), <code>--skill</code>(<code>/hiob</code> 스킬과
               Claude·Codex·Gemini 명령 설치)을 받습니다. 예를 들어 Mac은{" "}
