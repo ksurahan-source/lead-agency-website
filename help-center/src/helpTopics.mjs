@@ -53,7 +53,7 @@ export const HELP_ARTICLES = [
     topic: "setup",
     title: "수동으로 Codex · 다른 AI 앱에 등록하기",
     summary: "자동 등록 대신 설정 파일을 사용하는 경우의 안내입니다.",
-    keywords: "config.toml JSON command args PATH mcpServers 설정",
+    keywords: "config.toml JSON command args PATH mcpServers 설정 Claude Gemini claude gemini skill /hiob 스킬",
   },
   {
     id: "connect",

@@ -1,10 +1,10 @@
 {
   "schema": "HiobMcpInstall.v1",
-  "version": "1.21.64",
+  "version": "1.21.77",
   "channel": "beta",
   "transport": "stdio",
   "platforms": [],
-  "verificationUrl": "https://studio.hi-ob.com/downloads/mcp/compatibility-1.21.64.json",
+  "verificationUrl": "https://studio.hi-ob.com/downloads/mcp/compatibility-1.21.77.json",
   "compatibility": [
     {
       "platform": "darwin-arm64",
@@ -44,10 +44,10 @@
     }
   ],
   "node": ">=22.18.0",
-  "packageUrl": "https://studio.hi-ob.com/downloads/mcp/hiob-mcp-1.21.64.tgz",
-  "sha256": "346cc31d4ec15311986905f0c8f2b9dea2218aa8dc81044c00c9aef0e74bde43",
-  "installerUrl": "https://studio.hi-ob.com/downloads/mcp/install-1.21.64.sh",
-  "toolsInstallerUrl": "https://studio.hi-ob.com/downloads/mcp/install-tools-1.21.64.mjs",
+  "packageUrl": "https://studio.hi-ob.com/downloads/mcp/hiob-mcp-1.21.77.tgz",
+  "sha256": "c1e0077ec14ee594d82b76c2ec9afd807640ef73f0397eecddc1961b55200c13",
+  "installerUrl": "https://studio.hi-ob.com/downloads/mcp/install-1.21.77.sh",
+  "toolsInstallerUrl": "https://studio.hi-ob.com/downloads/mcp/install-tools-1.21.77.mjs",
   "setupPlatforms": [
     "darwin-arm64",
     "darwin-x64",
