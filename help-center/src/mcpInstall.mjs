@@ -3,6 +3,7 @@ export { MCP_RELEASE };
 
 export const MCP_INSTALL_COMMAND = `curl --fail --show-error --location --proto '=https' --tlsv1.2 '${MCP_RELEASE.installerUrl}' -o hiob-install.sh &&\nsh hiob-install.sh`;
 export const MCP_CODEX_INSTALL_COMMAND = `${MCP_INSTALL_COMMAND} --codex`;
+export const MCP_CODEX_UPGRADE_COMMAND = `${MCP_INSTALL_COMMAND} --codex --upgrade`;
 
 // Setup availability is separate from the exact-release render evidence in platforms.
 export const MCP_WINDOWS_INSTALL_COMMAND = `Invoke-WebRequest -Uri '${MCP_RELEASE.toolsInstallerUrl}' -OutFile hiob-install.mjs -ErrorAction Stop\nif ($?) { node .\\hiob-install.mjs }`;

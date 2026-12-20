@@ -5,6 +5,7 @@ import {
   MCP_RELEASE,
   MCP_INSTALL_COMMAND,
   MCP_CODEX_INSTALL_COMMAND,
+  MCP_CODEX_UPGRADE_COMMAND,
   MCP_WINDOWS_INSTALL_COMMAND,
   MCP_LINUX_INSTALL_COMMAND,
   MCP_VERIFY_PROMPT,
@@ -143,6 +144,10 @@ export function InstallGuide({ os }) {
                 최초 등록 후 HIOB MCP를 연결하고 새 대화에서 확인하세요.
                 이미 관리형 실행기를 사용한다면 업데이트마다 앱을 닫을 필요가 없습니다.
               </p>
+              <p>
+                Claude Code·Gemini CLI에 등록하거나 <code>/hiob</code> 스킬을 함께
+                설치하려면 <a href="#manual">다른 AI 앱 설정</a>의 설치 옵션을 확인하세요.
+              </p>
               <a href="#manual">앱만 사용하거나 수동 설정이 필요한가요?</a>
             </li>
             <li>
@@ -229,6 +234,12 @@ export function HelpArticle({ id }) {
               <p>
                 승인 후 Codex에 “연결 상태를 확인해줘”라고 요청하세요. 선택한
                 프로젝트에 실제로 접근하면 연결 관리에 “프로젝트 연결 확인됨”이 표시됩니다. “승인됨”만 보이면 Codex로 돌아가 연결 확인을 마치세요.
+              </p>
+              <p>
+                브랜드의 회사 정보가 아직 등록되지 않았다면 Studio가 MCP의 저장·생성·음성·렌더를{" "}
+                <code>BRAND_REGISTRATION_REQUIRED</code>로 거절합니다. 조회는 가능합니다. AI가
+                회사명·업종·대표 상품/서비스·주요 고객을 묻고 정리한 내용을 확인받은 뒤 등록합니다.
+                1.21.75 이하 MCP에서는 이 거절이 <code>HIOB_TOOL_FAILED</code>로 보일 수 있습니다.
               </p>
             </li>
           </ol>
@@ -527,28 +538,32 @@ export function HelpArticle({ id }) {
       return (
         <>
           <h2>실행 중인 버전부터 확인하세요</h2>
-          <p><code>release_check</code>는 설치 버전, 공개 배포 버전과 Studio 배포 정보를 무료로 확인합니다. 현재 공개 패키지는 {MCP_RELEASE.version}이며 베타입니다. 업데이트를 자동 설치하지 않습니다.</p>
+          <p><code>release_check</code>는 설치 버전, 공개 배포 버전과 Studio 배포 정보를 무료로 확인합니다. 현재 공개 패키지는 {MCP_RELEASE.version}이며 베타입니다. <code>release_check</code> 자체는 업데이트를 설치하지 않습니다. 1.21.70 이상의 관리형 설치는 아래처럼 자동으로 업데이트됩니다.</p>
           <ul>
             <li><strong>current:</strong> 버전이 같습니다. 프로젝트 연결과 렌더 준비는 따로 확인하세요.</li>
-            <li><strong>update_available:</strong> 공개된 새 버전으로 아래 절차에 따라 업데이트하세요.</li>
+            <li><strong>update_available:</strong> 공개된 새 버전이 있습니다. 1.21.70 이상의 관리형 설치는 자동 업데이트를 기다리고, 그 이전 버전이면 아래 절차에 따라 업데이트하세요.</li>
             <li><strong>candidate · different_version:</strong> 내부 후보이거나 공개판과 다른 버전입니다. 현재 등록 경로를 먼저 확인하세요.</li>
             <li><strong>unavailable:</strong> 공개 정보를 확인하지 못했습니다. 잠시 후 다시 확인하고 기존 프로젝트를 유지하세요.</li>
           </ul>
           <p>구버전에 이 도구가 없다면 아래 업데이트 절차를 이용하세요. 버전 일치는 설치 파일 무결성이나 영상 품질의 증거가 아닙니다.</p>
           <h2>업데이트마다 앱을 다시 켜야 하나요?</h2>
           <p>
-            관리형 설치는 앱 전체 재시작 없이 업데이트합니다. 설치 파일을 실행하면
-            새 버전을 별도 폴더에서 검사하고, 진행 중인 호출이 끝난 뒤 다음 호출부터
-            전환합니다. 이미 시작한 렌더와 원본·음원·프로젝트는 그대로 유지됩니다.
+            관리형 설치는 앱 전체 재시작 없이 업데이트합니다. 1.21.70부터는 실행 중인
+            MCP가 약 10분마다 공개 버전을 확인합니다. 새 버전이 있으면 SHA-256을 확인해
+            별도 폴더에 설치하고, 새 실행본이 응답하는지 점검한 뒤 전환합니다. 진행 중인
+            호출이 끝난 뒤 다음 호출부터 새 버전을 쓰므로 재연결 없이 작업이 이어집니다.
+            실패하면 기존 버전을 그대로 씁니다. 자동 업데이트는 공급자 호출·크레딧 사용·작업
+            재접수를 하지 않으며, 이미 시작한 렌더와 원본·음원·프로젝트는 그대로 유지됩니다.
+            끄려면 환경변수 <code>HIOB_MCP_AUTO_UPDATE=0</code>을 지정합니다.
           </p>
           <ol>
-            <li>현재 운영체제의 설치 명령을 다시 실행하세요. 기존 버전 폴더를 지우지 마세요.</li>
+            <li>1.21.69 이하를 쓰고 있거나 자동 업데이트를 껐다면 현재 운영체제의 설치 명령을 한 번 다시 실행하세요. 기존 버전 폴더를 지우지 마세요.</li>
             <li>AI에게 <code>update_status</code>와 <code>release_check</code>를 요청하세요.</li>
             <li>실행 버전과 설치 버전이 같은지 확인한 뒤, 필요한 도구도 AI의 연결 도구 목록에 보이는지 확인하세요.</li>
             <li><code>waiting_for_calls</code>는 호출 종료를 기다리는 상태입니다. <code>update_blocked</code>면 기존 버전을 유지하므로 오류 문구를 확인하세요.</li>
           </ol>
           <p>1.13.48부터 <code>runtime_check</code>가 성공하면 도구 목록 변경 알림을 다시 보냅니다. 알림 뒤에는 AI가 실제로 새 도구를 조회하고 호출할 수 있는지 확인하세요.</p>
-          <p><code>current</code>는 실행 버전 확인입니다. 새 도구가 AI에 표시됐다는 뜻은 아닙니다. <code>update_status</code>의 <code>toolDiscovery</code>에서 호스트 도구 목록 갱신이 필요하다고 나오거나 <code>reference_prepare</code>·<code>capability_list</code>·<code>capability_prepare</code>·<code>capability_execute</code>가 보이지 않으면, 진행 중인 도구 호출이 끝난 뒤 AI 앱에서 HIOB 연결만 다시 연결하세요. 이미 접수한 제작은 같은 작업 ID로 조회하며 새로 접수하지 않습니다.</p>
+          <p><code>current</code>는 실행 버전 확인입니다. 새 도구가 AI에 표시됐다는 뜻은 아닙니다. 1.21.58부터 기본인 코드 모드에서는 도구 목록에 <code>code_search</code>·<code>code_execute</code>·<code>project_context</code> 세 개만 보이고, <code>reference_prepare</code>·<code>capability_list</code> 같은 다른 도구는 목록에 없어도 이름으로 호출됩니다. <code>update_status</code>의 <code>toolDiscovery</code>에서 호스트 도구 목록 갱신이 필요하다고 나오거나 이 세 도구가 보이지 않으면, 진행 중인 도구 호출이 끝난 뒤 AI 앱에서 HIOB 연결만 다시 연결하세요. 이미 접수한 제작은 같은 작업 ID로 조회하며 새로 접수하지 않습니다.</p>
           <h2>업데이트 후 참조 준비를 다시 이어가려면</h2>
           <p>기존 기획·참조 이미지·선택을 보존하고 <code>reference_prepare</code>를 이어가세요. 로컬 영수증이 없거나 구버전으로 복원됐어도 완료 기록이 있으면 같은 요청 ID와 서버 버전으로 영수증을 다시 받습니다. 확인 중 시간이 초과되면 같은 요청 ID로 조회하며 새 이미지나 영상을 생성하지 않습니다. 기획이나 이미지가 바뀌었다면 변경된 입력을 먼저 확인해야 합니다. 참조 준비는 고객 승인이나 유료 실행 승인이 아닙니다.</p>
           <h2>예전 설치를 쓰고 있다면 — 한 번만 전환</h2>
@@ -558,13 +573,15 @@ export function HelpArticle({ id }) {
           </p>
           <details>
             <summary>Mac에서 예전 등록 때문에 설치가 멈춘 경우</summary>
-            <p>처음 전환할 때는 자동 등록 옵션 없이 아래 명령으로 설치하세요. 이후 생성된 TOML을 보고 기존 HIOB 항목만 수정합니다.</p>
+            <p>기존 Codex <code>hiob</code> 등록이 HIOB 실행기를 가리키면 아래 명령이 기존 환경변수와 작업 폴더를 유지한 채 그 항목만 새 실행기로 바꿉니다. HIOB 실행기가 아닌 등록은 바꾸지 않고 멈춥니다.</p>
+            <Command text={MCP_CODEX_UPGRADE_COMMAND} label="Mac Codex 등록 업그레이드 명령 복사" />
+            <p>직접 고치려면 자동 등록 옵션 없이 아래 명령으로 설치하세요. 이후 생성된 TOML을 보고 기존 HIOB 항목만 수정합니다.</p>
             <Command text={MCP_INSTALL_COMMAND} label="Mac 관리형 전환 설치 명령 복사" />
           </details>
           <ol>
             <li><code>config.toml</code>을 백업하고 새 설치 파일을 실행하세요. 예전 Mac 등록이 있으면 위 전환 명령을 사용하세요.</li>
             <li>설치가 만든 <code>codex-{MCP_RELEASE.version}.toml</code>을 열어 기존 <code>[mcp_servers.hiob]</code>의 command·args만 교체하세요. 작업 폴더·환경변수·다른 MCP는 보존하세요.</li>
-            <li>경로가 <code>launcher-v3.mjs</code>로 바뀌었는지 확인하고, 앱이 제공하는 HIOB MCP 재연결 또는 새 대화로 설정을 반영하세요.</li>
+            <li>경로가 <code>launcher-v4.mjs</code>로 바뀌었는지 확인하고, 앱이 제공하는 HIOB MCP 재연결 또는 새 대화로 설정을 반영하세요.</li>
           </ol>
           <p>
             앱이 연결 새로 고침을 제공하지 않으면 이 최초 전환 때만 앱 재실행이 필요할 수 있습니다.
@@ -643,7 +660,18 @@ export function HelpArticle({ id }) {
               설치가 출력한 <code>mcpServers</code> JSON을 해당 앱의 MCP 설정에
               추가하세요. Codex는 TOML을 사용하므로 command, args, env.PATH 값을
               같은 이름의 항목으로 옮깁니다. command는 Node 실행 파일, args의 첫
-              항목은 launcher-v3.mjs입니다. 모두 출력된 절대 경로를 사용하세요.
+              항목은 launcher-v4.mjs입니다. 모두 출력된 절대 경로를 사용하세요.
+            </p>
+            <p>
+              1.21.77 설치 프로그램은 선택 옵션 <code>--claude</code>(Claude Code 사용자
+              범위 등록), <code>--gemini</code>(<code>~/.gemini/settings.json</code>의{" "}
+              <code>mcpServers.hiob</code>), <code>--skill</code>(<code>/hiob</code> 스킬과
+              Claude·Codex·Gemini 명령 설치)을 받습니다. 예를 들어 Mac은{" "}
+              <code>sh hiob-install.sh --claude --skill</code>, Windows·Linux는{" "}
+              <code>node hiob-install.mjs --claude --skill</code>로 실행합니다. 기존{" "}
+              <code>hiob</code> 등록·스킬 폴더·명령 파일은 덮어쓰지 않고, 결과는{" "}
+              <code>install-report-{MCP_RELEASE.version}.json</code>의 <code>hosts</code>에
+              남습니다. 새로 등록한 앱은 다시 시작하거나 MCP를 다시 연결하세요.
             </p>
             <p>
               Windows·Linux도 설치가 출력한 앱별 설정을 사용합니다. 앱마다
@@ -673,6 +701,12 @@ export function HelpArticle({ id }) {
             설치 경로 제공과 실제 기기 검증은 구분합니다. 아래는 MCP{" "}
             {MCP_RELEASE.version}의 테스트 결과이며, 고객 광고의 창작 품질을
             보증하는 표는 아닙니다.
+          </p>
+          <p>
+            {MCP_RELEASE.version} 검증 기록은 Apple Silicon Mac 한 대에서 실행한 패키지
+            설치·실행 점검(doctor)·MCP 통신·관리형 세션·기본 코드 모드 등 클라이언트 검사입니다.
+            공급자 호출은 0건이며, 고객 계정 연결·서버 렌더·창작 품질은 이 기록에서 검사하지
+            않았습니다. 다른 환경은 실기기 검증 대기입니다.
           </p>
           <div className={styles.tableWrap}>
             <table>
