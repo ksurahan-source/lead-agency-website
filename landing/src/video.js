@@ -6,43 +6,86 @@ const once = (event) => { let done = false; return () => { if (!done) { done = t
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.documentElement.classList.add("js");
 
-// 덱: 화면 가운데를 지나는 카드 가운데 맨 위에 놓인 하나만 진행한다.
-const cards = [...document.querySelectorAll(".card")], middle = new Set(), ended = once("video_deck_end");
-let now = null;
+const film = $("film"), hold = $("hold"), loud = $("loud"), whole = $("whole"), watch = $("watch"), v1 = $("v1"), tune = $("tune"), voice = $("voice"), music = $("music"), was = $("was"), now = $("now");
+const heard = once("video_sound_on"), ended = once("video_deck_end"), press = (b, on) => b.setAttribute("aria-pressed", String(on));
+
+// 휴대폰 속 자막은 영상의 실제 시각을 따른다.
+for (const v of document.querySelectorAll("[data-caps]")) { const caps = JSON.parse(v.dataset.caps), cap = v.parentElement.querySelector(".cap"); v.follow = () => { cap.textContent = caps.findLast(([t]) => t <= v.currentTime)?.[1] ?? ""; }; }
+const lane = document.querySelector(".lane"), head = lane.querySelector(".head"), cuts = [...lane.querySelectorAll("img")], CUTS = [0, 3.875, 8.833];
+function draw() { if (!current) return; if (current.contains(v1)) { v1.follow(); head.style.transform = `translateX(${(v1.currentTime / (v1.duration || 15.04)) * 100}%)`; const at = CUTS.findLastIndex((t) => t <= v1.currentTime); cuts.forEach((c, i) => c.classList.toggle("here", i === at)); } if (current.contains(was)) (old() ? was : now).follow(); requestAnimationFrame(draw); }
+
+// 덱: 제자리에 온 카드 하나만 진행한다. 지난 카드는 끝난 모습으로 뒤로 물러난다.
+const cards = [...document.querySelectorAll(".card")], steps = [...document.querySelectorAll(".rail li")], passing = new Set();
+let current = null, waiting = 0;
+const old = () => was.parentElement.classList.contains("old");
+function side(first) { was.parentElement.classList.toggle("old", first); for (const v of [was, now]) { v.muted = true; v.pause(); } const v = first ? was : now; v.currentTime = 0; if (!still) v.play().catch(() => {}); }
+const PLAY = {
+  c() { v1.currentTime = 0; if (!still) v1.play().catch(() => {}); },
+  d(again) { if (again) return side(false); side(true); waiting = setTimeout(() => side(false), 1700); },
+  e() { ended(); },
+};
 // 손가락이 갈 곳을 실제 단추 자리에서 잰다.
-function aim(card) { const hand = card.querySelector(".hand"), to = card.querySelector(".press"); if (!hand) return; const s = hand.parentElement.getBoundingClientRect(), t = to.getBoundingClientRect(), x = t.left - s.left + t.width * 0.6, y = t.top - s.top + t.height * 0.55; for (const [k, v] of [["--x", x], ["--y", y], ["--x0", x + 90], ["--y0", y + 110]]) hand.style.setProperty(k, `${v}px`); }
-function turn(card) { if (card === now) return; for (const c of cards) { const on = c === card; if (on) aim(c); c.classList.toggle("on", on); for (const v of c.querySelectorAll("video[loop]")) if (on && !still) v.play().catch(() => {}); else v.pause(); } now = card; if (card === cards.at(-1)) ended(); }
-const show = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) middle.add(e.target); else middle.delete(e.target); const top = cards.filter((c) => middle.has(c)).at(-1); if (top) turn(top); else if (cards.every((c) => { const r = c.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; })) turn(null); }, { rootMargin: "-50% 0px -49% 0px" });
-cards.forEach((c) => { show.observe(c); c.querySelector(".again").addEventListener("click", () => { turn(null); void c.offsetWidth; turn(c); }); });
+function aim(card) { const hand = card.querySelector(".hand"), to = card.querySelector(".press"); if (!hand) return; let x = to.offsetWidth * 0.6, y = to.offsetHeight * 0.55; for (let e = to; e && e !== hand.parentElement; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } for (const [k, v] of [["--x", x], ["--y", y], ["--x0", x + 90], ["--y0", y + 110]]) hand.style.setProperty(k, `${v}px`); }
+function go(card, replay = false) {
+  if (card === current && !replay) return;
+  const from = cards.indexOf(current), to = cards.indexOf(card), back = !replay && to >= 0 && to < from;
+  clearTimeout(waiting); silence();
+  for (const m of [v1, was, now]) m.pause();
+  current = card;
+  cards.forEach((c, i) => { c.classList.toggle("on", c === card); c.classList.toggle("under", i < to); c.style.setProperty("--k", Math.min(to - i, 3)); c.classList.toggle("seen", c === card && back); c.querySelector(".tell .again").tabIndex = i < to ? -1 : 0; });
+  steps.forEach((s, i) => { s.classList.toggle("here", i === to); s.classList.toggle("past", i < to); });
+  if (!card) return;
+  aim(card); PLAY[card.classList[1]]?.(back); requestAnimationFrame(draw);
+}
+const inView = (c) => { const r = c.getBoundingClientRect(); const over = c.nextElementSibling?.getBoundingClientRect().top ?? Infinity; return Math.min(r.bottom, over) > innerHeight * 0.4 && r.top < innerHeight * 0.8; };
+const listening = () => [v1, was, now].some((v) => !v.muted && !v.paused) || !tune.paused;
+const wide = matchMedia("(min-width: 1000px)");
+let show;
+function look() { show?.disconnect(); passing.clear(); show = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) passing.add(e.target); else passing.delete(e.target);
+  // 듣고 있는 카드가 아직 보이면 자리를 빼앗지 않는다.
+  if (current && listening() && inView(current)) return;
+  const top = cards.filter((c) => passing.has(c)).at(-1);
+  if (top) go(top); else if (cards.every((c) => { const r = c.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; })) go(null);
+}, { rootMargin: wide.matches ? "-35% 0px -64% 0px" : "-45% 0px -54% 0px" }); cards.forEach((c) => show.observe(c)); }
+look(); wide.addEventListener("change", look);
+cards.forEach((c) => c.querySelector(".again").addEventListener("click", () => { c.classList.remove("on"); void c.offsetWidth; go(c, true); }));
+
+// 소리는 사람이 켤 때만, 한 번에 한 곳에서만 난다. 첫 버전의 목소리와 음악만 함께 들을 수 있다.
+document.querySelectorAll(".solo,.hear").forEach((e) => (e.hidden = false));
+const hear = [...document.querySelectorAll("[data-hear]")];
+function silence(except) {
+  if (except !== "mix") { v1.muted = true; tune.pause(); press(voice, false); press(music, false); }
+  if (except !== "pair") { for (const v of [was, now]) { v.muted = true; v.loop = true; } hear.forEach((b) => press(b, false)); }
+  if (except !== "whole") whole.pause();
+  if (except !== "film" && !film.muted) hush();
+}
+const mix = (b, on) => { silence("mix"); press(b, on); if (v1.paused) v1.play(); v1.muted = voice.getAttribute("aria-pressed") !== "true"; if (music.getAttribute("aria-pressed") === "true") { tune.currentTime = v1.currentTime; tune.play(); } else tune.pause(); if (on) heard(); };
+for (const b of [voice, music]) b.addEventListener("click", () => { go(b.closest(".card")); mix(b, b.getAttribute("aria-pressed") !== "true"); });
+v1.addEventListener("seeked", () => { if (!tune.paused) tune.currentTime = v1.currentTime; });
+for (const b of hear) { const v = $(b.dataset.hear); b.addEventListener("click", () => { go(b.closest(".card")); const on = b.getAttribute("aria-pressed") !== "true"; clearTimeout(waiting); silence(); side(v === was); if (!on) return; press(b, true); v.muted = false; v.loop = false; v.play(); heard(); }); v.addEventListener("ended", () => { press(b, false); v.muted = true; v.loop = true; if (!still) v.play().catch(() => {}); }); }
 
 // 첫 화면 영상: 글이 먼저 그려진 뒤 소리 없이 짧은 것만 되풀이한다. 소리를 켜면 전체를 처음부터 튼다.
-const film = $("film"), hold = $("hold"), loud = $("loud"), whole = $("whole"), watch = $("watch"), heard = once("video_sound_on"), loop = film.getAttribute("src");
+const loop = film.getAttribute("src");
 film.controls = false; film.parentElement.querySelector(".film-keys").hidden = false;
 const mark = () => { hold.textContent = film.paused ? "보기" : "멈추기"; };
 film.addEventListener("play", mark); film.addEventListener("pause", mark); mark();
 hold.addEventListener("click", () => (film.paused ? film.play() : film.pause()));
-function hush() { if (film.muted) return; film.muted = true; film.loop = true; film.src = loop; loud.textContent = "소리 켜고 전체 보기"; if (!still) film.play().catch(() => {}); }
-loud.addEventListener("click", () => { if (!film.muted) return hush(); quiet(film); film.muted = false; film.loop = false; film.src = film.dataset.whole; film.play(); loud.textContent = "소리 끄기"; heard(); });
+function hush() { film.muted = true; film.loop = true; film.src = loop; loud.textContent = "소리 켜고 보기"; if (!still) film.play().catch(() => {}); }
+loud.addEventListener("click", () => { if (!film.muted) return hush(); silence("film"); film.muted = false; film.loop = false; film.src = film.dataset.whole; film.play(); loud.textContent = "소리 끄기"; heard(); });
 film.addEventListener("ended", hush);
 if (!still) addEventListener("load", () => film.play().catch(() => {}), { once: true });
 
 // 완성본: 단추가 자막을 가리지 않게, 틀기 시작하면 조작 줄을 보여 준다.
 whole.controls = false; watch.hidden = false;
 watch.addEventListener("click", () => { whole.controls = true; whole.play(); });
-whole.addEventListener("play", () => { watch.hidden = true; quiet(whole); if (!whole.muted) heard(); });
+whole.addEventListener("play", () => { watch.hidden = true; silence("whole"); if (!whole.muted) heard(); });
 whole.addEventListener("ended", () => { watch.hidden = false; whole.controls = false; });
 
-// 휴대폰: 첫 단추가 지나가면 아래에 따라오고, 접수 칸에서는 비킨다.
+// 휴대폰: 읽는 곳에서만 단추가 아래에 따라온다. 덱과 접수 칸에서는 비킨다.
 const follow = $("follow"), seen = new Map();
-const near = new IntersectionObserver((entries) => { for (const e of entries) seen.set(e.target, e.isIntersecting); follow.hidden = scrollY < 200 || [...seen.values()].some(Boolean); }, { threshold: 0 });
-[document.querySelector(".hero .go"), $("order"), document.querySelector("footer")].forEach((e) => near.observe(e));
-
-// 소리는 한 번에 하나만 난다.
-const hear = [...document.querySelectorAll("[data-hear]")];
-function quiet(but) { for (const m of document.querySelectorAll("audio,#whole")) if (m !== but) m.pause(); if (but !== film) hush(); }
-for (const b of hear) { const a = $(b.dataset.hear); b.setAttribute("aria-pressed", "false");
-  b.addEventListener("click", () => { if (a.paused) { quiet(a); a.currentTime = 0; a.play(); } else a.pause(); });
-  a.addEventListener("play", () => b.setAttribute("aria-pressed", "true")); for (const e of ["pause", "ended"]) a.addEventListener(e, () => b.setAttribute("aria-pressed", "false")); }
+const near = new IntersectionObserver((entries) => { for (const e of entries) seen.set(e.target, e.isIntersecting); follow.hidden = scrollY < 200 || [...seen.values()].some(Boolean); });
+[document.querySelector(".hero"), $("deck"), $("order"), document.querySelector("footer")].forEach((e) => near.observe(e));
 
 // 접수: 같은 접수는 다시 눌러도 같은 번호로 간다. 고쳐서 다시 보내면 서버가 바꿔 적는다.
 const form = $("form"), button = form.querySelector("button");

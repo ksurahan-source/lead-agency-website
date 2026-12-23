@@ -129,7 +129,7 @@ if (made.status === UNDECIDED) {
   throw new Error(`/first를 만들지 못했습니다. ${made.stderr || made.error}`);
 } else {
   if ((await readFile(new URL("./video/order.wasm.mark", import.meta.url), "utf8")).trim() !== (await sourceMark())) throw new Error("order.wasm이 지금 소스와 다릅니다. landing/video/wasm.sh를 돌려 주세요.");
-  const bundled = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/video.js", "landing/src/video.css", "--bundle", "--minify", "--format=esm", `--outdir=landing/${out}/site`], { cwd: root, stdio: "inherit" });
+  const bundled = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/video.js", "landing/src/video.css", "--bundle", "--external:/site/*", "--minify", "--format=esm", `--outdir=landing/${out}/site`], { cwd: root, stdio: "inherit" });
   if (bundled.status !== 0) throw new Error("Video page build failed");
   const css = await readFile(new URL("site/video.css", destination), "utf8");
   const js = await readFile(new URL("site/video.js", destination));
