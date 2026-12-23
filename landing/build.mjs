@@ -116,6 +116,33 @@ erpHtml = erpHtml.replace(
   () => `<style>${erpCssContent.toString("utf8")}</style>`,
 );
 await writeFile(new URL("erp.html", destination), erpHtml);
+// 첫 편 페이지: 값이 모두 정해졌을 때만 공개용으로 만든다. VIDEO_DRAFT=1이면 시안을 만든다.
+const draft = process.env.VIDEO_DRAFT === "1";
+const made = spawnSync("cargo", ["run", "--release", "--quiet", "--bin", "page", "--manifest-path", "landing/video/Cargo.toml", "--", "landing/video/page.html", "landing/video/offer.json", draft ? "draft" : "publish"], { cwd: root, encoding: "utf8" });
+if (made.status !== 0) {
+  if (draft) throw new Error(made.stderr || "video page failed");
+  console.log(`/video를 만들지 않았습니다. ${(made.stderr || String(made.error)).trim()}`);
+} else {
+  const bundled = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/video.js", "landing/src/video.css", "--bundle", "--minify", "--format=esm", "--outdir=landing/dist/site"], { cwd: root, stdio: "inherit" });
+  if (bundled.status !== 0) throw new Error("Video page build failed");
+  const css = await readFile(new URL("site/video.css", destination), "utf8");
+  const js = await readFile(new URL("site/video.js", destination));
+  const jsName = `video-${createHash("sha256").update(js).digest("hex").slice(0, 12)}.js`;
+  await rename(new URL("site/video.js", destination), new URL(`site/${jsName}`, destination));
+  await rm(new URL("site/video.css", destination));
+  const biz = html.match(/<div class="footer-biz"[\s\S]*?<\/div>/)?.[0];
+  if (!biz) throw new Error("index.html has no business information to share");
+  let videoHtml = made.stdout.replace("<!-- BIZ -->", () => biz).replace("/site/video.js", `/site/${jsName}`).replace('<link rel="stylesheet" href="/site/video.css">', () => `<style>${css}</style>`);
+  for (const ref of new Set(videoHtml.match(/\/site\/media\/first-[a-z0-9-]+\.[a-z0-9]+/g))) {
+    const content = await readFile(new URL(`./public${ref}`, import.meta.url)), dot = ref.lastIndexOf(".");
+    const name = `${ref.slice(0, dot)}-${createHash("sha256").update(content).digest("hex").slice(0, 12)}${ref.slice(dot)}`;
+    await writeFile(new URL(`.${name}`, destination), content);
+    videoHtml = videoHtml.replaceAll(ref, name);
+    media.push({ file: name, bytes: content.length });
+  }
+  await writeFile(new URL("video.html", destination), videoHtml);
+  assets.video = { file: jsName, bytes: js.length, css: css.length };
+}
 const source = spawnSync("git", ["rev-parse", "HEAD"], {
   cwd: root,
   encoding: "utf8",

@@ -1,0 +1,23 @@
+// 시험용 서버: 진짜 워커, 진짜 Rust, 메모리 SQLite. 바깥으로 나가지 않는다.
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import worker from "./worker.mjs";
+const mime = { ".html": "text/html", ".js": "application/javascript", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".m4a": "audio/mp4", ".ico": "image/x-icon", ".json": "application/json", ".vtt": "text/vtt", ".css": "text/css" };
+export async function start(port = 0) {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE leads (id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL,phone TEXT NOT NULL,company TEXT,inquiry TEXT,status TEXT,source TEXT,source_id TEXT UNIQUE,metadata TEXT,created_at DATETIME DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME)");
+  const state = { down: false };
+  const go = (sql, args) => ({ bind: (...a) => go(sql, a), run: async () => { if (state.down) throw new Error("down"); return { meta: { changes: Number(db.prepare(sql).run(...args).changes) } }; }, first: async () => { if (state.down) throw new Error("down"); return db.prepare(sql).get(...args) ?? null; }, all: async () => ({ results: db.prepare(sql).all(...args) }) });
+  const env = { DB: { prepare: (sql) => go(sql, []) }, ORDER: new WebAssembly.Module(await readFile(new URL("./video/order.wasm", import.meta.url))),
+    ASSETS: { fetch: async (r) => { const p = decodeURIComponent(new URL(r.url).pathname); if (p.includes("..")) return new Response("no", { status: 404 }); try { return new Response(await readFile(new URL(`./dist${p}`, import.meta.url)), { headers: { "content-type": mime[extname(p)] || "application/octet-stream" } }); } catch { return new Response("no", { status: 404 }); } } } };
+  const server = createServer(async (q, s) => {
+    const chunks = []; for await (const c of q) chunks.push(c);
+    const r = await worker.fetch(new Request(`http://${q.headers.host}${q.url}`, { method: q.method, headers: q.headers, body: ["GET", "HEAD"].includes(q.method) ? undefined : Buffer.concat(chunks) }), env, { waitUntil: (p) => p });
+    s.writeHead(r.status, Object.fromEntries(r.headers)); s.end(Buffer.from(await r.arrayBuffer()));
+  });
+  await new Promise((ok) => server.listen(port, "127.0.0.1", ok));
+  return { origin: `http://127.0.0.1:${server.address().port}`, rows: () => db.prepare("SELECT * FROM leads").all(), state, close: () => { server.closeAllConnections(); server.close(); } };
+}
+if (process.argv[1] === new URL(import.meta.url).pathname) console.log((await start(Number(process.env.PORT) || 8811)).origin);

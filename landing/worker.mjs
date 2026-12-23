@@ -1,4 +1,5 @@
 import { mediaRange } from "./media-range.mjs";
+import { takeOrder, tellAgain } from "./video-order.mjs";
 
 const CONTENT_SECURITY_POLICY =
   "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.facebook.com https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://ad.doubleclick.net; media-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://www.google.com https://ad.doubleclick.net https://cloudflareinsights.com https://bded8a3c6ae-1-1053047382554.us-central1.run.app/events https://e1-0850197d5e074be58352ddc860645af6.ecs.us-east-1.on.aws/events; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
@@ -13,12 +14,23 @@ function applySecurityHeaders(headers) {
 }
 
 const landingWorker = {
-  async fetch(request, env) {
+  async scheduled(event, env) {
+    await tellAgain(env);
+  },
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/video/ask" && request.method === "POST") {
+      const taken = await takeOrder(request, env, ctx);
+      applySecurityHeaders(taken.headers);
+      return taken;
+    }
     const allowed =
       url.pathname === "/" ||
       url.pathname === "/erp" ||
       url.pathname === "/erp/" ||
+      url.pathname === "/video" ||
+      url.pathname === "/video/" ||
+      url.pathname === "/video/ask" ||
       url.pathname === "/favicon.ico" ||
       url.pathname.startsWith("/site/");
     if (!allowed) {
@@ -30,12 +42,13 @@ const landingWorker = {
         headers,
       });
     }
-    if (!["GET", "HEAD"].includes(request.method)) {
-      const headers = applySecurityHeaders(new Headers({ Allow: "GET, HEAD" }));
+    const asking = url.pathname === "/video/ask";
+    if (asking || !["GET", "HEAD"].includes(request.method)) {
+      const headers = applySecurityHeaders(new Headers({ Allow: asking ? "POST" : "GET, HEAD" }));
       return new Response("Method not allowed", { status: 405, headers });
     }
-    if (url.pathname === "/erp/") {
-      url.pathname = "/erp";
+    if (url.pathname === "/erp/" || url.pathname === "/video/") {
+      url.pathname = url.pathname.slice(0, -1);
       if (url.hostname === "hi-ob.com") {
         url.protocol = "https:";
         url.port = "";
@@ -47,13 +60,14 @@ const landingWorker = {
     }
     if (url.pathname === "/") url.pathname = "/index.html";
     else if (url.pathname === "/erp") url.pathname = "/erp.html";
+    else if (url.pathname === "/video") url.pathname = "/video.html";
     const response = await mediaRange(
       request,
       await env.ASSETS.fetch(new Request(url, request)),
     );
     const headers = applySecurityHeaders(new Headers(response.headers));
     const fingerprinted =
-      /-[a-f0-9]{12}\.(js|css|jpg|png|mp4|vtt)$/.test(url.pathname) ||
+      /-[a-f0-9]{12}\.(js|css|jpg|png|mp4|m4a|vtt)$/.test(url.pathname) ||
       /^\/site\/chunks\/[\w-]+-[A-Z0-9]{8}\.js$/.test(url.pathname);
     const cacheable = response.ok || response.status === 304;
     if (cacheable) {
@@ -63,6 +77,7 @@ const landingWorker = {
           ? "public, max-age=31536000, immutable"
           : url.pathname === "/index.html" ||
               url.pathname === "/erp.html" ||
+              url.pathname === "/video.html" ||
               url.pathname.endsWith("version.json")
             ? "public, max-age=0, must-revalidate"
             : "public, max-age=86400",
