@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, writeFile, rm, rename } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { lettersReady } from "./video/letters.mjs";
 import { sourceMark } from "./video/mark.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 // 시안은 dist-draft에만 만든다. 배포는 dist만 올린다.
@@ -128,8 +129,9 @@ if (made.status === UNDECIDED) {
 } else if (made.status !== 0) {
   throw new Error(`/first를 만들지 못했습니다. ${made.stderr || made.error}`);
 } else {
+  if (!draft && !lettersReady(await readFile(new URL("./wrangler.toml", import.meta.url), "utf8"))) throw new Error("접수 편지를 보낼 수 없습니다. landing/wrangler.toml에 [[send_email]] name=\"MAIL\"과 [vars] OWNER_MAIL, ORDER_FROM을 적어 주세요.");
   if ((await readFile(new URL("./video/order.wasm.mark", import.meta.url), "utf8")).trim() !== (await sourceMark())) throw new Error("order.wasm이 지금 소스와 다릅니다. landing/video/wasm.sh를 돌려 주세요.");
-  const bundled = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/video.js", "landing/src/video.css", "--bundle", "--external:/site/*", "--minify", "--format=esm", `--outdir=landing/${out}/site`], { cwd: root, stdio: "inherit" });
+  const bundled = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/video.js", "landing/src/video.css", "--bundle", "--external:/site/*", "--minify", "--format=esm", "--target=es2019", `--outdir=landing/${out}/site`], { cwd: root, stdio: "inherit" });
   if (bundled.status !== 0) throw new Error("Video page build failed");
   const css = await readFile(new URL("site/video.css", destination), "utf8");
   const js = await readFile(new URL("site/video.js", destination));

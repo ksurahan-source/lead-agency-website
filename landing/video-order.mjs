@@ -27,7 +27,9 @@ async function bodyOf(request) {
 // 맡았다고 먼저 적어 두 번 가지 않게 한다. 못 보냈을 때만 풀어 준다.
 async function tell(env, id) {
   if (!env.TELL || !env.OWNER_MAIL || !env.ORDER_FROM) return console.error("[first order] no letter: mail is not set", id);
-  const claim = await env.DB.prepare("UPDATE leads SET metadata='telling', updated_at=datetime('now') WHERE id=? AND source=? AND metadata IS NULL").bind(id, SOURCE).run();
+  // 맡은 표시에 번호를 붙인다. 그 사이 손님이 연락처를 고치면 표시가 지워져 새 편지가 다시 간다.
+  const mine = `telling:${crypto.randomUUID()}`;
+  const claim = await env.DB.prepare("UPDATE leads SET metadata=?, updated_at=datetime('now') WHERE id=? AND source=? AND metadata IS NULL").bind(mine, id, SOURCE).run();
   if (!claim.meta.changes) return;
   const row = await env.DB.prepare("SELECT id, phone, email, inquiry FROM leads WHERE id=?").bind(id).first();
   try {
@@ -36,19 +38,36 @@ async function tell(env, id) {
     await env.TELL(env.ORDER_FROM, env.OWNER_MAIL, raw);
   } catch (error) {
     console.error("[first order] letter failed", id, String(error));
-    await env.DB.prepare("UPDATE leads SET metadata=NULL WHERE id=? AND metadata='telling'").bind(id).run();
+    await env.DB.prepare("UPDATE leads SET metadata=NULL WHERE id=? AND metadata=?").bind(id, mine).run();
     return;
   }
   try {
-    await env.DB.prepare("UPDATE leads SET metadata='told' WHERE id=? AND metadata='telling'").bind(id).run();
+    await env.DB.prepare("UPDATE leads SET metadata='told' WHERE id=? AND metadata=?").bind(id, mine).run();
   } catch (error) {
     console.error("[first order] sent but not marked", id, String(error));
   }
 }
 export async function takeOrder(request, env, ctx) {
+  try {
+    return await take(request, env, ctx);
+  } catch (problem) {
+    console.error("[first order] failed", String(problem));
+    return reply(503, { error: judge(env.ORDER, { op: "admit" }).error });
+  }
+}
+// 제한 장치가 고장 났다고 손님을 돌려보내지는 않는다.
+async function within(env, request) {
+  try {
+    return !env.GATE || (await env.GATE.limit({ key: request.headers.get("cf-connecting-ip") || "?" })).success;
+  } catch (problem) {
+    console.error("[first order] gate is broken", String(problem));
+    return true;
+  }
+}
+async function take(request, env, ctx) {
   if (!(await open(env))) return reply(404, { error: { field: "", say: "" } });
   const refused = (status) => reply(status, { error: judge(env.ORDER, { op: "admit" }).error });
-  if (env.GATE && !(await env.GATE.limit({ key: request.headers.get("cf-connecting-ip") || "?" })).success) return refused(429);
+  if (!(await within(env, request))) return refused(429);
   const body = await bodyOf(request);
   if (body === null) return refused(413);
   const { row, status, error } = judge(env.ORDER, { op: "read", origin: request.headers.get("origin") || "", host: new URL(request.url).host, body });
@@ -56,11 +75,13 @@ export async function takeOrder(request, env, ctx) {
   const inquiry = [`제품: ${row.product}`, row.note && `남긴 말: ${row.note}`, row.odd && "기계일 수 있음"].filter(Boolean).join("\n");
   const done = () => reply(200, { id: row.id, reach: [row.phone, row.email].filter(Boolean).join(", ") });
   try {
-    const old = await env.DB.prepare("SELECT phone, email, inquiry FROM leads WHERE id=? AND source=?").bind(row.id, SOURCE).first();
-    if (old) {
-      if (old.phone === row.phone && old.email === row.email && old.inquiry === inquiry) return done();
-      await env.DB.prepare("UPDATE leads SET phone=?, email=?, inquiry=?, metadata=NULL WHERE id=? AND source=?").bind(row.phone, row.email, inquiry, row.id, SOURCE).run();
-    } else {
+    // 이미 있으면 다른 내용일 때만 고쳐 적고, 고쳤으면 다시 알린다.
+    const kept = async () => {
+      const old = await env.DB.prepare("SELECT phone, email, inquiry FROM leads WHERE id=? AND source=?").bind(row.id, SOURCE).first();
+      if (old && (old.phone !== row.phone || old.email !== row.email || old.inquiry !== inquiry)) await env.DB.prepare("UPDATE leads SET phone=?, email=?, inquiry=?, metadata=NULL WHERE id=? AND source=?").bind(row.phone, row.email, inquiry, row.id, SOURCE).run();
+      return Boolean(old);
+    };
+    if (!(await kept())) {
       const { hour } = await env.DB.prepare("SELECT count(*) hour FROM leads WHERE source=? AND created_at>datetime('now','-1 hour')").bind(SOURCE).first();
       const { same } = await env.DB.prepare("SELECT count(*) same FROM leads WHERE source=? AND phone=? AND email=? AND created_at>datetime('now','-1 day')").bind(SOURCE, row.phone, row.email).first();
       const gate = judge(env.ORDER, { op: "admit", hour, same });
@@ -68,7 +89,7 @@ export async function takeOrder(request, env, ctx) {
       // 몰릴 때는 편지를 아끼고 목록에만 남긴다. 세면서 함께 넣어 동시에 와도 한도를 넘지 않는다.
       const put = await env.DB.prepare("INSERT OR IGNORE INTO leads (id,name,email,phone,company,inquiry,status,source,metadata,created_at) SELECT ?,'(첫 편 접수)',?,?,'',?,'new',?,?,datetime('now') WHERE (SELECT count(*) FROM leads WHERE source=? AND phone=? AND email=? AND created_at>datetime('now','-1 day')) < 5")
         .bind(row.id, row.email, row.phone, inquiry, SOURCE, gate.odd ? "flood" : null, SOURCE, row.phone, row.email).run();
-      if (!put.meta.changes && !(await env.DB.prepare("SELECT 1 FROM leads WHERE id=? AND source=?").bind(row.id, SOURCE).first())) return refused(429);
+      if (!put.meta.changes && !(await kept())) return refused(429);
     }
   } catch (problem) {
     console.error("[first order] not kept", String(problem));
@@ -77,12 +98,29 @@ export async function takeOrder(request, env, ctx) {
   ctx?.waitUntil(tell(env, row.id));
   return done();
 }
+// 몰림이 끝나면 그동안 온 접수를 한 통으로 알린다.
+async function tellFlood(env) {
+  if (!env.TELL || !env.OWNER_MAIL || !env.ORDER_FROM) return;
+  const { results: rows } = await env.DB.prepare("SELECT id, phone, email, inquiry FROM leads WHERE source=? AND metadata='flood' ORDER BY created_at LIMIT 200").bind(SOURCE).all();
+  if (!rows.length) return;
+  const { hour } = await env.DB.prepare("SELECT count(*) hour FROM leads WHERE source=? AND created_at>datetime('now','-1 hour')").bind(SOURCE).first();
+  if (hour >= judge(env.ORDER, { op: "keep" }).flood) return;
+  const { raw } = judge(env.ORDER, { op: "digest", from: env.ORDER_FROM, to: env.OWNER_MAIL, id: rows[0].id, rows });
+  if (!raw) return console.error("[first order] the flood letter could not be written");
+  try {
+    await env.TELL(env.ORDER_FROM, env.OWNER_MAIL, raw);
+  } catch (error) {
+    return console.error("[first order] flood letter failed", String(error));
+  }
+  for (const { id } of rows) await env.DB.prepare("UPDATE leads SET metadata='told' WHERE id=? AND metadata='flood'").bind(id).run();
+}
 // 10분마다: 못 보낸 편지를 다시 보내고, 페이지에 적은 기간이 지난 연락처를 지운다.
 export async function tidy(env) {
   if (!(await open(env))) return;
   // 보내다가 서버가 꺼진 편지는 한 시간 뒤 다시 보낸다. 잃는 것보다 한 번 더 가는 편이 낫다.
-  await env.DB.prepare("UPDATE leads SET metadata=NULL WHERE source=? AND metadata='telling' AND updated_at<datetime('now','-1 hour')").bind(SOURCE).run();
+  await env.DB.prepare("UPDATE leads SET metadata=NULL WHERE source=? AND metadata LIKE 'telling%' AND updated_at<datetime('now','-1 hour')").bind(SOURCE).run();
   const { results } = await env.DB.prepare("SELECT id FROM leads WHERE source=? AND metadata IS NULL ORDER BY created_at LIMIT 20").bind(SOURCE).all();
   for (const { id } of results) await tell(env, id);
+  await tellFlood(env);
   await env.DB.prepare("UPDATE leads SET phone='', email='', inquiry='', metadata='erased' WHERE source=? AND phone||email<>'' AND created_at<datetime('now', ?)").bind(SOURCE, `-${judge(env.ORDER, { op: "keep" }).months} months`).run();
 }

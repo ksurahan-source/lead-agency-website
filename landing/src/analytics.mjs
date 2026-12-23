@@ -1,7 +1,8 @@
+import { uid } from "./uid.mjs";
 // Preserve the public site's existing analytics identities and PageView deduplication.
 // No customer profile or Studio project content is sent by the landing page.
 if (location.hostname === "hi-ob.com" && !navigator.globalPrivacyControl) {
-  const eventId = crypto.randomUUID();
+  const eventId = uid();
   window.dataLayer = window.dataLayer || [];
   let analyticsStarted = false;
   const startAnalytics = () => {
