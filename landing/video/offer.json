@@ -1,10 +1,10 @@
 {
-  "first": { "won": 50000, "times": 1, "seconds": 30, "days": 3, "edits": 1 },
+  "first": { "won": 50000, "times": 1, "seconds": 30, "days": 3, "edits": 1, "months": 12, "pay": "대본을 보고 정하신 뒤" },
   "packs": [
     { "name": "몇 가지 더 시험하기", "won": 190000, "films": 3, "what": "첫마디와 장면을 서로 다르게 만듭니다." },
     { "name": "여러 방향 비교하기", "won": 490000, "films": 8, "what": "무엇부터 시험할지 순서도 적어 드립니다." },
     { "name": "제품이 여러 개일 때", "won": 990000, "films": 18, "what": "제품별로 나누어 만듭니다." }
   ],
-  "undecided": ["times", "seconds", "days", "edits", "packs"],
+  "undecided": ["times", "seconds", "days", "edits", "packs", "pay", "months", "letter", "seller"],
   "consult": null
 }

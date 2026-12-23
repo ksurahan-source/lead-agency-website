@@ -13,6 +13,8 @@ test("published assets are only the new film and its own component references", 
     new URL("./dist/erp.html", import.meta.url),
     "utf8",
   );
+  // 값이 모두 정해지면 첫 편 페이지도 함께 나간다.
+  const firstHtml = await readFile(new URL("./dist/first.html", import.meta.url), "utf8").catch(() => "");
   const files = await readdir(new URL("./dist/site/media/", import.meta.url));
   assert.doesNotMatch(html, /hiob-reel|viewok|showcase\/|hiob-product-film/);
   assert.doesNotMatch(erpHtml, /hiob-reel|viewok|showcase\/|hiob-product-film/);
@@ -26,7 +28,7 @@ test("published assets are only the new film and its own component references", 
   );
   for (const file of files) {
     assert.ok(
-      html.includes(`/site/media/${file}`) || erpHtml.includes(`/site/media/${file}`),
+      html.includes(`/site/media/${file}`) || erpHtml.includes(`/site/media/${file}`) || firstHtml.includes(`/site/media/${file}`),
       file,
     );
     const content = await readFile(

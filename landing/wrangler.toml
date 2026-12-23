@@ -6,8 +6,8 @@ routes = [
   { pattern = "hi-ob.com/", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/erp", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/erp/", zone_name = "hi-ob.com" },
-  { pattern = "hi-ob.com/video", zone_name = "hi-ob.com" },
-  { pattern = "hi-ob.com/video/*", zone_name = "hi-ob.com" },
+  # 별표로 끝나야 광고 꼬리표(?fbclid=…)가 붙은 주소도 여기로 온다.
+  { pattern = "hi-ob.com/first*", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/favicon.ico", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/site/*", zone_name = "hi-ob.com" },
 ]
@@ -22,6 +22,12 @@ html_handling = "none"
 binding = "DB"
 database_name = "leads-db"
 database_id = "b4f91404-552b-4505-a9e9-52701d44bd78"
+
+# 한 회선이 1분에 10번 넘게 보내면 멈춘다.
+[[ratelimits]]
+name = "GATE"
+namespace_id = "20261224"
+simple = { limit = 10, period = 60 }
 
 [triggers]
 crons = ["*/10 * * * *"]

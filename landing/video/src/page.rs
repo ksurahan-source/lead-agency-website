@@ -6,7 +6,7 @@ fn escape(s: &str) -> String { s.replace('&', "&amp;").replace('<', "&lt;").repl
 fn value(name: &str, o: &Offer, mode: Mode) -> Option<String> {
     let f = &o.first;
     Some(match name {
-        "won" => won(f.won), "times" => times(f.times), "seconds" => f.seconds.to_string(), "days" => f.days.to_string(), "edits" => times(f.edits),
+        "won" => won(f.won), "times" => times(f.times), "seconds" => f.seconds.to_string(), "days" => f.days.to_string(), "edits" => times(f.edits), "months" => f.months.to_string(), "pay" => escape(&f.pay),
         "packs" => o.packs.iter().map(|p| format!("<li><b>{}</b><span class=\"sum\">{}</span><span><strong>완성 영상 {}편.</strong> {}</span></li>", escape(&p.name), full(p.won), p.films, escape(&p.what))).collect(),
         "robots" if mode == Mode::Draft => "<meta name=\"robots\" content=\"noindex\">".into(),
         "draft" if mode == Mode::Draft => format!("<p class=\"draft\">시안입니다. 정하지 않은 값: {}</p>", if o.undecided.is_empty() { "없음".into() } else { o.open().join(", ") }),

@@ -2,8 +2,12 @@ import { cp, mkdir, readFile, writeFile, rm, rename } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { sourceMark } from "./video/mark.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
-const destination = new URL("./dist/", import.meta.url);
+// 시안은 dist-draft에만 만든다. 배포는 dist만 올린다.
+const draft = process.env.VIDEO_DRAFT === "1";
+const out = draft ? "dist-draft" : "dist";
+const destination = new URL(`./${out}/`, import.meta.url);
 await rm(destination, { recursive: true, force: true });
 await mkdir(new URL("site/media/", destination), { recursive: true });
 let html = await readFile(new URL("./src/index.html", import.meta.url), "utf8");
@@ -59,7 +63,7 @@ const built = spawnSync(
     "--format=esm",
     "--entry-names=[name]",
     "--chunk-names=chunks/[name]-[hash]",
-    "--outdir=landing/dist/site",
+    `--outdir=landing/${out}/site`,
   ],
   { cwd: root, stdio: "inherit" },
 );
@@ -97,7 +101,7 @@ const erpBuilt = spawnSync(
     "landing/src/erp.css",
     "--bundle",
     "--minify",
-    "--outfile=landing/dist/site/erp.css",
+    `--outfile=landing/${out}/site/erp.css`,
   ],
   { cwd: root, stdio: "inherit" },
 );
@@ -117,13 +121,15 @@ erpHtml = erpHtml.replace(
 );
 await writeFile(new URL("erp.html", destination), erpHtml);
 // 첫 편 페이지: 값이 모두 정해졌을 때만 공개용으로 만든다. VIDEO_DRAFT=1이면 시안을 만든다.
-const draft = process.env.VIDEO_DRAFT === "1";
 const made = spawnSync("cargo", ["run", "--release", "--quiet", "--bin", "page", "--manifest-path", "landing/video/Cargo.toml", "--", "landing/video/page.html", "landing/video/offer.json", draft ? "draft" : "publish"], { cwd: root, encoding: "utf8" });
-if (made.status !== 0) {
-  if (draft) throw new Error(made.stderr || "video page failed");
-  console.log(`/video를 만들지 않았습니다. ${(made.stderr || String(made.error)).trim()}`);
+const UNDECIDED = 3;
+if (made.status === UNDECIDED) {
+  console.log(`/first는 아직 만들지 않습니다. ${made.stderr.trim()}`);
+} else if (made.status !== 0) {
+  throw new Error(`/first를 만들지 못했습니다. ${made.stderr || made.error}`);
 } else {
-  const bundled = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/video.js", "landing/src/video.css", "--bundle", "--minify", "--format=esm", "--outdir=landing/dist/site"], { cwd: root, stdio: "inherit" });
+  if ((await readFile(new URL("./video/order.wasm.mark", import.meta.url), "utf8")).trim() !== (await sourceMark())) throw new Error("order.wasm이 지금 소스와 다릅니다. landing/video/wasm.sh를 돌려 주세요.");
+  const bundled = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/video.js", "landing/src/video.css", "--bundle", "--minify", "--format=esm", `--outdir=landing/${out}/site`], { cwd: root, stdio: "inherit" });
   if (bundled.status !== 0) throw new Error("Video page build failed");
   const css = await readFile(new URL("site/video.css", destination), "utf8");
   const js = await readFile(new URL("site/video.js", destination));
@@ -140,7 +146,7 @@ if (made.status !== 0) {
     videoHtml = videoHtml.replaceAll(ref, name);
     media.push({ file: name, bytes: content.length });
   }
-  await writeFile(new URL("video.html", destination), videoHtml);
+  await writeFile(new URL("first.html", destination), videoHtml);
   assets.video = { file: jsName, bytes: js.length, css: css.length };
 }
 const source = spawnSync("git", ["rev-parse", "HEAD"], {

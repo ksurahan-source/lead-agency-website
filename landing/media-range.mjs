@@ -1,7 +1,7 @@
 // Static Assets emulators can return 200 for a Range request. Supply the same
 // single-range response as production so browser video seeking stays reliable.
 export async function mediaRange(request, response) {
-  if (!new URL(request.url).pathname.endsWith('.mp4') || response.status !== 200) return response;
+  if (!/\.(mp4|m4a)$/.test(new URL(request.url).pathname) || response.status !== 200) return response;
   const headers = new Headers(response.headers);
   headers.set('Accept-Ranges', 'bytes');
   const range = request.headers.get('range');
