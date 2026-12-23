@@ -79,7 +79,7 @@ for (const b of hear) { const v = $(b.dataset.hear); b.addEventListener("click",
 
 // 첫 화면 영상: 글이 먼저 그려진 뒤 소리 없이 짧은 것만 되풀이한다. 소리를 켜면 전체를 처음부터 튼다.
 const loop = film.getAttribute("src");
-film.controls = false; film.parentElement.querySelector(".film-keys").hidden = false;
+film.controls = false;
 const mark = () => { hold.textContent = film.paused ? "보기" : "멈추기"; };
 film.addEventListener("play", mark); film.addEventListener("pause", mark); mark();
 hold.addEventListener("click", () => (film.paused ? film.play() : film.pause()));
