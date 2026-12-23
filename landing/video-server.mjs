@@ -18,6 +18,7 @@ export async function start(port = 0) {
     s.writeHead(r.status, Object.fromEntries(r.headers)); s.end(Buffer.from(await r.arrayBuffer()));
   });
   await new Promise((ok) => server.listen(port, "127.0.0.1", ok));
-  return { origin: `http://127.0.0.1:${server.address().port}`, rows: () => db.prepare("SELECT * FROM leads").all(), state, close: () => { server.closeAllConnections(); server.close(); } };
+  const handle = (request) => worker.fetch(request, env, { waitUntil: (p) => p });
+  return { handle, origin: `http://127.0.0.1:${server.address().port}`, rows: () => db.prepare("SELECT * FROM leads").all(), state, close: () => { server.closeAllConnections(); server.close(); } };
 }
 if (process.argv[1] === new URL(import.meta.url).pathname) console.log((await start(Number(process.env.PORT) || 8811)).origin);
