@@ -4,14 +4,15 @@ use serde::Deserialize;
 #[serde(deny_unknown_fields)]
 pub struct First { pub won: u32, pub times: u32, pub seconds: u32, pub days: u32, pub edits: u32, /// 접수 내용을 두는 달
     pub months: u32, /// 언제 결제하는지
-    pub pay: String }
+    pub pay: String, /// 언제까지 연락하는지
+    pub reply: String }
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Pack { pub name: String, pub won: u32, pub films: u32, pub what: String }
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Offer { pub first: First, pub packs: Vec<Pack>, pub undecided: Vec<String>, pub consult: Option<String> }
-const NAMES: [(&str, &str); 10] = [("won", "첫 편 값"), ("times", "업체당 횟수"), ("seconds", "영상 길이"), ("days", "납품일"), ("edits", "수정 횟수"), ("packs", "묶음 편수"), ("pay", "결제 시점"), ("months", "개인정보 보관 기간"), ("letter", "접수 알림 받을 메일"), ("seller", "판매 주체(하단 사업자 정보)")];
+const NAMES: [(&str, &str); 11] = [("won", "첫 편 값"), ("times", "업체당 횟수"), ("seconds", "영상 길이"), ("days", "납품일"), ("edits", "수정 횟수"), ("packs", "묶음 편수"), ("pay", "결제 시점"), ("reply", "연락 기한"), ("months", "개인정보 보관 기간"), ("letter", "접수 알림 받을 메일"), ("seller", "판매 주체(하단 사업자 정보)")];
 impl Offer {
     /// 대표가 아직 정하지 않은 값의 이름
     pub fn open(&self) -> Vec<&str> { self.undecided.iter().map(|u| NAMES.iter().find(|n| n.0 == u).map_or(u.as_str(), |n| n.1)).collect() }

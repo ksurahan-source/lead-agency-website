@@ -18,11 +18,11 @@ function draw() { if (!current) return; if (current.contains(v1)) { v1.follow();
 const cards = [...document.querySelectorAll(".card")], steps = [...document.querySelectorAll(".rail li")], passing = new Set();
 let current = null, waiting = 0;
 const old = () => was.parentElement.classList.contains("old");
-function side(first) { was.parentElement.classList.toggle("old", first); for (const v of [was, now]) { v.muted = true; v.pause(); } const v = first ? was : now; v.currentTime = 0; if (!still) v.play().catch(() => {}); }
+function side(first, from = 0) { was.parentElement.classList.toggle("old", first); for (const v of [was, now]) { v.muted = true; v.pause(); } const v = first ? was : now; v.currentTime = from; if (!still) v.play().catch(() => {}); }
 const PLAY = {
   c() { v1.currentTime = 0; if (!still) v1.play().catch(() => {}); },
-  d(again) { if (again) return side(false); side(true); waiting = setTimeout(() => side(false), 1700); },
-  e() { ended(); },
+  d(again) { if (again) return side(false); if (still) return side(false); side(true, 0.8); waiting = setTimeout(() => side(false), 2500); },
+  e() { ended(); if (whole.muted && !still) whole.play().catch(() => {}); },
 };
 // 손가락이 갈 곳을 실제 단추 자리에서 잰다.
 function aim(card) { const hand = card.querySelector(".hand"), to = card.querySelector(".press"); if (!hand) return; let x = to.offsetWidth * 0.6, y = to.offsetHeight * 0.55; for (let e = to; e && e !== hand.parentElement; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } for (const [k, v] of [["--x", x], ["--y", y], ["--x0", x + 90], ["--y0", y + 110]]) hand.style.setProperty(k, `${v}px`); }
@@ -30,7 +30,7 @@ function go(card, replay = false) {
   if (card === current && !replay) return;
   const from = cards.indexOf(current), to = cards.indexOf(card), back = !replay && to >= 0 && to < from;
   clearTimeout(waiting); silence();
-  for (const m of [v1, was, now]) m.pause();
+  for (const m of [v1, was, now, whole]) m.pause();
   current = card;
   cards.forEach((c, i) => { c.classList.toggle("on", c === card); c.classList.toggle("under", i < to); c.style.setProperty("--k", Math.min(to - i, 3)); c.classList.toggle("seen", c === card && back); c.querySelector(".tell .again").tabIndex = i < to ? -1 : 0; });
   steps.forEach((s, i) => { s.classList.toggle("here", i === to); s.classList.toggle("past", i < to); });
@@ -38,7 +38,7 @@ function go(card, replay = false) {
   aim(card); PLAY[card.classList[1]]?.(back); requestAnimationFrame(draw);
 }
 const inView = (c) => { const r = c.getBoundingClientRect(); const over = c.nextElementSibling?.getBoundingClientRect().top ?? Infinity; return Math.min(r.bottom, over) > innerHeight * 0.4 && r.top < innerHeight * 0.8; };
-const listening = () => [v1, was, now].some((v) => !v.muted && !v.paused) || !tune.paused;
+const listening = () => [v1, was, now, whole].some((v) => !v.muted && !v.paused) || !tune.paused;
 const wide = matchMedia("(min-width: 1000px)");
 let show;
 function look() { show?.disconnect(); passing.clear(); show = new IntersectionObserver((entries) => {
@@ -57,7 +57,7 @@ const hear = [...document.querySelectorAll("[data-hear]")];
 function silence(except) {
   if (except !== "mix") { v1.muted = true; tune.pause(); press(voice, false); press(music, false); }
   if (except !== "pair") { for (const v of [was, now]) { v.muted = true; v.loop = true; } hear.forEach((b) => press(b, false)); }
-  if (except !== "whole") whole.pause();
+  if (except !== "whole") rest();
   if (except !== "film" && !film.muted) hush();
 }
 const mix = (b, on) => { silence("mix"); press(b, on); if (v1.paused) v1.play(); v1.muted = voice.getAttribute("aria-pressed") !== "true"; if (music.getAttribute("aria-pressed") === "true") { tune.currentTime = v1.currentTime; tune.play(); } else tune.pause(); if (on) heard(); };
@@ -76,11 +76,12 @@ loud.addEventListener("click", () => { if (!film.muted) return hush(); silence("
 film.addEventListener("ended", hush);
 if (!still) addEventListener("load", () => film.play().catch(() => {}), { once: true });
 
-// 완성본: 단추가 자막을 가리지 않게, 틀기 시작하면 조작 줄을 보여 준다.
-whole.controls = false; watch.hidden = false;
-watch.addEventListener("click", () => { whole.controls = true; whole.play(); });
-whole.addEventListener("play", () => { watch.hidden = true; silence("whole"); if (!whole.muted) heard(); });
-whole.addEventListener("ended", () => { watch.hidden = false; whole.controls = false; });
+// 완성본: 소리 없이 짧게 돌다가, 누르면 처음부터 소리와 함께 전체를 튼다.
+const short = whole.getAttribute("src");
+whole.controls = false; whole.muted = true; whole.loop = true; watch.hidden = false;
+function rest() { if (whole.muted) return; whole.muted = true; whole.loop = true; whole.controls = false; whole.src = short; watch.hidden = false; if (current === cards.at(-1) && !still) whole.play().catch(() => {}); }
+watch.addEventListener("click", () => { go(cards.at(-1)); silence("whole"); whole.muted = false; whole.loop = false; whole.controls = true; whole.src = whole.dataset.whole; watch.hidden = true; whole.play(); heard(); });
+whole.addEventListener("ended", rest);
 
 // 휴대폰: 읽는 곳에서만 단추가 아래에 따라온다. 덱과 접수 칸에서는 비킨다.
 const follow = $("follow"), seen = new Map();
@@ -92,7 +93,7 @@ const form = $("form"), button = form.querySelector("button");
 const id = crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(16))].map((b, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + b.toString(16).padStart(2, "0")).join("");
 button.disabled = false;
 // 먼저 적은 주소를 접수 칸으로 옮기고 연락처만 묻는다.
-for (const start of document.querySelectorAll(".start")) start.addEventListener("submit", (event) => { event.preventDefault(); const typed = start.querySelector("input").value.trim(); if (typed) form.product.value = typed; $("carried").hidden = !typed; $("order").scrollIntoView({ behavior: still ? "auto" : "smooth" }); $(typed ? "reach" : "product").focus({ preventScroll: true }); count("video_address"); });
+for (const start of document.querySelectorAll(".start")) start.addEventListener("submit", (event) => { event.preventDefault(); const typed = start.querySelector("input").value.trim(); if (typed) form.product.value = typed; $("carried").hidden = !typed; $("o").textContent = typed ? "연락처만 남겨 주세요" : "주소만 보내세요"; button.textContent = typed ? "연락처 남기기" : "주소 보내기"; $("order").scrollIntoView({ behavior: still ? "auto" : "smooth" }); $(typed ? "reach" : "product").focus({ preventScroll: true }); count("video_address"); });
 const say = (field, text) => { const at = field && $(field); $(`${at ? field : "form"}-e`).textContent = text; if (at) { at.setAttribute("aria-invalid", "true"); at.focus(); } };
 form.addEventListener("input", (e) => { e.target.removeAttribute("aria-invalid"); const m = $(`${e.target.id}-e`); if (m) m.textContent = ""; });
 form.addEventListener("submit", async (event) => {
