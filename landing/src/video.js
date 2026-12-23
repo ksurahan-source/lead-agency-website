@@ -91,6 +91,8 @@ const near = new IntersectionObserver((entries) => { for (const e of entries) se
 const form = $("form"), button = form.querySelector("button");
 const id = crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(16))].map((b, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + b.toString(16).padStart(2, "0")).join("");
 button.disabled = false;
+// 먼저 적은 주소를 접수 칸으로 옮기고 연락처만 묻는다.
+for (const start of document.querySelectorAll(".start")) start.addEventListener("submit", (event) => { event.preventDefault(); const typed = start.querySelector("input").value.trim(); if (typed) form.product.value = typed; $("carried").hidden = !typed; $("order").scrollIntoView({ behavior: still ? "auto" : "smooth" }); $(typed ? "reach" : "product").focus({ preventScroll: true }); count("video_address"); });
 const say = (field, text) => { const at = field && $(field); $(`${at ? field : "form"}-e`).textContent = text; if (at) { at.setAttribute("aria-invalid", "true"); at.focus(); } };
 form.addEventListener("input", (e) => { e.target.removeAttribute("aria-invalid"); const m = $(`${e.target.id}-e`); if (m) m.textContent = ""; });
 form.addEventListener("submit", async (event) => {

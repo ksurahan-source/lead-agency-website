@@ -27,8 +27,8 @@
 <section id="top" class="hero wrap" aria-labelledby="h">
   <h1 id="h">영상은 배우지 마세요.<br>제품 주소만 보내 주세요.</h1>
   <div class="say"><p class="lead">광고 영상을 대본부터 완성본까지 히옵이 대신 만들어 드립니다. 사장님은 보고 정하기만 하시면 됩니다.</p>
-    <a class="go" href="#order">첫 편 {{won}}에 맡기기</a>
-    <p class="small">지금은 결제하지 않습니다. 다음부터는 {{next}}부터입니다.</p></div>
+    <form class="start" action="#order"><label class="sr" for="start1">제품이나 가게 주소</label><input id="start1" type="text" inputmode="url" autocomplete="off" placeholder="제품이나 가게 주소"><button class="go" type="submit">맡기기</button></form>
+    <p class="price-line"><b>첫 편 {{won}}.</b> 지금은 결제하지 않습니다.</p><p class="small">다음부터는 {{next}}부터입니다.</p></div>
   <figure class="film">
     <video id="film" src="/site/media/first-loop.mp4" data-whole="/site/media/first-film.mp4" poster="/site/media/first-loop.jpg" width="720" height="1280" muted loop playsinline controls preload="none" aria-label="히옵이 만든 히옵 광고"></video>
     <div class="film-keys" hidden><button type="button" id="loud">소리 켜고 보기</button><button type="button" id="hold">멈추기</button></div>
@@ -67,7 +67,7 @@
         <div class="phone "><video id="whole" src="/site/media/first-film.mp4" poster="/site/media/first-shot-last.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="완성한 광고, 소리 있음"></video><button type="button" id="watch" hidden>소리 켜고 전체 보기</button></div></div></li>
   </ol>
   <p class="small wrap">대사, 두 버전의 장면과 소리는 이 광고의 실제 파일입니다. 나머지 과정은 알기 쉽게 다시 적었습니다.</p>
-  <div id="turn" class="wrap"><div><h2>이제 사장님 차례입니다</h2><p>1번처럼 주소 하나만 보내시면 됩니다.</p></div><a class="go" href="#order">첫 편 {{won}}에 맡기기</a></div>
+  <div id="turn" class="wrap"><div><h2>이제 사장님 차례입니다</h2><p>1번처럼 주소 하나만 보내시면 됩니다. 첫 편 {{won}}.</p></div><form class="start" action="#order"><label class="sr" for="start2">제품이나 가게 주소</label><input id="start2" type="text" inputmode="url" autocomplete="off" placeholder="제품이나 가게 주소"><button class="go" type="submit">맡기기</button></form></div>
 </section>
 
 <section id="real" class="light" aria-labelledby="r"><div class="wrap two">
@@ -85,7 +85,8 @@
 
 <section id="order" class="wrap two" aria-labelledby="o">
   <div><h2 id="o">주소만 보내세요</h2><ol class="next"><li>제품을 살펴봅니다</li><li>남기신 연락처로 연락드립니다</li><li>대본을 먼저 보여 드립니다</li></ol>{{consult}}</div>
-  <form id="form" method="post" action="/first/ask" novalidate>
+  <form id="form" class="order" method="post" action="/first/ask" novalidate>
+    <p id="carried" class="carried" role="status" hidden>주소를 옮겨 적었습니다. 이제 연락처만 남기시면 됩니다.</p>
     <label for="product">제품이나 가게 주소</label><p class="hint" id="product-h">스마트스토어, 네이버 지도, 인스타그램 모두 됩니다. 주소가 없으면 이름만 적으셔도 됩니다.</p><input id="product" name="product" type="text" inputmode="url" autocomplete="url" aria-describedby="product-h product-e" required><p class="err" id="product-e" role="alert"></p>
     <label for="reach">휴대폰 번호 또는 이메일</label><input id="reach" name="reach" type="text" autocomplete="tel" placeholder="010-1234-5678" aria-describedby="reach-e" required><p class="err" id="reach-e" role="alert"></p>
     <p class="trap" aria-hidden="true"><label for="trap">비워 두세요</label><input id="trap" name="trap" tabindex="-1" autocomplete="off"></p>
