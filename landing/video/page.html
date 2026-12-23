@@ -37,7 +37,7 @@
 </section>
 
 <section id="deck" aria-labelledby="d">
-  <div class="intro wrap"><h2 id="d">이 광고를<br>이렇게 만들었습니다</h2><p>히옵이 손님이 되어 자기 광고를 맡겨 봤습니다. <b class="me">주황색</b>만 사장님이 하는 일입니다.</p></div>
+  <div class="intro wrap"><h2 id="d">이 광고를<br>이렇게 만들었습니다</h2><p>히옵 광고도 같은 순서로 만들었습니다. <b class="me">주황색</b>만 사장님이 하는 일입니다.</p></div>
   <ol class="rail wrap" aria-hidden="true"><li>주소</li><li>대본</li><li>장면</li><li>고치기</li><li>완성</li></ol>
   <ol class="cards wrap">
     <li class="card a"><div class="tell"><h3>주소만 보내세요</h3><button type="button" class="again">다시 보기</button><dl><div class="you"><dt>사장님</dt><dd>제품이나 가게 주소를 보냅니다</dd></div><div><dt>히옵</dt><dd>페이지를 읽고 누구에게 무슨 말을 할지 찾습니다</dd></div></dl></div>
@@ -56,7 +56,7 @@
         <i class="head" aria-hidden="true"></i></div>
         <div class="solo" hidden><button type="button" id="voice" aria-pressed="false">목소리 듣기</button><button type="button" id="music" aria-pressed="false">음악 듣기</button></div><audio id="tune" src="/site/media/first-music.m4a" preload="none"></audio></div>
         <div class="phone "><video id="v1" src="/site/media/first-v1.mp4" poster="/site/media/first-cut1.jpg" data-caps="[[0.45, &quot;편집할 시간 없으면&quot;], [1.9, &quot;AI로 영상 뽑지 마세요&quot;], [3.75, &quot;&quot;], [4.9, &quot;컷은 금방인데&quot;], [6.2, &quot;음성과 자막을 맞추다&quot;], [7.6, &quot;반나절 가잖아요&quot;], [8.75, &quot;&quot;], [9.7, &quot;히옵은 대본부터 음성과&quot;], [11.0, &quot;음악, 자막까지&quot;], [12.0, &quot;한 곳에서 맞춰&quot;], [12.95, &quot;MP4로 끝내요&quot;]]" muted loop playsinline preload="none" width="450" height="800" aria-label="첫 번째로 나온 영상"></video><p class="cap" aria-hidden="true">편집할 시간 없으면</p></div></div></li>
-    <li class="card d"><div class="tell"><h3>이상하면 말하세요</h3><button type="button" class="again">다시 보기</button><dl><div class="you"><dt>사장님</dt><dd>어디가 이상한지 말합니다</dd></div><div><dt>히옵</dt><dd>말을 바꿔 다시 만듭니다. 완성본 수정은 {{edits}}입니다</dd></div></dl></div>
+    <li class="card d"><div class="tell"><h3>이상하면 말하세요</h3><button type="button" class="again">다시 보기</button><dl><div class="you"><dt>사장님</dt><dd>어디가 이상한지 말합니다</dd></div><div><dt>히옵</dt><dd>말을 바꿔 다시 만듭니다. 발음이나 글자가 틀린 것은 수정 횟수에 넣지 않습니다</dd></div></dl></div>
       <div class="stage"><div class="work paper fix"><p class="bubble step" style="--d:1.2s">“컷은”이 “커튼”, “반나절”이 “반나발”로 들려요.</p>
         <p class="was"><small>고치기 전</small><del><b>컷은 금방인데</b> 음성과 자막을 맞추다 <b>반나절 가잖아요</b>.</del></p>
         <p class="now step" style="--d:2.5s"><small>고친 뒤</small><ins><b>영상은 금방 나오는데</b> 음성과 자막을 맞추다 <b>하루가 다 가잖아요</b>.</ins></p>
@@ -67,31 +67,31 @@
         <div class="phone "><video id="whole" src="/site/media/first-loop.mp4" data-whole="/site/media/first-film.mp4" poster="/site/media/first-shot-last.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="완성한 광고, 소리 있음"></video><button type="button" id="watch" hidden>소리 켜고 전체 보기</button></div><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5 19.5 14l-6.6.7 3.6 6.6-2.9 1.5-3.5-6.7L5 21z"/></svg></div></li>
   </ol>
   <p class="small wrap">대사, 두 버전의 장면과 소리는 이 광고의 실제 파일입니다. 나머지 과정은 알기 쉽게 다시 적었습니다.</p>
-  <div id="turn" class="wrap"><div><h2>이제 사장님 차례입니다</h2><p>히옵이 한 것처럼 주소 하나만 보내시면 됩니다. 첫 편 {{won}}.</p></div><form class="start" action="#order"><label class="sr" for="start2">제품이나 가게의 인터넷 주소, 없으면 가게 이름</label><input id="start2" type="text" inputmode="text" autocomplete="off" placeholder="인터넷 주소 또는 가게 이름"><button class="go" type="submit">맡기기</button></form></div>
+  <div id="turn" class="wrap"><div><h2>이제 사장님 차례입니다</h2><p>제품 주소와 연락처만 남기시면 대본부터 보여 드립니다. 첫 편 {{won}}.</p></div><form class="start" action="#order"><label class="sr" for="start2">제품이나 가게의 인터넷 주소, 없으면 가게 이름</label><input id="start2" type="text" inputmode="text" autocomplete="off" placeholder="인터넷 주소 또는 가게 이름"><button class="go" type="submit">맡기기</button></form></div>
 </section>
 
 <section id="real" class="light" aria-labelledby="r"><div class="wrap two">
   <div><h2 id="r">내 제품이면<br>어떤 말이 나올까요?</h2><p class="under-h">하시는 일과 가까운 것을 눌러 보세요.</p></div>
   <div><div class="kinds paper script"><input type="radio" name="kind" id="k1" checked><label for="k1">잼</label><div class="lines"><p><small>첫마디</small>딸기잼 고를 때, 딸기 그림부터 보지 마세요.</p><p><small>공감</small>그림은 다 빨간데, 뒷면 첫 줄이 설탕인 잼도 있거든요.</p><p><small>답</small>뒷면 첫 줄이 딸기인 잼, 내일 아침 빵에 발라 보세요.</p></div><input type="radio" name="kind" id="k2"><label for="k2">화장품</label><div class="lines"><p><small>첫마디</small>화장대에 세럼이 다섯 개면, 아직 못 찾은 거예요.</p><p><small>공감</small>좋다는 건 다 샀는데 아침이면 또 당기잖아요.</p><p><small>답</small>작은 병 하나로 이 주만 써 보고 정하세요.</p></div><input type="radio" name="kind" id="k3"><label for="k3">식당</label><div class="lines"><p><small>첫마디</small>저희 국밥은 열두 시에 드시지 마세요.</p><p><small>공감</small>그 시간엔 줄이 길어서 급하게 드시게 되거든요.</p><p><small>답</small>두 시에 오시면 천천히 한 그릇 드실 수 있어요.</p></div><input type="radio" name="kind" id="k4"><label for="k4">학원</label><div class="lines"><p><small>첫마디</small>필라테스, 등록부터 하지 마세요.</p><p><small>공감</small>세 번 가고 그만둔 적, 한 번쯤 있으시잖아요.</p><p><small>답</small>한 번 와서 해 보고, 몸이 편하면 그때 등록하세요.</p></div></div>
-  <p class="small">예시로 쓴 대본입니다. 실제 대본은 사장님 페이지를 읽고, 사실인 내용으로만 씁니다.</p></div>
-  <dl class="worry"><div><dt>고객 제품으로 만든 광고는 아직 이 페이지에 없습니다</dt><dd>그래서 여러 편 말고 한 편만 먼저 권합니다.</dd></div><div><dt>제품에 적힌 작은 글자는 AI가 틀릴 수 있습니다</dt><dd>완성본을 확정하실 때 제품 글자를 꼭 같이 봐 주세요.</dd></div></dl></div></section>
+  <p class="small">예시로 쓴 대본입니다. 실제 대본은 사장님 페이지에 있는 내용으로 쓰고, 틀린 곳이 없는지 먼저 보여 드립니다.</p></div>
+  <dl class="worry"><div><dt>고객 제품으로 만든 광고는 아직 이 페이지에 없습니다</dt><dd>그래서 한 편만 먼저 만들어 보시길 권합니다.</dd></div><div><dt>제품에 적힌 작은 글자는 AI가 틀릴 수 있습니다</dt><dd>완성본을 확정하실 때 제품 글자를 꼭 같이 봐 주세요.</dd></div></dl></div></section>
 
 <section id="price" class="light" aria-labelledby="p"><div class="wrap two">
   <h2 id="p">첫 편 <strong>{{won}}</strong></h2>
-  <div class="terms"><h3>조건</h3><ul class="get"><li>결제는 {{pay}}</li><li>완성본 수정 {{edits}}</li><li>업체당 {{times}}만 이 가격</li></ul></div>
+  <div class="terms"><h3>조건</h3><ul class="get"><li>결제는 {{pay}}</li><li>완성본 수정 {{edits}}. 발음이나 글자가 틀린 것은 횟수에 넣지 않고 고칩니다</li><li>업체당 {{times}}만 이 가격</li></ul></div>
   <div class="gives"><h3>받는 것</h3><ul class="get"><li>세로 광고 영상 한 편, {{seconds}}초 이내</li><li>대본, 장면, 목소리, 자막, 음악 모두 포함</li><li>대본을 정하신 날부터 영업일 {{days}}일 안에 완성</li></ul>
   <details><summary>여러 편이 필요하면</summary><p>첫 편을 보신 뒤에 정하셔도 됩니다.</p><ul class="packs">{{packs}}</ul></details>
-  <p class="small">매출은 보장하지 않습니다. 광고비는 사장님 계정에서 직접 쓰시고, 히옵은 받지 않습니다.</p></div></div></section>
+  <p class="small">매출은 보장하지 않습니다. 광고비는 별도이며, 사장님 광고 계정에서 바로 나갑니다.</p></div></div></section>
 
 <section id="order" class="wrap two" aria-labelledby="o">
-  <div><h2 id="o">주소만 보내세요</h2><ol class="next"><li>제품을 살펴봅니다</li><li>{{reply}} 안에 연락드립니다</li><li>대본을 먼저 보여 드립니다</li><li>대본을 정하시면 결제하고 만들기 시작합니다</li></ol><p class="small">궁금한 점은 <a href="mailto:support@hi-ob.com">support@hi-ob.com</a></p>{{consult}}</div>
+  <div><h2 id="o">어디로<br>연락드릴까요?</h2><ol class="next"><li>제품을 살펴봅니다</li><li>{{reply}} 안에 연락드립니다</li><li>대본을 먼저 보여 드립니다</li><li>대본을 정하시면 결제하고 만들기 시작합니다</li></ol><p class="small">궁금한 점은 <a href="mailto:support@hi-ob.com">support@hi-ob.com</a></p>{{consult}}</div>
   <form id="form" class="order" method="post" action="/first/ask" novalidate>
     <p id="carried" class="carried" role="status" hidden>주소를 옮겨 적었습니다. 이제 연락처만 남기시면 됩니다.</p>
     <label for="product">제품이나 가게의 인터넷 주소</label><p class="hint" id="product-h">스마트스토어, 네이버 지도, 인스타그램 모두 됩니다. 주소가 없으면 이름만 적으셔도 됩니다.</p><input id="product" name="product" type="text" inputmode="text" autocomplete="url" aria-describedby="product-h product-e" required><p class="err" id="product-e" role="alert"></p>
     <label for="reach">휴대폰 번호 또는 이메일</label><input id="reach" name="reach" type="text" autocomplete="tel" placeholder="010-1234-5678" aria-describedby="reach-e" required><p class="err" id="reach-e" role="alert"></p>
     <p class="trap" aria-hidden="true"><label for="trap">비워 두세요</label><input id="trap" name="trap" tabindex="-1" autocomplete="off"></p>
-    <label class="agree" for="agree"><input id="agree" name="agree" type="checkbox" aria-describedby="agree-e" required><span><a href="/privacy" target="_blank" rel="noopener">개인정보 수집 및 이용</a>에 동의합니다. (필수)</span></label><p class="hint">받는 것: 주소와 연락처. 쓰는 곳: 이 접수에 답하기. {{months}}개월 뒤 지웁니다.</p><p class="err" id="agree-e" role="alert"></p>
-    <button class="go" type="submit" disabled>주소 보내기</button><p class="pay">지금은 결제하지 않습니다.</p><p class="err" id="form-e" role="alert"></p>
+    <label class="agree" for="agree"><input id="agree" name="agree" type="checkbox" aria-describedby="agree-e" required><span><a href="/privacy" target="_blank" rel="noopener">개인정보 수집 및 이용</a>에 동의합니다. (필수)</span></label><p class="hint">제품 주소와 연락처는 이 접수에 답할 때만 쓰고, {{months}}개월 뒤 지웁니다.</p><p class="err" id="agree-e" role="alert"></p>
+    <button class="go" type="submit" disabled>첫 편 맡기기</button><p class="pay">지금은 결제하지 않습니다.</p><p class="err" id="form-e" role="alert"></p>
     <noscript><p>이 칸이 눌리지 않으면 support@hi-ob.com으로 제품 주소를 보내 주세요.</p></noscript>
   </form>
   <div id="got" tabindex="-1" hidden><h3>받았습니다</h3><p>연락처: <b id="got-reach"></b></p><p>{{reply}} 안에 연락드리겠습니다. 대본을 보시기 전에는 만들지 않습니다.</p><p class="small">접수 번호 <span id="got-id"></span></p></div>

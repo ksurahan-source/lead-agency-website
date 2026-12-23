@@ -88,13 +88,15 @@ fn admit(q: &Value) -> Value { let (hour, same) = (q["hour"].as_i64().unwrap_or(
 fn base64(b: &[u8]) -> String { const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"; b.chunks(3).flat_map(|c| { let n = u32::from(c[0]) << 16 | u32::from(*c.get(1).unwrap_or(&0)) << 8 | u32::from(*c.get(2).unwrap_or(&0)); (0..4).map(move |i| if i <= c.len() { T[(n >> (18 - 6 * i) & 63) as usize] as char } else { '=' }) }).collect() }
 fn person(r: &Value) -> String { let f = |k: &str| clean(r[k].as_str().unwrap_or_default()); format!("연락처: {}\n{}", [f("phone"), f("email")].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(", "), r["inquiry"].as_str().map_or_else(String::new, |s| s.lines().map(clean).collect::<Vec<_>>().join("\n"))) }
 /// 대표에게 가는 편지. 손님이 쓴 글은 머리글에 넣지 않는다.
-fn letter(q: &Value) -> Value { let id = clean(q["row"]["id"].as_str().unwrap_or_default()); post(q, &id, "새 접수: 첫 편", &format!("첫 편을 맡긴 분이 있습니다.\n\n{}\n\n접수 번호: {id}\n", person(&q["row"]))) }
+fn letter(q: &Value) -> Value { let id = clean(q["row"]["id"].as_str().unwrap_or_default()); post(q, &id, "새 접수: 첫 편", &format!("첫 편을 맡긴 분이 있습니다.\n\n{}\n\n접수 번호: {id}\n연락처가 든 메일입니다. 페이지에 적은 대로 {}개월 뒤에는 이 메일도 지워 주세요.\n", person(&q["row"]), handle(&json!({"op":"keep"}))["months"])) }
 /// 한꺼번에 몰렸던 접수를 한 통으로 알린다.
 fn digest(q: &Value) -> Value { let rows = q["rows"].as_array().cloned().unwrap_or_default(); post(q, &f_at(q, "id"), "몰렸던 접수 모음: 첫 편", &format!("한꺼번에 몰려 편지를 아꼈던 접수 {}건입니다. 가짜가 섞여 있을 수 있습니다.\n\n{}\n", rows.len(), rows.iter().map(person).collect::<Vec<_>>().join("\n\n"))) }
+/// 내용이 다르면 다른 편지다. 같은 내용을 다시 보낸 것만 같은 편지로 보인다.
+fn mark(s: &str) -> u64 { s.bytes().fold(0xcbf2_9ce4_8422_2325, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)) }
 fn post(q: &Value, id: &str, title: &str, text: &str) -> Value {
     let (from, to) = (f_at(q, "from"), f_at(q, "to"));
     if [from.as_str(), &to, id].iter().any(|s| s.is_empty() || !s.is_ascii()) { return no(400, "", "편지를 쓸 주소가 없습니다"); }
     let body: Vec<String> = base64(text.as_bytes()).as_bytes().chunks(76).map(|c| String::from_utf8_lossy(c).into_owned()).collect();
-    json!({"raw":format!("From: {from}\r\nTo: {to}\r\nMessage-ID: <{id}@hi-ob.com>\r\nSubject: =?UTF-8?B?{}?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n{}\r\n", base64(title.as_bytes()), body.join("\r\n"))})
+    json!({"raw":format!("From: {from}\r\nTo: {to}\r\nMessage-ID: <{id}.{:x}@hi-ob.com>\r\nSubject: =?UTF-8?B?{}?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n{}\r\n", mark(text), base64(title.as_bytes()), body.join("\r\n"))})
 }
 fn f_at(q: &Value, k: &str) -> String { clean(q[k].as_str().unwrap_or_default()) }

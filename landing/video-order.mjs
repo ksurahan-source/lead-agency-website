@@ -115,8 +115,8 @@ async function tellFlood(env) {
   for (const { id } of rows) await env.DB.prepare("UPDATE leads SET metadata='told' WHERE id=? AND metadata='flood'").bind(id).run();
 }
 // 10분마다: 못 보낸 편지를 다시 보내고, 페이지에 적은 기간이 지난 연락처를 지운다.
+// 페이지를 내려도 계속한다. 지우겠다는 약속은 남아 있다.
 export async function tidy(env) {
-  if (!(await open(env))) return;
   // 보내다가 서버가 꺼진 편지는 한 시간 뒤 다시 보낸다. 잃는 것보다 한 번 더 가는 편이 낫다.
   await env.DB.prepare("UPDATE leads SET metadata=NULL WHERE source=? AND metadata LIKE 'telling%' AND updated_at<datetime('now','-1 hour')").bind(SOURCE).run();
   const { results } = await env.DB.prepare("SELECT id FROM leads WHERE source=? AND metadata IS NULL ORDER BY created_at LIMIT 20").bind(SOURCE).all();

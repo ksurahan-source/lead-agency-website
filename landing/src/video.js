@@ -105,7 +105,7 @@ const form = $("form"), button = form.querySelector("button");
 const id = uid();
 button.disabled = false;
 // 먼저 적은 주소를 접수 칸으로 옮기고 연락처만 묻는다.
-for (const start of document.querySelectorAll(".start")) start.addEventListener("submit", (event) => { event.preventDefault(); const typed = start.querySelector("input").value.trim(); if (typed) { form.product.value = typed; form.product.removeAttribute("aria-invalid"); $("product-e").textContent = ""; count("video_address"); } $("carried").hidden = !typed; $("o").textContent = typed ? "연락처만 남겨 주세요" : "주소만 보내세요"; button.textContent = typed ? "연락처 남기기" : "주소 보내기"; $("order").scrollIntoView(); $(typed ? "reach" : "product").focus({ preventScroll: true }); });
+for (const start of document.querySelectorAll(".start")) start.addEventListener("submit", (event) => { event.preventDefault(); const typed = start.querySelector("input").value.trim(); if (typed) { form.product.value = typed; form.product.removeAttribute("aria-invalid"); $("product-e").textContent = ""; count("video_address"); } $("carried").hidden = !typed; $("order").scrollIntoView(); $(typed ? "reach" : "product").focus({ preventScroll: true }); });
 const say = (field, text) => { const at = field && $(field); $(`${at ? field : "form"}-e`).textContent = text; if (at) { at.setAttribute("aria-invalid", "true"); at.focus(); } };
 form.addEventListener("input", (e) => { e.target.removeAttribute("aria-invalid"); const m = $(`${e.target.id}-e`); if (m) m.textContent = ""; });
 form.addEventListener("submit", async (event) => {
@@ -117,6 +117,6 @@ form.addEventListener("submit", async (event) => {
     const answer = await r.json();
     if (!r.ok || answer.id !== id) return say(answer.error?.field, answer.error?.say || "접수를 확인하지 못했어요. 다시 눌러 주세요.");
     $("got-reach").textContent = answer.reach; $("got-id").textContent = id.slice(0, 8).toUpperCase();
-    form.hidden = true; follow.remove(); document.querySelectorAll(".start").forEach((s) => (s.hidden = true)); $("got").hidden = false; $("got").focus({ preventScroll: true }); $("got").scrollIntoView({ block: "center" }); count("video_order");
+    form.hidden = true; follow.remove(); $("turn").hidden = true; $("o").textContent = "이제 히옵 차례입니다"; document.querySelectorAll(".start").forEach((s) => (s.hidden = true)); $("got").hidden = false; $("got").focus({ preventScroll: true }); $("got").scrollIntoView({ block: "center" }); count("video_order");
   } catch { say("", "연결이 끊겼어요. 적으신 내용은 그대로 있으니 다시 눌러 주세요."); } finally { clearTimeout(late); button.disabled = false; button.textContent = label; }
 });

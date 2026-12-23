@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, writeFile, rm, rename } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { lettersReady } from "./video/letters.mjs";
+import { lettersReady, openValues, sellerShown } from "./video/letters.mjs";
 import { sourceMark } from "./video/mark.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 // 시안은 dist-draft에만 만든다. 배포는 dist만 올린다.
@@ -122,8 +122,10 @@ erpHtml = erpHtml.replace(
 );
 await writeFile(new URL("erp.html", destination), erpHtml);
 // 첫 편 페이지: 값이 모두 정해졌을 때만 공개용으로 만든다. VIDEO_DRAFT=1이면 시안을 만든다.
-const made = spawnSync("cargo", ["run", "--release", "--quiet", "--bin", "page", "--manifest-path", "landing/video/Cargo.toml", "--", "landing/video/page.html", "landing/video/offer.json", draft ? "draft" : "publish"], { cwd: root, encoding: "utf8" });
+const offer = await readFile(new URL("./video/offer.json", import.meta.url), "utf8");
 const UNDECIDED = 3;
+// 공개하지 않을 때는 Rust가 없는 컴퓨터에서도 홈페이지를 만들 수 있어야 한다.
+const made = !draft && openValues(offer).length ? { status: UNDECIDED, stderr: `대표가 정하지 않은 값: ${openValues(offer).join(", ")}` } : spawnSync("cargo", ["run", "--release", "--quiet", "--bin", "page", "--manifest-path", "landing/video/Cargo.toml", "--", "landing/video/page.html", "landing/video/offer.json", draft ? "draft" : "publish"], { cwd: root, encoding: "utf8" });
 if (made.status === UNDECIDED) {
   console.log(`/first는 아직 만들지 않습니다. ${made.stderr.trim()}`);
 } else if (made.status !== 0) {
@@ -140,6 +142,7 @@ if (made.status === UNDECIDED) {
   await rm(new URL("site/video.css", destination));
   const biz = html.match(/<div class="footer-biz"[\s\S]*?<\/div>/)?.[0];
   if (!biz) throw new Error("index.html has no business information to share");
+  if (!draft && !sellerShown(biz, JSON.parse(offer).seller)) throw new Error("하단 사업자 정보가 확정한 판매 주체와 다릅니다. landing/src/index.html과 offer.json의 seller를 맞춰 주세요.");
   let videoHtml = made.stdout.replace("<!-- BIZ -->", () => biz).replace("/site/video.js", `/site/${jsName}`).replace('<link rel="stylesheet" href="/site/video.css">', () => `<style>${css}</style>`);
   for (const ref of new Set(videoHtml.match(/\/site\/media\/first-[a-z0-9-]+\.[a-z0-9]+/g))) {
     const content = await readFile(new URL(`./public${ref}`, import.meta.url)), dot = ref.lastIndexOf(".");
