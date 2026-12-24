@@ -126,11 +126,19 @@ function say(next) {
   if (next === "yes") { if (here()) { waiting.splice(0).forEach(tell); did("arrive"); } }
   else { waiting = []; done = new Set(); endFrames(); forget(); }
 }
+// 답을 바꿀 단추는 어느 페이지에나 있어야 한다. 바닥글에 없는 옛 페이지에는 맨 끝에 하나 둔다.
+function button() {
+  const mark = "[data-cookie-settings]"; document.querySelector(`body>${mark}[data-added]`)?.remove();
+  if (!here() || document.querySelector(mark)) return;
+  const b = document.createElement("button"); b.type = "button"; b.dataset.cookieSettings = b.dataset.added = "";
+  b.textContent = location.pathname.split("/")[1] === "en" ? "Cookie settings" : "쿠키 설정";
+  b.style.cssText = "display:block;width:100%;min-height:44px;border:0;background:#fff;color:#444;font:14px/1.5 sans-serif;text-decoration:underline;cursor:pointer"; document.body.append(b);
+}
 function arrive() {
   const now = location.pathname;
   if (now === at) return;
   at = now; done = new Set(); seconds = told = 0; waiting = waiting.filter((w) => act[w.key].goal);
-  leaveFrame();
+  leaveFrame(); setTimeout(button, 1200);
   // 로그인한 뒤의 화면: 창도 태그도 두지 않는다.
   if (!here()) { hush(); waiting = []; return; }
   tails = adTails() || tails;

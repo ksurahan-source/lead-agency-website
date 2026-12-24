@@ -9,7 +9,7 @@ const CONTENT_SECURITY_POLICY =
 const TAG_HOST = "tags.hi-ob.com";
 // 바깥 태그가 도는 격리 창. 우리 페이지 안에서만 열리고, 여기에는 손님이 적는 칸이 없다.
 // 픽셀 설정에 걸린 중계 서버처럼 우리가 모르는 곳으로는 아무것도 보내지 못한다.
-const TAG_HOSTS = "https://*.facebook.com https://*.facebook.net https://www.google.com https://www.google.co.kr https://*.google-analytics.com https://www.googletagmanager.com https://*.doubleclick.net https://www.googleadservices.com https://server-side-tagging-6hc6hrukiq-uc.a.run.app";
+const TAG_HOSTS = "https://*.facebook.com https://*.facebook.net https://www.google.com https://www.google.co.kr https://*.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://*.doubleclick.net https://www.googleadservices.com https://server-side-tagging-6hc6hrukiq-uc.a.run.app";
 const TAG_FRAME_POLICY =
   `default-src 'none'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://googleads.g.doubleclick.net https://www.googleadservices.com; style-src 'unsafe-inline'; img-src ${TAG_HOSTS}; connect-src ${TAG_HOSTS}; frame-src ${TAG_HOSTS}; base-uri 'none'; form-action https://www.facebook.com; frame-ancestors https://hi-ob.com https://studio.hi-ob.com https://erp.hi-ob.com`;
 
