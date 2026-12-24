@@ -1,8 +1,5 @@
-import { Suspense } from 'react';
 import { Syne } from 'next/font/google';
-import DeferredAnalytics from '@/components/DeferredAnalytics';
 import StructuredData from '@/components/StructuredData';
-import TrackingBridge from '@/components/TrackingBridge';
 import './globals.css';
 
 const syne = Syne({
@@ -44,19 +41,12 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  const gtmId = process.env.NEXT_PUBLIC_GTM_ID || 'GTM-P74PV945';
-  const gtmServerUrl = process.env.NEXT_PUBLIC_GTM_SERVER_URL || '';
-  const pixelId = '1715625702927911';
-
   return (
     <html lang="ko" className={syne.variable}>
       <body>
         <StructuredData />
-        <DeferredAnalytics gtmId={gtmId} pixelId={pixelId} gtmServerUrl={gtmServerUrl} />
-        <Suspense fallback={null}>
-          <TrackingBridge />
-        </Suspense>
         {children}
+        <script defer src="/site/hiob-track.js" />
       </body>
     </html>
   );

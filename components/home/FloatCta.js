@@ -1,7 +1,6 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import { trackCta } from './track';
 
 // Fixed, scroll-following 문의하기 button → jumps to the lead form (#contact).
 export default function FloatCta() {
@@ -9,7 +8,7 @@ export default function FloatCta() {
     <a
       className="hp-float-cta"
       href="#contact"
-      onClick={() => trackCta('float', '문의하기')}
+      data-track-start="float"
       aria-label="문의하기 — 신청 폼으로 이동"
     >
       문의하기

@@ -43,6 +43,9 @@ export default function Footer({ lang = 'ko' }) {
             <Link href="/terms" style={{ fontWeight: 700, color: 'inherit', textDecoration: 'none' }}>
               {isKo ? '이용약관' : 'Terms of Use'}
             </Link>
+            <button type="button" data-cookie-settings style={{ font: 'inherit', fontWeight: 700, color: 'inherit', background: 'none', border: 0, padding: 0, minHeight: '24px', cursor: 'pointer' }}>
+              쿠키 설정
+            </button>
           </div>
         </div>
 

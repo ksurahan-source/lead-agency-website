@@ -147,7 +147,7 @@ export function renderPage(route, context) {
     JSON.stringify(schemas(route, context)).replaceAll("<", "\\u003c") +
     '</script><script type="module" src="' +
     context.js +
-    '"></script></head><body>' +
+    '"></script><script defer src="/site/hiob-track.js"></script></head><body>' +
     documentBody(route, context) +
     "</body></html>"
   );

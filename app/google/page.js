@@ -3,7 +3,6 @@
 import { useEffect } from 'react';
 import LeadForm from '@/components/LeadForm';
 import LeadFormTop from '@/components/LeadFormTop';
-import PixelScrollTracker from '@/components/PixelScrollTracker';
 import MobileStickyCTA from '@/components/MobileStickyCTA';
 import Logo from '@/components/Logo';
 import { motion } from 'framer-motion';
@@ -163,7 +162,6 @@ export default function GooglePage() {
 
   return (
     <main className="bg-light min-h-screen">
-      <PixelScrollTracker />
 
       {/* Navigation */}
       <nav style={{ padding: '1.05rem clamp(1rem, 4vw, 2rem)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '4px solid var(--border-dark)', position: 'sticky', top: 0, background: 'var(--bg-light)', zIndex: 100 }}>

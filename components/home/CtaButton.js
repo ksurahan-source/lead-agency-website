@@ -1,7 +1,6 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import { trackCta } from './track';
 
 const VARIANTS = {
   accent: 'hp-btn is-accent',
@@ -16,12 +15,11 @@ export default function CtaButton({
   variant = 'accent',
   children,
 }) {
-  const label = typeof children === 'string' ? children : location;
   return (
     <a
       className={VARIANTS[variant] || VARIANTS.accent}
       href={href}
-      onClick={() => trackCta(location, label)}
+      data-track-start={location}
     >
       {children}
       <ArrowRight size={18} aria-hidden="true" />

@@ -7,7 +7,6 @@ import ReelShowcase from '@/components/home/ReelShowcase';
 import Reveal from '@/components/home/Reveal';
 import HomeSchema from '@/components/home/HomeSchema';
 import FloatCta from '@/components/home/FloatCta';
-import LeadPageSignal from '@/components/LeadPageSignal';
 import MobileStickyCTA from '@/components/MobileStickyCTA';
 
 const navItems = [
@@ -137,7 +136,6 @@ export default function LeadPage() {
     <main className="hp">
       <HomeSchema faqs={faqs} />
       <FloatCta />
-      <LeadPageSignal />
       <noscript>
         <style>{'.hp-reveal{opacity:1!important;transform:none!important}'}</style>
       </noscript>

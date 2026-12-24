@@ -2,9 +2,13 @@ import { NextResponse } from 'next/server';
 import { getRequestContext } from '@cloudflare/next-on-pages';
 import { FBP_COOKIE_NAME, getCookieFromString, resolveFbc } from '@/lib/metaAttribution';
 import { hashedContact } from '@/lib/metaContact';
+import { cleanAddress } from '@/lib/measure';
+import { EVENTS, WITH_CONTACT } from '@/lib/measureRules';
 
 export const runtime = 'edge';
 
+const BODY_MOST = 8000;
+const PATIENCE_MS = 4000;
 const getEnv = () => {
   try {
     return getRequestContext().env;
@@ -12,94 +16,52 @@ const getEnv = () => {
     return process.env;
   }
 };
+const text = (value, most = 300) => (typeof value === 'string' && value ? value.slice(0, most) : undefined);
+const refuse = (status) => NextResponse.json({ success: false }, { status });
 
+// The browser calls this only after a yes to cookies; our signup servers call it for people who said yes.
 export async function POST(request) {
+  const raw = await request.text();
+  if (raw.length > BODY_MOST) return refuse(413);
+  let body;
+  try { body = JSON.parse(raw); } catch { return refuse(400); }
+  const { eventName } = body ?? {}, eventId = text(body?.eventId, 80);
+  if (!EVENTS.includes(eventName) || !eventId) return refuse(400);
+
+  const env = getEnv();
+  if (!env.META_ACCESS_TOKEN) return NextResponse.json({ success: true, capiStatus: 'not_configured' });
+
+  const headers = request.headers, cookie = headers.get('cookie'), withContact = WITH_CONTACT.includes(eventName), signup = eventName === 'CompleteRegistration';
+  const fbp = getCookieFromString(cookie, FBP_COOKIE_NAME) || text(body.fbp, 100);
+  const fbc = text(body.fbc, 400) || resolveFbc({ cookieHeader: cookie, pageUrl: body.eventSourceUrl, referer: headers.get('referer') });
+  // A signup is told by our own server, so the visitor's address and browser come in the body.
+  const ip = (signup && text(body.clientIp, 60)) || headers.get('cf-connecting-ip');
+  const agent = (signup && text(body.clientUserAgent)) || headers.get('user-agent');
+  const contentName = text(body.contentName, 100);
+  const payload = {
+    ...(env.META_TEST_EVENT_CODE && { test_event_code: env.META_TEST_EVENT_CODE }),
+    data: [{
+      event_name: eventName,
+      event_time: Math.floor(Date.now() / 1000),
+      action_source: 'website',
+      event_source_url: cleanAddress(body.eventSourceUrl),
+      event_id: eventId,
+      user_data: {
+        ...(fbc && { fbc }), ...(fbp && { fbp }), ...(ip && { client_ip_address: ip }), ...(agent && { client_user_agent: agent }),
+        ...(withContact && await hashedContact({ email: body.email, phone: body.phone })),
+      },
+      custom_data: contentName ? { content_name: contentName } : {},
+    }],
+  };
   try {
-    const body = await request.json();
-    const {
-      eventSourceUrl,
-      fbc: clientFbc,
-      fbp: clientFbp,
-      fbclid,
-      eventId,
-      eventName = 'PageView',
-      contentName,
-      value,
-      currency = 'KRW',
-      email,
-      phone,
-    } = body;
-
-    const clientIp = request.headers.get('CF-Connecting-IP')
-      || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-    const userAgent = request.headers.get('user-agent');
-    const fbc = resolveFbc({
-      cookieHeader: request.headers.get('cookie'),
-      bodyFbc: clientFbc,
-      bodyFbclid: fbclid,
-      pageUrl: eventSourceUrl,
-      referer: request.headers.get('referer'),
+    const answer = await fetch(`https://graph.facebook.com/${env.META_GRAPH_API_VERSION || 'v25.0'}/${env.META_PIXEL_ID || '1715625702927911'}/events?access_token=${env.META_ACCESS_TOKEN}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(PATIENCE_MS),
     });
-
-    const fbp = getCookieFromString(request.headers.get('cookie'), FBP_COOKIE_NAME) || clientFbp;
-    // A contact comes only with an order whose sender agreed to cookies, and leaves only hashed.
-    const contact = eventName === 'Lead' ? await hashedContact({ email, phone }) : {};
-
-    const env = getEnv();
-    const PIXEL_ID = env.META_PIXEL_ID || '1715625702927911';
-    const ACCESS_TOKEN = env.META_ACCESS_TOKEN;
-    const GRAPH_API_VERSION = env.META_GRAPH_API_VERSION || 'v25.0';
-
-    if (!ACCESS_TOKEN) {
-      return NextResponse.json({ success: true, capiStatus: 'not_configured' });
-    }
-
-    const testEventCode = env.META_TEST_EVENT_CODE;
-
-    const capiPayload = {
-      ...(testEventCode && { test_event_code: testEventCode }),
-      data: [{
-        event_name: eventName,
-        event_time: Math.floor(Date.now() / 1000),
-        action_source: 'website',
-        event_source_url: eventSourceUrl || 'https://hi-ob.com',
-        event_id: eventId,
-        user_data: {
-          ...(fbc && { fbc }),
-          ...(fbp && { fbp }),
-          ...(clientIp && { client_ip_address: clientIp }),
-          ...(userAgent && { client_user_agent: userAgent }),
-          ...contact,
-        },
-        custom_data: Object.fromEntries(
-          Object.entries({
-            content_name: contentName,
-            value,
-            currency,
-          }).filter(([, entryValue]) => entryValue !== undefined)
-        ),
-      }],
-    };
-
-    const capiResponse = await fetch(`https://graph.facebook.com/${GRAPH_API_VERSION}/${PIXEL_ID}/events?access_token=${ACCESS_TOKEN}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(capiPayload),
-    });
-    const capiBody = await capiResponse.json().catch(() => ({}));
-
-    if (!capiResponse.ok) {
-      console.error('[track-view CAPI Error]', {
-        status: capiResponse.status,
-        error: capiBody.error,
-      });
-
-      return NextResponse.json({ success: false, capiStatus: 'failed' }, { status: 502 });
-    }
-
-    return NextResponse.json({ success: true, capiStatus: 'sent' });
+    if (answer.ok) return NextResponse.json({ success: true, capiStatus: 'sent' });
+    const { error } = await answer.json().catch(() => ({}));
+    console.error('[track-view] Meta refused', eventName, answer.status, error?.code, error?.message);
   } catch (error) {
-    console.error('[track-view CAPI Error]', error);
-    return NextResponse.json({ success: false }, { status: 500 });
+    console.error('[track-view] Meta did not answer', eventName, String(error));
   }
+  return refuse(502);
 }

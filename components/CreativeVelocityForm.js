@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { captureMetaAttribution } from '@/lib/browserMetaAttribution';
 
 const initialForm = {
   brand: '',
@@ -31,25 +30,6 @@ const leadCategoryOptions = ['병원·의원', '교육·학원', '부동산·분
 const leadSpendOptions = ['월 100만원 미만', '월 100만-300만원', '월 300만-500만원', '월 500만-1,000만원', '월 1,000만원 이상'];
 const leadConcernOptions = ['리드 단가가 너무 높다', '문의는 오는데 계약이 안 된다', '랜딩페이지가 없다/약하다', '영상 소재가 없다', '광고 성과 측정이 안 된다'];
 const referralOptions =['네이버 검색', '구글 검색', '인스타그램', '유튜브', '페이스북', '지인 추천', '블로그·카페', '기타'];
-
-const normalizePhoneForKorea = (phone) => {
-  const digits = phone.replace(/[^0-9]/g, '');
-  return '82' + (digits.startsWith('0') ? digits.slice(1) : digits);
-};
-
-const splitKoreanName = (name) => ({
-  lastName: name.trim().slice(0, 1),
-  firstName: name.trim().slice(1),
-});
-
-const hashData = async (value) => {
-  if (!value || typeof crypto === 'undefined' || !crypto.subtle) return undefined;
-  const encoded = new TextEncoder().encode(value.toString().trim().toLowerCase());
-  const hashBuffer = await crypto.subtle.digest('SHA-256', encoded);
-  return Array.from(new Uint8Array(hashBuffer))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
-};
 
 function SelectField({ label, name, value, options, onChange, required = true }) {
   const fieldId = `cv-${name}`;
@@ -111,15 +91,8 @@ export default function CreativeVelocityForm({
     setStatus('submitting');
     setErrorMessage('');
 
-    if (typeof window !== 'undefined' && window.dataLayer) {
-      window.dataLayer.push({ event: 'creative_velocity_form_attempt' });
-    }
-
     try {
-      const { fbc, fbp, fbclid } = captureMetaAttribution();
       const eventSourceUrl = window.location.href;
-      const eventValue = 300000;
-      const eventCurrency = 'KRW';
 
       const response = await fetch('/api/submit-lead', {
         method: 'POST',
@@ -132,9 +105,6 @@ export default function CreativeVelocityForm({
           inquiry: buildInquiry(),
           source,
           pageUrl: eventSourceUrl,
-          fbc,
-          fbp,
-          fbclid,
         }),
       });
 
@@ -143,71 +113,8 @@ export default function CreativeVelocityForm({
 
       setStatus('success');
 
-      if (typeof window !== 'undefined' && window.fbq) {
-        window.fbq('track', 'Lead', {
-          content_name: formData.brand || '숏폼 광고 제작 문의',
-          value: eventValue,
-          currency: eventCurrency,
-        }, { eventID: data.eventId });
-      }
-
-      if (typeof window !== 'undefined' && window.dataLayer) {
-        const phoneNumber = normalizePhoneForKorea(formData.contact);
-        const { firstName, lastName } = splitKoreanName(formData.name || formData.brand);
-        const externalId = await hashData(formData.email);
-        const hashedPhoneNumber = await hashData(phoneNumber);
-        const hashedFirstName = await hashData(firstName);
-        const hashedLastName = await hashData(lastName);
-
-        window.dataLayer.push({
-          event: 'generate_lead',
-          event_id: data.eventId,
-          event_name: 'Lead',
-          action_source: 'website',
-          event_source_url: eventSourceUrl,
-          page_location: eventSourceUrl,
-          page_referrer: document.referrer,
-          page_title: document.title,
-          content_name: formData.brand || '숏폼 광고 제작 문의',
-          lead_company: formData.brand,
-          lead_source: source,
-          value: eventValue,
-          currency: eventCurrency,
-          fbp,
-          fbc,
-          fbclid,
-          external_id: externalId,
-          'x-fb-ud-em': externalId,
-          'x-fb-ud-ph': hashedPhoneNumber,
-          'x-fb-ud-fn': hashedFirstName,
-          'x-fb-ud-ln': hashedLastName,
-          'x-fb-ud-external_id': externalId,
-          'x-fb-ck-fbp': fbp,
-          'x-fb-ck-fbc': fbc,
-          'x-fb-cd-content_name': formData.brand || '숏폼 광고 제작 문의',
-          custom_properties: JSON.stringify({
-            ad_spend: formData.adSpend,
-            creative_volume: formData.creativeVolume,
-            bottleneck: formData.bottleneck,
-            filming: formData.filming,
-            category: formData.category,
-            concern: formData.concern,
-            referral: formData.referral,
-          }),
-          user_data: {
-            email: formData.email.trim().toLowerCase(),
-            email_address: formData.email.trim().toLowerCase(),
-            phone_number: phoneNumber,
-            external_id: externalId,
-            first_name: firstName,
-            last_name: lastName,
-            address: {
-              first_name: firstName,
-              last_name: lastName,
-            },
-          },
-        });
-      }
+      // The server has already told Meta of this order for those who agreed.
+      window.hiobTrack?.lead({ id: data.eventId, server: false });
 
       setFormData(initialForm);
     } catch (error) {

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { captureMetaAttribution } from '@/lib/browserMetaAttribution';
 
 const t = {
   ko: {
@@ -75,25 +74,6 @@ const t = {
   },
 };
 
-const normalizePhoneForKorea = (phone) => {
-  const digits = phone.replace(/[^0-9]/g, '');
-  return '82' + (digits.startsWith('0') ? digits.slice(1) : digits);
-};
-
-const splitKoreanName = (name) => ({
-  lastName: name.trim().slice(0, 1),
-  firstName: name.trim().slice(1),
-});
-
-const hashData = async (value) => {
-  if (!value || typeof crypto === 'undefined' || !crypto.subtle) return undefined;
-  const encoded = new TextEncoder().encode(value.toString().trim().toLowerCase());
-  const hashBuffer = await crypto.subtle.digest('SHA-256', encoded);
-  return Array.from(new Uint8Array(hashBuffer))
-    .map(byte => byte.toString(16).padStart(2, '0'))
-    .join('');
-};
-
 export default function LeadForm({ source = 'hi-op', lang = 'ko', variant = 'lead' }) {
   const s = t[lang] || t.ko;
   const formCopy = s[variant] || s.lead;
@@ -114,16 +94,8 @@ export default function LeadForm({ source = 'hi-op', lang = 'ko', variant = 'lea
     setStatus('submitting');
     setErrorMessage('');
 
-    if (typeof window !== 'undefined' && window.dataLayer) {
-      window.dataLayer.push({ event: 'form_attempt' });
-    }
-
     try {
-      const { fbc, fbp, fbclid } = captureMetaAttribution();
       const eventSourceUrl = window.location.href;
-      const contentName = formData.company || 'general';
-      const eventValue = 300000;
-      const eventCurrency = 'KRW';
 
       const response = await fetch('/api/submit-lead', {
         method: 'POST',
@@ -132,9 +104,6 @@ export default function LeadForm({ source = 'hi-op', lang = 'ko', variant = 'lea
           ...formData,
           source,
           pageUrl: eventSourceUrl,
-          fbc,
-          fbp,
-          fbclid,
         }),
       });
 
@@ -145,69 +114,8 @@ export default function LeadForm({ source = 'hi-op', lang = 'ko', variant = 'lea
       setSubmittedData({ ...formData });
       setStatus('success');
 
-      if (typeof window !== 'undefined' && window.fbq) {
-        window.fbq('track', 'Lead', {
-          content_name: contentName,
-          value: eventValue,
-          currency: eventCurrency,
-        }, { eventID: data.eventId });
-      }
-
-      if (typeof window !== 'undefined' && window.dataLayer) {
-        const phoneNumber = normalizePhoneForKorea(formData.phone);
-        const { firstName, lastName } = splitKoreanName(formData.name);
-        const externalId = await hashData(formData.email);
-        const emailAddress = formData.email.trim().toLowerCase();
-        const hashedPhoneNumber = await hashData(phoneNumber);
-        const hashedFirstName = await hashData(firstName);
-        const hashedLastName = await hashData(lastName);
-        const leadCompany = formData.company || '';
-
-        window.dataLayer.push({
-          event: 'generate_lead',
-          event_id: data.eventId,
-          event_name: 'Lead',
-          action_source: 'website',
-          event_source_url: window.location.href,
-          page_location: window.location.href,
-          page_referrer: document.referrer,
-          page_title: document.title,
-          content_name: contentName,
-          lead_company: leadCompany,
-          lead_source: source,
-          value: eventValue,
-          currency: eventCurrency,
-          fbp,
-          fbc,
-          fbclid,
-          external_id: externalId,
-          'x-fb-ud-em': externalId,
-          'x-fb-ud-ph': hashedPhoneNumber,
-          'x-fb-ud-fn': hashedFirstName,
-          'x-fb-ud-ln': hashedLastName,
-          'x-fb-ud-external_id': externalId,
-          'x-fb-ck-fbp': fbp,
-          'x-fb-ck-fbc': fbc,
-          'x-fb-cd-content_name': contentName,
-          custom_properties: JSON.stringify({
-            lead_company: leadCompany,
-            lead_source: source,
-            page_title: document.title,
-          }),
-          user_data: {
-            email: emailAddress,
-            email_address: emailAddress,
-            phone_number: phoneNumber,
-            external_id: externalId,
-            first_name: firstName,
-            last_name: lastName,
-            address: {
-              first_name: firstName,
-              last_name: lastName,
-            },
-          },
-        });
-      }
+      // The server has already told Meta of this order for those who agreed.
+      window.hiobTrack?.lead({ id: data.eventId, server: false });
 
       setFormData({ name: '', email: '', phone: '', company: '', inquiry: '' });
 

@@ -10,3 +10,4 @@ use hiob_track::{ACTS, clean, may_send, place, rules, Answer};
 #[test] fn the_table_the_browser_reads_is_this_one() { let saved = include_str!("../rules.json"); assert_eq!(saved.trim(), rules().trim(), "cargo run > rules.json 을 돌려 주세요"); }
 #[test] fn no_made_up_money() { for w in ["value", "currency", "KRW", "300000"] { assert!(!rules().contains(w), "{w}"); } }
 #[test] fn names_google_already_knows_go_through_the_tags_it_already_has() { let tagged: Vec<_> = ACTS.iter().filter_map(|a| a.tag.map(|t| (t, a.google))).collect(); assert_eq!(tagged, [("hiob_page_view", "page_view"), ("hiob_scroll_depth", "scroll_depth"), ("stay_3min", "stay_duration"), ("generate_lead", "generate_lead")]); }
+#[test] fn the_server_reads_the_same_rules() { assert_eq!(include_str!("../../../lib/measureRules.js").trim(), hiob_track::server().trim(), "make.sh를 돌려 주세요"); assert!(hiob_track::server().contains("[\"Lead\",\"CompleteRegistration\"]")); }

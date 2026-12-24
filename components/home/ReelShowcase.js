@@ -1,13 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { trackReel } from './track';
 
 // Honest proof: these are ads hi-ob produces. Reels autoplay (muted) only
 // while in view to save bandwidth, and emit a single reel_play per reel.
 export default function ReelShowcase({ reels }) {
   const videoRefs = useRef([]);
-  const played = useRef(new Set());
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return undefined;
@@ -44,12 +42,6 @@ export default function ReelShowcase({ reels }) {
               loop
               playsInline
               preload="none"
-              onPlay={() => {
-                if (!played.current.has(reel.src)) {
-                  played.current.add(reel.src);
-                  trackReel(reel.title);
-                }
-              }}
             />
           </div>
           <div className="hp-reel-body">

@@ -3,7 +3,6 @@
 import LeadForm from '@/components/LeadForm';
 import LeadFormTop from '@/components/LeadFormTop';
 import Logo from '@/components/Logo';
-import PixelScrollTracker from '@/components/PixelScrollTracker';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Check, Search, BarChart, Target } from 'lucide-react';
 import Link from 'next/link';
@@ -11,7 +10,6 @@ import Link from 'next/link';
 export default function MobileGooglePage() {
   return (
     <main className="bg-light min-h-screen pb-20">
-      <PixelScrollTracker />
 
       {/* Mobile Nav */}
       <nav style={{ padding: '1rem', display: 'flex', alignItems: 'center', borderBottom: '3px solid var(--border-dark)', background: '#fff', position: 'sticky', top: 0, zIndex: 100 }}>

@@ -86,3 +86,9 @@ pub fn cases() -> String {
     let addresses: Vec<_> = ["https://hi-ob.com/", "https://hi-ob.com/lead?token=a&utm_source=m&fbclid=F&email=a@b.kr#x", "https://studio.hi-ob.com/studio/signup?next=/p", "https://hi-ob.com/?gclid=G&&x"].iter().map(|a| serde_json::json!([a, clean(a)])).collect();
     serde_json::to_string(&serde_json::json!({"places": places, "addresses": addresses})).unwrap_or_default()
 }
+/// 기록 서버(lib/measureRules.js)가 받아 줄 이름과 남길 꼬리.
+pub fn server() -> String {
+    let names: Vec<_> = ACTS.iter().filter(|a| a.server).map(|a| a.meta).collect(); let people: Vec<_> = ACTS.iter().filter(|a| a.goal && a.key != "contact").map(|a| a.meta).collect();
+    let line = |v: &[&str]| serde_json::to_string(v).unwrap_or_default();
+    format!("// landing/track의 Rust가 만든 파일. 고치지 말고 landing/track/make.sh를 돌린다.\nexport const EVENTS = {};\nexport const WITH_CONTACT = {};\nexport const TAILS = {};\nexport const COOKIE = \"hiob-cookies\";", line(&names), line(&people), line(&TAILS))
+}

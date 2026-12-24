@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getRequestContext } from '@cloudflare/next-on-pages';
+import { agreed, cleanAddress } from '@/lib/measure';
 import {
   FBP_COOKIE_NAME,
   getCookieFromString,
@@ -82,7 +83,7 @@ export async function POST(request) {
       VALUES (?, ?, ?, ?, ?, ?, 'new', ?, datetime('now'))
     `).bind(eventId, name, email, phone, company || '', inquiry || '', source || 'hi-op').run();
 
-    console.log('[NEW LEAD]', { name, email, company });
+    console.log('[NEW LEAD]', eventId);
 
     // ── 2. Meta CAPI (함수 내부에서 env 읽기)
     const PIXEL_ID = env.META_PIXEL_ID || '1715625702927911';
@@ -95,11 +96,13 @@ export async function POST(request) {
       capiStatus = 'delegated_to_gtm_server';
     }
 
-    if ((CAPI_MODE === 'direct' || CAPI_MODE === 'both') && PIXEL_ID && ACCESS_TOKEN) {
+    if (!agreed(request.headers.get('cookie'))) {
+      capiStatus = 'not_agreed';
+    } else if ((CAPI_MODE === 'direct' || CAPI_MODE === 'both') && PIXEL_ID && ACCESS_TOKEN) {
       const { firstName, lastName } = splitKoreanName(name);
       const cookieHeader = request.headers.get('cookie');
       const referer = request.headers.get('referer');
-      const contentName = company || 'general';
+      const contentName = 'ads';
       const fbc = resolveFbc({
         cookieHeader,
         bodyFbc: clientFbc,
@@ -129,7 +132,7 @@ export async function POST(request) {
           event_name: 'Lead',
           event_time: Math.floor(Date.now() / 1000),
           action_source: 'website',
-          event_source_url: getEventSourceUrl(request, pageUrl),
+          event_source_url: cleanAddress(getEventSourceUrl(request, pageUrl)),
           event_id: eventId,
           user_data: Object.fromEntries(
             Object.entries(userData).filter(([, value]) => value !== undefined)
@@ -137,9 +140,6 @@ export async function POST(request) {
           custom_data: Object.fromEntries(
             Object.entries({
               content_name: contentName,
-              value: 300000,
-              currency: 'KRW',
-              company_name: company || undefined,
               lead_source: source || 'hi-op',
             }).filter(([, value]) => value !== undefined)
           ),
