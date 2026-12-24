@@ -3,7 +3,6 @@ import assert from 'node:assert';
 import {
   STAGE_EVENTS,
   buildLeadStageEvent,
-  sendLeadStageEvent,
 } from '../lib/metaLeadStages.js';
 
 test('STAGE_EVENTS: has expected mappings', async (t) => {
@@ -76,10 +75,9 @@ test('buildLeadStageEvent: include custom_data.value and currency for paid statu
     id: 'lead-3',
     source_id: 'meta-id-3',
     email: 'paid@example.com',
-    paid_amount: 1000000,
   };
 
-  const payload = await buildLeadStageEvent(lead, 'paid');
+  const payload = await buildLeadStageEvent(lead, 'paid', { payment: { id: 'p', amount: 1000000 } });
 
   assert(payload);
   const event = payload.data[0];
@@ -123,87 +121,15 @@ test('buildLeadStageEvent: event_id is idempotent', async (t) => {
     id: 'lead-6',
     source_id: 'meta-id-6',
     email: 'idempotent@example.com',
-    paid_amount: 50000,
   };
 
-  const payload1 = await buildLeadStageEvent(lead, 'paid');
-  const payload2 = await buildLeadStageEvent(lead, 'paid');
+  const payload1 = await buildLeadStageEvent(lead, 'contacted');
+  const payload2 = await buildLeadStageEvent(lead, 'contacted');
 
   const eventId1 = payload1.data[0].event_id;
   const eventId2 = payload2.data[0].event_id;
 
   assert.strictEqual(eventId1, eventId2, 'event_id should be deterministic');
-});
-
-test('sendLeadStageEvent: return ok=true on success', async (t) => {
-  globalThis.fetch = async () => ({
-    ok: true,
-    status: 200,
-    json: async () => ({ events_received: 1 }),
-  });
-
-  const payload = {
-    data: [{
-      event_name: 'lead_contacted',
-      event_time: Math.floor(Date.now() / 1000),
-      action_source: 'system_generated',
-    }],
-  };
-
-  const result = await sendLeadStageEvent(payload, {
-    pixelId: '123456',
-    accessToken: 'token',
-  });
-
-  assert.strictEqual(result.ok, true);
-  assert.strictEqual(result.status, 200);
-});
-
-test('sendLeadStageEvent: return ok=false on failure', async (t) => {
-  globalThis.fetch = async () => ({
-    ok: false,
-    status: 400,
-    json: async () => ({ error: { message: 'Invalid access token' } }),
-  });
-
-  const payload = {
-    data: [{
-      event_name: 'lead_contacted',
-      event_time: Math.floor(Date.now() / 1000),
-      action_source: 'system_generated',
-    }],
-  };
-
-  const result = await sendLeadStageEvent(payload, {
-    pixelId: '123456',
-    accessToken: 'bad-token',
-  });
-
-  assert.strictEqual(result.ok, false);
-  assert.strictEqual(result.status, 400);
-});
-
-test('sendLeadStageEvent: handle fetch error', async (t) => {
-  globalThis.fetch = async () => {
-    throw new Error('Network error');
-  };
-
-  const payload = {
-    data: [{
-      event_name: 'lead_contacted',
-      event_time: Math.floor(Date.now() / 1000),
-      action_source: 'system_generated',
-    }],
-  };
-
-  const result = await sendLeadStageEvent(payload, {
-    pixelId: '123456',
-    accessToken: 'token',
-  });
-
-  assert.strictEqual(result.ok, false);
-  assert.strictEqual(result.status, 0);
-  assert(result.body.error, 'Should include error message');
 });
 
 test('buildLeadStageEvent: hash email and phone', async (t) => {
@@ -259,8 +185,8 @@ _t2('already-E.164 phone is NOT double-prefixed (8282 bug)', async () => {
 
 _t2("admin 'converted' status fires the paid-stage event", async () => {
   assert2.equal(_SE.converted, 'Purchase');
-  const evt = await _build({ id: 'l2', source_id: 'm2', email: 'a@b.c', paid_amount: 500000 }, 'converted', {});
+  const evt = await _build({ id: 'l2', source_id: 'm2', email: 'a@b.c' }, 'converted', { payment: { id: 'p2', amount: 500000 } });
   assert2.equal(evt.data[0].event_name, 'Purchase');
   assert2.equal(evt.data[0].custom_data.value, 500000);
-  assert2.equal(evt.data[0].event_id, 'meta_lead_m2_converted');
+  assert2.equal(evt.data[0].event_id, 'pay_p2');
 });

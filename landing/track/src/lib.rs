@@ -82,14 +82,18 @@ pub const STARTS: [&str; 7] = ["https://hi-ob.com/first", "https://hi-ob.com/lea
 pub const CONTACTS: [(&str, &str); 5] = [("tel:", "phone"), ("mailto:", "mail"), ("sms:", "phone"), ("https://open.kakao.com/", "kakao"), ("https://pf.kakao.com/", "kakao")];
 /// 답, 눌러 온 광고, 손님 번호를 담는 쿠키의 이름.
 pub const COOKIE: &str = "hiob-cookies"; pub const SOURCE: &str = "hiob_src"; pub const VISITOR: &str = "hiob_v";
+/// "안 함"의 표시. 서버는 이 쿠키를 다시 적지 않으므로, 늦게 온 응답이 "안 함"을 되돌리지 못한다.
+pub const REFUSED: &str = "hiob-no";
+/// 동의한 채로 한 접수의 번호. 동의를 거두면 그 접수의 결제도 알리지 않게 하는 데만 쓴다.
+pub const ORDERS: &str = "hiob_o";
 pub const STAY_SECONDS: u32 = 180; pub const HALF: u32 = 50; pub const COOKIE_DAYS: u32 = 180;
 
 #[derive(Serialize)]
-struct Rules { frame: &'static str, clicks: &'static [&'static str], acts: Vec<Act>, places: &'static [Place], tails: &'static [&'static str], starts: &'static [&'static str], contacts: &'static [(&'static str, &'static str)], stay: u32, half: u32, cookie: Cookie, source: &'static str, visitor: &'static str }
+struct Rules { frame: &'static str, clicks: &'static [&'static str], acts: Vec<Act>, places: &'static [Place], tails: &'static [&'static str], starts: &'static [&'static str], contacts: &'static [(&'static str, &'static str)], stay: u32, half: u32, cookie: Cookie, source: &'static str, visitor: &'static str, refused: &'static str, orders: &'static str }
 #[derive(Serialize)]
 struct Cookie { name: &'static str, domain: &'static str, days: u32 }
 pub fn rules() -> String {
-    serde_json::to_string_pretty(&Rules { frame: FRAME, clicks: &CLICKS, acts: ACTS.to_vec(), places: &PLACES, tails: &TAILS, starts: &STARTS, contacts: &CONTACTS, stay: STAY_SECONDS, half: HALF, cookie: Cookie { name: COOKIE, domain: SITE, days: COOKIE_DAYS }, source: SOURCE, visitor: VISITOR }).unwrap_or_default()
+    serde_json::to_string_pretty(&Rules { frame: FRAME, clicks: &CLICKS, acts: ACTS.to_vec(), places: &PLACES, tails: &TAILS, starts: &STARTS, contacts: &CONTACTS, stay: STAY_SECONDS, half: HALF, cookie: Cookie { name: COOKIE, domain: SITE, days: COOKIE_DAYS }, source: SOURCE, visitor: VISITOR, refused: REFUSED, orders: ORDERS }).unwrap_or_default()
 }
 /// 브라우저 파일이 같은 답을 내는지 대조할 문제와 답.
 pub fn cases() -> String {
@@ -104,7 +108,7 @@ pub fn server() -> String {
     let mut products: Vec<&str> = Vec::new();
     for p in PLACES.iter().filter_map(|p| p.product) { if !products.contains(&p) { products.push(p) } }
     let lists = [("EVENTS", named(|_| true)), ("WITH_CONTACT", named(|a| a.goal && a.key != "contact")), ("OURS_ONLY", named(|a| a.google.is_empty())), ("PRODUCTS", products), ("HOSTS", vec![SITE, STUDIO, ERP]), ("TAILS", TAILS.to_vec())];
-    let words = [("COOKIE", COOKIE), ("SOURCE", SOURCE), ("VISITOR", VISITOR)];
+    let words = [("COOKIE", COOKIE), ("SOURCE", SOURCE), ("VISITOR", VISITOR), ("REFUSED", REFUSED)];
     let mut out = String::from("// landing/track의 Rust가 만든 파일. 고치지 말고 landing/track/make.sh를 돌린다.\n");
     for (name, list) in lists { out += &format!("export const {name} = {};\n", serde_json::to_string(&list).unwrap_or_default()); }
     for (name, word) in words { out += &format!("export const {name} = \"{word}\";\n"); }

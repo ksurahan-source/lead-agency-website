@@ -274,5 +274,7 @@
     "days": 180
   },
   "source": "hiob_src",
-  "visitor": "hiob_v"
+  "visitor": "hiob_v",
+  "refused": "hiob-no",
+  "orders": "hiob_o"
 }

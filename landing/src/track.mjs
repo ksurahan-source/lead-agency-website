@@ -13,11 +13,14 @@ const read = (name) => { try { return decodeURIComponent(jar(name) ?? ""); } cat
 const keep = (name, value, days) => { document.cookie = `${name}=${value}; Domain=.${SITE}; Path=/; Max-Age=${days * 86400}; SameSite=Lax; Secure`; };
 let answer = null, waiting = [], done = new Set(), seconds = 0, told = 0, at = "", frame = null, tails = "";
 
+const erase = (name) => { for (const d of [`; Domain=.${SITE}`, ""]) document.cookie = `${name}=; Max-Age=0; Path=/${d}`; };
+function record(said) { keep(RULES.cookie.name, said, RULES.cookie.days); if (said === "no") keep(RULES.refused, 1, RULES.cookie.days); else erase(RULES.refused); }
 function remembered() {
+  if (jar(RULES.refused)) return "no";
   const said = jar(RULES.cookie.name);
   if (said === "yes" || said === "no") return said;
   // /first가 하루 먼저 쓰던 자리. 그 페이지에만 묻던 것이라 "안 함"만 옮기고, "동의"는 다시 묻는다.
-  try { const old = localStorage.getItem(RULES.cookie.name); localStorage.removeItem(RULES.cookie.name); if (old === "no") { keep(RULES.cookie.name, old, RULES.cookie.days); return old; } } catch { /* 저장이 막힌 브라우저 */ }
+  try { const old = localStorage.getItem(RULES.cookie.name); localStorage.removeItem(RULES.cookie.name); if (old === "no") { record("no"); return old; } } catch { /* 저장이 막힌 브라우저 */ }
   return null;
 }
 // 길면 뒤에서부터 통째로 뺀다. 누른 번호를 앞에 두고, 자르지 않는다.
@@ -74,13 +77,14 @@ addEventListener("message", (e) => {
 });
 const toServer = (body) => fetch(`${location.hostname === SITE ? "" : HOME}/api/track-view`, {
   method: "POST", mode: location.hostname === SITE ? "same-origin" : "no-cors", credentials: "include", keepalive: true, headers: { "content-type": "text/plain" }, body: JSON.stringify(body),
-}).catch(() => {});
+}).catch(() => {}).then(() => { if (answer === "no") forgetCookies(); });
 
 function tell({ key, id, product, page, more }) {
   const a = act[key], { fbp, fbc, visitor } = numbers(), ad = new URLSearchParams(tails), name = more?.kind ? `${product}:${more.kind}` : product;
   const first = !a.group || !done.has(`meta ${a.group}`);
   if (a.group) done.add(`meta ${a.group}`);
   openFrame();
+  if (key === "lead") keep(RULES.orders, [...new Set([...(jar(RULES.orders)?.split(".") ?? []), id])].filter(Boolean).slice(-10).join("."), YEAR);
   // 접수를 알리는 사이 페이지를 옮겨도, 접수한 페이지의 창이 전한다.
   const mine = frame, spent = seconds - told; told = seconds;
   const show = () => send(mine, { key, id, name, product, more, meta: first, spent });
@@ -99,8 +103,15 @@ function did(key, more, extra = {}) {
   const it = { key, id: extra.id || uid(), product, page: clean(location.href), more };
   if (answer === "yes") tell(it); else waiting.push(it);
 }
+// 늦게 온 서버의 응답이 쿠키를 다시 적었을 수 있어, 보내던 것이 끝날 때마다 다시 지운다.
+function forgetCookies() {
+  for (const c of document.cookie.split("; ")) { const name = c.split("=")[0]; if (/^(_fb[pc]|_ga.*|_gid|_gcl.*|FPID|FPLC)$/.test(name) || [RULES.source, RULES.visitor, RULES.orders].includes(name)) erase(name); }
+}
 function forget() {
-  for (const c of document.cookie.split("; ")) { const name = c.split("=")[0]; if (/^(_fb[pc]|_ga.*|_gid|_gcl.*|FPID|FPLC)$/.test(name) || name === RULES.source || name === RULES.visitor) for (const d of [`; Domain=.${SITE}`, ""]) document.cookie = `${name}=; Max-Age=0; Path=/${d}`; }
+  // 동의한 채로 한 접수가 있으면, 그 접수의 나중 결제도 알리지 않게 한다.
+  const orders = jar(RULES.orders)?.split(".").filter(Boolean);
+  if (orders?.length) toServer({ eventName: "Withdraw", orders });
+  forgetCookies();
 }
 // 다른 탭에서 답을 바꿨을 수 있다. 보내기 직전과, 돌아온 페이지에서 다시 본다.
 function look() {
@@ -111,9 +122,9 @@ function look() {
 }
 function say(next) {
   answer = next;
-  keep(RULES.cookie.name, next, RULES.cookie.days);
-  if (next === "yes") { if (here()) waiting.splice(0).forEach(tell); }
-  else { waiting = []; endFrames(); forget(); }
+  record(next);
+  if (next === "yes") { if (here()) { waiting.splice(0).forEach(tell); did("arrive"); } }
+  else { waiting = []; done = new Set(); endFrames(); forget(); }
 }
 function arrive() {
   const now = location.pathname;
@@ -143,7 +154,7 @@ document.addEventListener("click", (e) => {
   const goal = RULES.starts.find((s) => href === s || href.startsWith(`${s}?`) || href.startsWith(`${s}#`));
   if (goal || link.matches("[data-track-start]")) did("press", { to: goal ? new URL(goal).pathname : link.dataset.trackStart });
   // Studio와 ERP로 넘어가면 앞 주소가 가려지고, 답하기 전에는 저장하지 않는다. 광고 꼬리를 링크에 이어 붙인다.
-  if (tails && !refused && answer !== "no" && (link.hostname !== location.hostname || !answer) && place(link.hostname, link.pathname)) { const to = new URL(href); for (const [k, v] of new URLSearchParams(tails)) if (!to.searchParams.has(k)) to.searchParams.set(k, v); link.href = to.href; }
+  if (tails && !(link.hostname === location.hostname && link.pathname === location.pathname) && !refused && answer !== "no" && (link.hostname !== location.hostname || !answer) && place(link.hostname, link.pathname)) { const to = new URL(href); for (const [k, v] of new URLSearchParams(tails)) if (!to.searchParams.has(k)) to.searchParams.set(k, v); link.href = to.href; }
 }, true);
 document.addEventListener("input", (e) => { if (e.target.closest?.("form") && e.target.matches("input:not([type=search]):not([type=checkbox]):not([type=radio]),textarea")) did("begin"); }, true);
 document.addEventListener("click", (e) => { const from = e.target.closest?.("[data-cookie-settings]"); if (from) { e.preventDefault(); if (here()) ask(say, from); } });

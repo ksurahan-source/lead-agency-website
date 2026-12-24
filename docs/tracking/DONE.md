@@ -17,3 +17,12 @@
 | D13 | 처리방침(Studio, ERP)이 실제 동작과 같다 | 시험 + 게시 확인 |
 | D14 | 기존 시험이 모두 통과한다 | 세 저장소 전체 시험 |
 | D15 | 라이브에서 페이지별로 확인하고, 시험 접수가 Meta 통계에 보인다 | 라이브 + Meta 광고 MCP |
+
+## 배포 순서
+
+1. `npx wrangler d1 migrations apply leads-db --remote` (표가 없으면 관리 화면의 입금 저장이 실패한다)
+2. Studio, ERP (방침이 먼저 바뀌어야 한다)
+3. 홈페이지 워커 `npm run landing:deploy`, 이어서 https://tags.hi-ob.com/site/tags.html 이 200인지 확인
+4. main에 올려 옛 홈페이지(Pages) 배포, 그다음 도움말 `npm run help:deploy`
+
+알고 있는 한계: Studio 안에서 산 크레딧 결제는 Meta로 알리지 않는다. 접수 목록에서 확인한 입금만 알린다.

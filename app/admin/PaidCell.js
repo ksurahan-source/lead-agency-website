@@ -1,23 +1,31 @@
 import { useState } from 'react';
 import styles from './page.module.css';
 
-const PAID = ['paid', 'converted'];
-
+// The number of a payment stays the same until it is saved and told, so pressing again never counts twice.
 // Marks money that really came in. For people who agreed to cookies the amount is also told to Meta.
 export default function PaidCell({ lead, onPaid }) {
   const [isOpen, setIsOpen] = useState(false);
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState('');
   const [isBusy, setIsBusy] = useState(false);
-  if (PAID.includes(lead.status) && lead.paid_amount) return <strong>{lead.paid_amount.toLocaleString('ko-KR')}원</strong>;
-  if (!isOpen) return <button type="button" className={styles.chip} onClick={() => setIsOpen(true)}>입금 확인</button>;
+  const [paymentId, setPaymentId] = useState('');
+  const open = () => { setPaymentId(crypto.randomUUID()); setAmount(''); setMessage(''); setIsOpen(true); };
+  if (!isOpen) {
+    return (
+      <>
+        {lead.paid_amount > 0 && <div><strong>{lead.paid_amount.toLocaleString('ko-KR')}원</strong></div>}
+        <button type="button" className={styles.chip} onClick={open}>{lead.paid_amount > 0 ? '입금 추가' : '입금 확인'}</button>
+      </>
+    );
+  }
   const save = async (event) => {
     event.preventDefault();
     setIsBusy(true);
     setMessage('');
     try {
-      await onPaid(lead.id, Number(amount.replace(/[,\s원]/g, '')));
-      setIsOpen(false);
+      const told = await onPaid(lead.id, Number(amount.replace(/[,\s원]/g, '')), paymentId);
+      if (told === false) setMessage('입금은 저장했습니다. Meta에는 알리지 못했으니 저장을 한 번 더 눌러 주세요.');
+      else setIsOpen(false);
     } catch (error) {
       setMessage(error.message);
     } finally {

@@ -11,7 +11,7 @@ export default function AdResults({ ads }) {
           <tbody>
             {ads.map((row) => (
               <tr key={`${row.campaign} ${row.ad}`}>
-                <td>{row.campaign || '광고 아님'}</td>
+                <td>{row.campaign ?? '동의하지 않은 손님'}{row.campaign === '' && '광고 아님'}</td>
                 <td>{row.ad || '—'}</td>
                 {COLUMNS.map(([key]) => <td key={key} style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{row[key].toLocaleString('ko-KR')}</td>)}
               </tr>

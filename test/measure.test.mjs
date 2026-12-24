@@ -98,6 +98,14 @@ test('a server writes the cookies again so that Safari does not forget them in a
   assert.deepEqual(set.map((c) => c.split('=')[0]), ['hiob-cookies', 'hiob_src', '_fbp', '_fbc']); assert.match(set[0], /^hiob-cookies=yes; Domain=\.hi-ob\.com; Path=\/; Max-Age=15552000; SameSite=Lax; Secure$/); assert.doesNotMatch(set.join(), /PRIVATE/);
   assert.equal((await post(route, VIEW, { cookie: 'hiob-cookies=no' })).headers.getSetCookie().length, 0);
 });
+test('a withdrawal frees the orders of that browser and needs no yes', async (t) => {
+  const route = await track(), sent = meta(t), id = '0b9e7c1a-aaaa-4bbb-8ccc-0123456789ab';
+  db.exec(`INSERT INTO leads (id,name,email,phone,ad_source) VALUES ('${id}','','a@b.kr','010','fbclid=F'),('other','','a@b.kr','010','fbclid=F')`);
+  assert.equal((await post(route, { eventName: 'Withdraw', orders: [id, 'other', 5] }, { cookie: 'hiob-cookies=no' })).status, 202);
+  assert.deepEqual(db.prepare('SELECT id, ad_source FROM leads WHERE ad_source IS NOT NULL').all().map((r) => r.id), ['other']); assert.equal(sent.length, 0);
+  assert.equal((await post(route, { eventName: 'Withdraw', orders: [id] }, { origin: 'https://evil.kr' })).status, 403);
+  assert.equal((await post(route, VIEW, { cookie: `${YES}; hiob-no=1` })).status, 403);
+});
 test('the old form only keeps the order; telling Meta is the one recorder’s work', async (t) => {
   const route = await import('../app/api/submit-lead/route.js'), sent = meta(t);
   const answer = await (await post(route, { name: '김손님', email: 'k@b.kr', phone: '010-1111-2222', company: '가게', inquiry: '비밀 고민' })).json();

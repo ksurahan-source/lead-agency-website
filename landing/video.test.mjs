@@ -99,3 +99,4 @@ test("each opening of a public page is counted by ad, with nothing about the per
   assert.deepEqual(w.db.prepare("SELECT event, product, path, campaign, ad, n FROM acts").all().map((r) => ({ ...r })), [{ event: "Load", product: "video", path: "/first", campaign: "c1", ad: "H01", n: 2 }]);
   w.db.exec("DROP TABLE acts"); assert.equal((await open("/first")).status, 200); await Promise.all(later);
 });
+test("opening a page again from the browser's own copy is counted too", async () => { const w = world(), later = [], env = { ...w.env, ASSETS: { fetch: async () => new Response(null, { status: 304 }) } }; await worker.fetch(new Request("https://hi-ob.com/first", { headers: { "sec-fetch-dest": "document" } }), env, { waitUntil: (p) => later.push(p) }); await Promise.all(later); assert.equal(w.db.prepare("SELECT sum(n) n FROM acts").get().n, 1); });

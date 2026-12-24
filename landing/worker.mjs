@@ -24,7 +24,7 @@ function applySecurityHeaders(headers) {
 // 광고별로 몇 번 열렸는지만 센다. 쿠키도, IP도, 누구인지도 보지 않는다. 동의한 방문과 견주어 동의율을 안다.
 function countLoad(request, url, response, env, ctx) {
   const product = place(url.hostname, url.pathname);
-  if (!product || request.method !== "GET" || !response.ok || request.headers.get("sec-fetch-dest") !== "document" || !env.DB) return;
+  if (!product || request.method !== "GET" || !(response.ok || response.status === 304) || request.headers.get("sec-fetch-dest") !== "document" || !env.DB) return;
   ctx?.waitUntil(countAct(env.DB, { event: "Load", product, address: url.href, campaign: url.searchParams.get("utm_campaign"), ad: url.searchParams.get("utm_content"), told: false }));
 }
 const landingWorker = {

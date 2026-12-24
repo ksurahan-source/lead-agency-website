@@ -32,12 +32,22 @@ function renewed(answer, jar) {
   return answer;
 }
 
+// Someone took the yes back: the orders of that browser no longer count as agreed, so a later payment is not told.
+// Knowing an order's long random number is the only right this needs, and all it can do is stop the telling.
+async function withdraw(request, { orders }) {
+  if (!fromOurPage(request.headers.get('origin')) || !Array.isArray(orders)) return reply(403);
+  const { DB } = getRequestContext().env;
+  for (const id of orders.slice(0, 10)) if (/^[0-9a-f-]{36}$/.test(id)) await DB.prepare('UPDATE leads SET ad_source = NULL WHERE id = ?').bind(id).run();
+  return reply(202);
+}
+
 // The browser calls this after a yes to cookies; our signup servers call it for people who said yes.
 export async function POST(request) {
   const raw = await request.text();
   if (raw.length > BODY_MOST) return reply(413);
   let body;
   try { body = JSON.parse(raw); } catch { return reply(400); }
+  if (body?.eventName === 'Withdraw') return withdraw(request, body);
   const { eventName } = body ?? {}, eventId = text(body?.eventId, 80);
   if (!EVENTS.includes(eventName) || !eventId) return reply(400);
 

@@ -123,9 +123,10 @@ export default function AdminPage() {
     }
   }, []);
 
-  const markPaid = async (id, amount) => {
-    await fetchAdminJson('/api/leads', password, { id, status: 'paid', amount });
+  const markPaid = async (id, amount, paymentId) => {
+    const { told } = await fetchAdminJson('/api/leads', password, { id, status: 'paid', amount, paymentId });
     await reload(password);
+    return told;
   };
 
   const handleLogin = async (e) => {
@@ -397,7 +398,7 @@ export default function AdminPage() {
         </div>
       </div>
 
-      <SectionHead title="광고별 결과" sub="최근 30일 · ‘동의한 방문’부터는 쿠키에 동의한 손님만 셉니다" />
+      <SectionHead title="광고별 결과" sub="최근 30일 · ‘열어 봄’은 홈페이지 주소만, ‘동의한 방문’부터는 쿠키에 동의한 손님만 셉니다" />
       <AdResults ads={ads} />
 
       {/* LEAD SECTION (D1 leads) */}
