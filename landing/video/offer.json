@@ -5,7 +5,7 @@
     { "name": "여러 방향 비교하기", "won": 490000, "films": 8, "what": "무엇부터 시험할지 순서도 적어 드립니다." },
     { "name": "제품이 여러 개일 때", "won": 990000, "films": 18, "what": "제품별로 나누어 만듭니다." }
   ],
-  "undecided": ["privacy"],
+  "undecided": [],
   "consult": null,
   "seller": "862-32-01771"
 }
