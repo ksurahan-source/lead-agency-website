@@ -17,6 +17,9 @@ html = html.replace(
   await readFile(new URL("./src/cinema.html", import.meta.url), "utf8"),
 );
 let erpHtml = await readFile(new URL("./src/erp.html", import.meta.url), "utf8");
+const logo = (await readFile(new URL("./src/logo.html", import.meta.url), "utf8")).trim();
+html = html.replaceAll("<!-- LOGO -->", logo);
+erpHtml = erpHtml.replaceAll("<!-- LOGO -->", logo);
 // Publish only assets referenced by published pages. Rejected or untracked old films
 // must never hitch a ride from the public directory into a production build.
 const references = [
@@ -143,7 +146,7 @@ if (made.status === UNDECIDED) {
   const biz = made.stdout.match(/<div class="footer-biz"[\s\S]*?<\/div>/)?.[0];
   if (!biz) throw new Error("video/page.html has no business information");
   if (!draft && !sellerShown(biz, JSON.parse(offer).seller)) throw new Error("하단 사업자 정보가 확정한 판매 주체와 다릅니다. landing/video/page.html과 offer.json의 seller를 맞춰 주세요.");
-  let videoHtml = made.stdout.replace("/site/video.js", `/site/${jsName}`).replace('<link rel="stylesheet" href="/site/video.css">', () => `<style>${css}</style>`);
+  let videoHtml = made.stdout.replace("<!-- LOGO -->", () => logo).replace("/site/video.js", `/site/${jsName}`).replace('<link rel="stylesheet" href="/site/video.css">', () => `<style>${css}</style>`);
   for (const ref of new Set(videoHtml.match(/\/site\/media\/first-[a-z0-9-]+\.[a-z0-9]+/g))) {
     const content = await readFile(new URL(`./public${ref}`, import.meta.url)), dot = ref.lastIndexOf(".");
     const name = `${ref.slice(0, dot)}-${createHash("sha256").update(content).digest("hex").slice(0, 12)}${ref.slice(dot)}`;

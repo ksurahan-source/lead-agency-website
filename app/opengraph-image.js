@@ -8,7 +8,7 @@ export const size = {
 export const contentType = 'image/png';
 
 const LOGO_SVG =
-  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 110'><g fill='none' stroke='#1c1917' stroke-width='13' stroke-linecap='butt' stroke-linejoin='round'><path d='M30 10V100'/><path d='M30 65a22 22 0 0 1 44 0V100'/><path d='M105 43V100'/><circle cx='158' cy='71.5' r='22'/><path d='M211 10V100'/><circle cx='233' cy='71.5' r='22'/></g><circle cx='105' cy='24' r='7' fill='#1c1917'/></svg>";
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='10 0 266 95'><g fill='none' stroke='#1c1917' stroke-width='20'><path d='M20 4V95M20 59a26 26 0 0 1 52 0V95M102 30V95M214 4V95'/><circle cx='157' cy='59' r='26'/><circle cx='240' cy='59' r='26'/></g><path d='M220 75H240V95H220Z' fill='#1c1917'/><circle cx='102' cy='12' r='11.5' fill='#1c1917'/><circle cx='46' cy='82' r='13' fill='#e4511f'/></svg>";
 const LOGO_DATA = `data:image/svg+xml;base64,${btoa(LOGO_SVG)}`;
 
 export default function Image() {
@@ -41,7 +41,7 @@ export default function Image() {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <img src={LOGO_DATA} width={150} height={57} alt="hiob" style={{ display: 'flex' }} />
+              <img src={LOGO_DATA} width={154} height={55} alt="hiob" style={{ display: 'flex' }} />
               <div style={{ fontSize: 24, fontWeight: 800, color: '#c2410c', marginTop: 8 }}>
                 이커머스 성장 파트너
               </div>

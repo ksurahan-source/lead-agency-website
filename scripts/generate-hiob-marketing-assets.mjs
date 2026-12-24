@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -218,26 +218,9 @@ for (const item of slides) {
   await sharp(Buffer.from(svg)).png().toFile(pngPath);
 }
 
-const logoExports = [
-  ['public/logo/hiob-symbol.svg', 'public/logo/hiob-symbol.png', 1024],
-  ['public/logo/hiob-logo-en.svg', 'public/logo/hiob-logo-en.png', 1860],
-  ['public/logo/hiob-logo-kr.svg', 'public/logo/hiob-logo-kr.png', 1560],
-];
-
-for (const [input, output, width] of logoExports) {
-  const svg = await readFile(path.join(root, input));
-  await sharp(svg).resize({ width }).png().toFile(path.join(root, output));
-}
-
 const readme = `# HIOB marketing image pack
 
-Logo:
-- /public/logo/hiob-symbol.svg
-- /public/logo/hiob-symbol.png
-- /public/logo/hiob-logo-en.svg
-- /public/logo/hiob-logo-en.png
-- /public/logo/hiob-logo-kr.svg
-- /public/logo/hiob-logo-kr.png
+Logo: /public/logo/hiob-logo.svg (made in hiob/docs/brand/logo)
 
 Marketing carousel:
 - Korean: ko-01-hook, ko-02-diagnosis, ko-03-proof, ko-04-offer

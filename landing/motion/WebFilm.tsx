@@ -100,9 +100,16 @@ function Window({
           borderBottom: "2px solid #eee",
         }}
       >
-        <strong style={{ fontSize: 34, letterSpacing: -1 }}>
-          hiob<span style={{ color: orange }}>●</span>
-        </strong>
+        <svg viewBox="10 0 266 95" style={{ height: 36, display: "block" }}>
+            <g fill="none" stroke="#1c1917" strokeWidth={20}>
+              <path d="M20 4V95M20 59a26 26 0 0 1 52 0V95M102 30V95M214 4V95" />
+              <circle cx={157} cy={59} r={26} />
+              <circle cx={240} cy={59} r={26} />
+            </g>
+            <path d="M220 75H240V95H220Z" fill="#1c1917" />
+            <circle cx={102} cy={12} r={11.5} fill="#1c1917" />
+            <circle cx={46} cy={82} r={13} fill="#e4511f" />
+          </svg>
         <span style={{ fontSize: 27, color: "#666" }}>{name}</span>
       </div>
       {children}

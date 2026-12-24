@@ -1,6 +1,6 @@
 # HIOB product film / scroll site
 
-The `hiob-creative-landing` Worker owns only `hi-ob.com/`, `/erp`, `/erp/`, `/favicon.ico`, and `/site/*`. Help, account, Studio, credit, API and legal routes retain their existing owners. No generation endpoint is changed or called by this website.
+The `hiob-creative-landing` Worker owns only `hi-ob.com/`, `/erp`, `/erp/`, `/favicon.ico`, and `/site/*`. Its `hi-ob.com/*` route also receives every other path, because Cloudflare matches a query string (`/?fbclid=…`) only on a pattern ending in `*`; the Worker forwards those requests unchanged to the old Pages app. More specific routes (`/help*`, `/mcp`, `/sitemap.xml`, …) still win. Help, account, Studio, credit, API and legal routes retain their existing owners. No generation endpoint is changed or called by this website.
 
 ## Experience
 
@@ -16,7 +16,9 @@ The sound button opens the revised 1920×1080 film with the previously produced 
 
 Published media: `hiob-film*.mp4` (new visuals + existing sound), `hiob-scroll*.mp4` (silent), `hiob-poster*.jpg`, `hiob-film.vtt`. The build copies only explicitly referenced media and fingerprints all assets. Rejected films and old ViewOK/showcase assets are not published. The historical `prepare-media.mjs` must not be used for this film.
 
-Silent previews use H.264 at 30fps with a three-frame keyframe interval (0.1 seconds), replacing the fifteen-frame interval. This reduces random-seek decoding work but increases download size: desktop 4,893,730 bytes; mobile 3,967,265 bytes. Each device loads only its preview; sound films load on demand. Initial response still depends on network and device. Encode the existing silent masters using `-an -vf scale=1280:720 -c:v libx264 -crf 25 -preset fast -g 3 -keyint_min 3 -sc_threshold 0 -movflags +faststart` (mobile: `scale=720:720`). No paid generation is needed.
+Silent previews use H.264 at 30fps with a three-frame keyframe interval (0.1 seconds), replacing the fifteen-frame interval. This reduces random-seek decoding work but increases download size: desktop 5,210,518 bytes; mobile 4,216,208 bytes. Each device loads only its preview; sound films load on demand. Initial response still depends on network and device. Encode the existing silent masters using `-an -vf scale=1280:720 -c:v libx264 -crf 25 -preset fast -g 3 -keyint_min 3 -sc_threshold 0 -movflags +faststart` (mobile: `scale=720:720`). No paid generation is needed.
+
+On 2026-12-24 the logo in the film headers and posters was replaced by laying the new one over its fixed place (the render workspace above no longer exists); sound and every other pixel area are as before. The two `.tsx` files carry the same change.
 
 ## Build and verify
 

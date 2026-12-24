@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getRequestContext } from '@cloudflare/next-on-pages';
+import { ADMIN_RESPONSE_HEADERS, refuseUnlessAdmin } from '@/lib/adminAuth';
 import { STAGE_EVENTS, buildLeadStageEvent, sendLeadStageEvent } from '@/lib/metaLeadStages';
 
 export const runtime = 'edge';
@@ -11,15 +12,6 @@ const getEnv = () => {
   } catch {
     return process.env; // local fallback
   }
-};
-
-const getAdminPassword = (env) => (env.ADMIN_PASSWORD || 'hiop2025').trim();
-
-const requireAdmin = (request, env) => {
-  const { searchParams } = new URL(request.url);
-  const pw = searchParams.get('pw');
-
-  return pw && pw === getAdminPassword(env);
 };
 
 // Helper to emit lead stage events to Meta (fire-and-forget)
@@ -67,16 +59,15 @@ export async function GET(request) {
   try {
     const env = getEnv();
 
-    if (!requireAdmin(request, env)) {
-      return NextResponse.json({ message: '인증 실패' }, { status: 401 });
-    }
+    const refusal = await refuseUnlessAdmin(request, env);
+    if (refusal) return refusal;
 
     const DB = getDb(env);
     const { results } = await DB.prepare(
       'SELECT * FROM leads ORDER BY created_at DESC'
     ).all();
 
-    return NextResponse.json({ leads: results });
+    return NextResponse.json({ leads: results }, { headers: ADMIN_RESPONSE_HEADERS });
   } catch (error) {
     console.error('[Leads API Error]', error);
     return NextResponse.json({ message: '리드 목록을 불러오지 못했습니다.' }, { status: 500 });
@@ -88,9 +79,8 @@ export async function PATCH(request) {
   try {
     const env = getEnv();
 
-    if (!requireAdmin(request, env)) {
-      return NextResponse.json({ message: '인증 실패' }, { status: 401 });
-    }
+    const refusal = await refuseUnlessAdmin(request, env);
+    if (refusal) return refusal;
 
     const { id, status } = await request.json();
     const DB = getDb(env);
@@ -108,7 +98,7 @@ export async function PATCH(request) {
     // Fire-and-forget: emit lead stage event to Meta (never blocks response)
     await emitLeadStageEvent(lead, status, env).catch(() => {});
 
-    return NextResponse.json({ success: true, lead });
+    return NextResponse.json({ success: true, lead }, { headers: ADMIN_RESPONSE_HEADERS });
   } catch (error) {
     console.error('[Leads API Error]', error);
     return NextResponse.json({ message: '리드 상태를 업데이트하지 못했습니다.' }, { status: 500 });
@@ -122,14 +112,13 @@ export async function DELETE(request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
 
-    if (!requireAdmin(request, env)) {
-      return NextResponse.json({ message: '인증 실패' }, { status: 401 });
-    }
+    const refusal = await refuseUnlessAdmin(request, env);
+    if (refusal) return refusal;
 
     const DB = getDb(env);
     await DB.prepare('DELETE FROM leads WHERE id = ?').bind(id).run();
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true }, { headers: ADMIN_RESPONSE_HEADERS });
   } catch (error) {
     console.error('[Leads API Error]', error);
     return NextResponse.json({ message: '리드를 삭제하지 못했습니다.' }, { status: 500 });

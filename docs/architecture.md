@@ -60,7 +60,7 @@ npm run check:edge-boundary
 | Surface | Mechanism | Scope |
 |---------|-----------|-------|
 | Agent | `hiob_agent_session` (separate) | `/agent`, `/api/agent/*` — do not change unless explicitly requested. |
-| Admin leads | `?pw=` query param | `/api/leads`, `/api/admin/leads` — fallback removal planned. |
+| Admin leads | `x-admin-password` header | `/api/leads`, `/api/admin/leads`, `/api/dashboard/*` — 503 when `ADMIN_PASSWORD` is unset. |
 | Studio | HMAC cookie in `hiop-studio` | Not owned by this repo. |
 
 ## Bindings (`wrangler.toml`)

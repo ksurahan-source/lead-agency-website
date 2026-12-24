@@ -78,21 +78,17 @@ video {
   border-bottom: 1px solid #ffffff12;
 }
 .wordmark {
-  font:
-    800 38px/1 Arial,
-    sans-serif;
-  letter-spacing: -2.8px;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
 }
-.wordmark > span {
-  display: inline-block;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: var(--orange);
-  margin: 7px 0 0 2px;
+.logo {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 32px;
+}
+.logo-sun {
+  fill: var(--orange);
 }
 .nav nav,
 .nav-actions {
@@ -649,16 +645,8 @@ video {
   justify-content: space-between;
   align-items: center;
 }
-.refine-top > b {
-  font: 800 24px Arial;
-  letter-spacing: -1px;
-}
-.refine-top i {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--orange);
+.refine-top .logo {
+  height: 21px;
 }
 .refine-top > span {
   font-size: 12px;
@@ -791,18 +779,15 @@ video {
   background: #f1efe8;
 }
 .erp-preview-head b {
-  font: 800 18px/1 Arial, sans-serif;
-  letter-spacing: -0.8px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.erp-preview-head i {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #b9431c;
+.erp-preview-head .logo {
+  height: 16px;
+}
+.erp-preview-head .logo-sun {
+  fill: #e4511f;
 }
 .erp-preview-head small {
   font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1230,12 +1215,8 @@ dialog::backdrop {
     grid-template-columns: auto 1fr;
     padding: 4px var(--rail-edge);
   }
-  .wordmark {
-    font-size: 32px;
-  }
-  .wordmark > span {
-    width: 14px;
-    height: 14px;
+  .wordmark .logo {
+    height: 27px;
   }
   .nav nav {
     grid-column: 1 / -1;

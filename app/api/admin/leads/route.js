@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getRequestContext } from '@cloudflare/next-on-pages';
+import { ADMIN_RESPONSE_HEADERS, refuseUnlessAdmin } from '@/lib/adminAuth';
 
 export const runtime = 'edge';
 
@@ -14,13 +15,8 @@ const getEnv = () => {
 export async function GET(request) {
   try {
     const env = getEnv();
-    const { searchParams } = new URL(request.url);
-    const password = searchParams.get('pw');
-    const adminPassword = (env.ADMIN_PASSWORD || 'hiop2025').trim();
-
-    if (password !== adminPassword) {
-      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    }
+    const refusal = await refuseUnlessAdmin(request, env);
+    if (refusal) return refusal;
 
     const DB = env.DB;
 
@@ -32,7 +28,7 @@ export async function GET(request) {
       SELECT * FROM leads ORDER BY created_at DESC
     `).all();
 
-    return NextResponse.json(results);
+    return NextResponse.json(results, { headers: ADMIN_RESPONSE_HEADERS });
   } catch (error) {
     console.error('[Admin API Error]', error);
     return NextResponse.json({ message: 'Server error' }, { status: 500 });

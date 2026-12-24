@@ -5,6 +5,9 @@ import { extname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import worker from "./worker.mjs";
 const mime = { ".html": "text/html", ".js": "application/javascript", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".m4a": "audio/mp4", ".ico": "image/x-icon", ".json": "application/json", ".vtt": "text/vtt", ".css": "text/css" };
+// 워커는 자기 것이 아닌 주소를 진짜 옛 사이트로 넘긴다. 시험에서는 넘기지 않는다.
+const OURS = /^\/($|erp\/?$|first(\/|\/ask)?$|favicon\.ico$|site\/)/;
+const answer = (request, env) => (OURS.test(new URL(request.url).pathname) ? worker.fetch(request, env, { waitUntil: (p) => p }) : new Response("old site", { status: 404 }));
 export async function start(port = 0) {
   const db = new DatabaseSync(":memory:");
   db.exec("CREATE TABLE leads (id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL,phone TEXT NOT NULL,company TEXT,inquiry TEXT,status TEXT,source TEXT,source_id TEXT UNIQUE,metadata TEXT,created_at DATETIME DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME)");
@@ -14,11 +17,11 @@ export async function start(port = 0) {
     ASSETS: { fetch: async (r) => { const p = decodeURIComponent(new URL(r.url).pathname); if (p.includes("..")) return new Response("no", { status: 404 }); try { return new Response(await readFile(new URL(`./dist-draft${p}`, import.meta.url)), { headers: { "content-type": mime[extname(p)] || "application/octet-stream" } }); } catch { return new Response("no", { status: 404 }); } } } };
   const server = createServer(async (q, s) => {
     const chunks = []; for await (const c of q) chunks.push(c);
-    const r = await worker.fetch(new Request(`http://${q.headers.host}${q.url}`, { method: q.method, headers: q.headers, body: ["GET", "HEAD"].includes(q.method) ? undefined : Buffer.concat(chunks) }), env, { waitUntil: (p) => p });
+    const r = await answer(new Request(`http://${q.headers.host}${q.url}`, { method: q.method, headers: q.headers, body: ["GET", "HEAD"].includes(q.method) ? undefined : Buffer.concat(chunks) }), env);
     s.writeHead(r.status, Object.fromEntries(r.headers)); s.end(Buffer.from(await r.arrayBuffer()));
   });
   await new Promise((ok) => server.listen(port, "127.0.0.1", ok));
-  const handle = (request) => worker.fetch(request, env, { waitUntil: (p) => p });
+  const handle = (request) => answer(request, env);
   return { handle, origin: `http://127.0.0.1:${server.address().port}`, rows: () => db.prepare("SELECT * FROM leads").all(), state, close: () => { server.closeAllConnections(); server.close(); } };
 }
 if (process.argv[1] === new URL(import.meta.url).pathname) console.log((await start(Number(process.env.PORT) || 8811)).origin);

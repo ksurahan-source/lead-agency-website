@@ -170,7 +170,7 @@ test("dedicated ERP page is built with inlined CSS, strict CSP safety, and factu
   assert.doesNotMatch(visible, /(?:^|[^\d])35(?:[^\d]|$)/, "must not claim 35 endpoints");
 });
 
-test("worker serves /erp with security headers, redirects /erp/ with 308, and rejects unknown subpaths", async () => {
+test("worker serves /erp with security headers, and redirects /erp/ with 308", async () => {
   const seen = [];
   const env = {
     ASSETS: {
@@ -210,12 +210,6 @@ test("worker serves /erp with security headers, redirects /erp/ with 308, and re
     );
     assert.equal(post.status, 405, `POST ${path}`);
   }
-
-  const missing = await worker.fetch(
-    new Request("https://hi-ob.com/erp/unknown"),
-    env,
-  );
-  assert.equal(missing.status, 404);
 });
 
 test("landing publishes unified favicon suite and multi-size ICO", async () => {
@@ -243,10 +237,12 @@ test("landing publishes unified favicon suite and multi-size ICO", async () => {
 
   for (const file of ["./dist/index.html", "./dist/erp.html"]) {
     const html = await readFile(new URL(file, import.meta.url), "utf8");
-    assert.ok(html.includes('<link rel="icon" href="/favicon.ico" sizes="any" />'), file);
-    assert.ok(html.includes('<link rel="icon" href="/site/favicon.svg" type="image/svg+xml" />'), file);
-    assert.ok(html.includes('<link rel="icon" href="/site/favicon-32.png" type="image/png" sizes="32x32" />'), file);
-    assert.ok(html.includes('<link rel="apple-touch-icon" href="/site/apple-icon.png" />'), file);
+    assert.ok(html.includes('<link rel="icon" href="/favicon.ico?v=2" sizes="any" />'), file);
+    assert.ok(html.includes('<link rel="icon" href="/site/favicon.svg?v=2" type="image/svg+xml" />'), file);
+    assert.ok(html.includes('<link rel="icon" href="/site/favicon-32.png?v=2" type="image/png" sizes="32x32" />'), file);
+    assert.ok(html.includes('<link rel="apple-touch-icon" href="/site/apple-icon.png?v=2" />'), file);
+    assert.ok(!html.includes("<!-- LOGO -->") && !/>\s*hiob<(span|i)/.test(html), `${file} has the drawn logo, not letters`);
+    assert.ok(html.match(/<svg class="logo"/g).length >= 2, file);
   }
 
   const wrangler = await readFile(new URL("./wrangler.toml", import.meta.url), "utf8");
@@ -305,7 +301,7 @@ test("landing worker guards error caching, secures 404/405/308, strips HEAD body
   assert.equal(errAsset.headers.get("x-robots-tag"), null);
   assertSecurity(errAsset, "asset 500");
 
-  const unknown = await worker.fetch(new Request("https://hi-ob.com/erp/unknown"), env);
+  const unknown = await worker.fetch(new Request("https://hi-ob.com/site/unknown"), env);
   assert.equal(unknown.status, 404);
   assert.equal(unknown.headers.get("cache-control"), "no-store");
   assert.equal(unknown.headers.get("x-robots-tag"), "noindex");
@@ -337,7 +333,7 @@ test("landing worker guards error caching, secures 404/405/308, strips HEAD body
   assert.equal(headOk.headers.get("content-type"), "text/html; charset=utf-8");
 
   const headMissing = await worker.fetch(
-    new Request("https://hi-ob.com/nope", { method: "HEAD" }),
+    new Request("https://hi-ob.com/site/nope", { method: "HEAD" }),
     env,
   );
   assert.equal(headMissing.status, 404);

@@ -23,10 +23,10 @@ export const metadata = {
   metadataBase: new URL('https://hi-ob.com'),
   icons: {
     icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon-32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon.svg?v=2', type: 'image/svg+xml' },
+      { url: '/favicon-32.png?v=2', type: 'image/png', sizes: '32x32' },
     ],
-    apple: '/apple-icon.png',
+    apple: '/apple-icon.png?v=2',
   },
   openGraph: {
     siteName: 'hi-ob',

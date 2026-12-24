@@ -4,13 +4,14 @@ import { MCP_RELEASE } from "./mcpInstall.mjs";
 import { HELP_TOPICS, HELP_ARTICLES } from "./helpTopics.mjs";
 import { helpHref } from "./routes.mjs";
 import { HelpArticle, InstallGuide } from "./HelpArticles";
+import Logo from "../../components/Logo";
 import styles from "./install.module.css";
 
 export function PublicHeader() {
   return (
     <header className={styles.topbar}>
       <a href="/" className={styles.brand} aria-label="HIOB 홈페이지">
-        <strong>HIOB</strong>
+        <strong><Logo height={26} /></strong>
         <span>영상 제작 도구</span>
       </a>
       <nav aria-label="HIOB 서비스">

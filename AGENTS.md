@@ -56,7 +56,7 @@ npm run preview                # wrangler pages dev (user-triggered)
 | Phase | Focus |
 |-------|--------|
 | **Now** | Keep website and Studio repo boundaries clean |
-| **Next** | ADMIN_PASSWORD fail-closed and lead capture hardening |
+| **Next** | Lead capture hardening |
 | **Later** | SEO/content improvements and tracking reliability |
 
 Checklist: [docs/m0-checklist.md](./docs/m0-checklist.md)  

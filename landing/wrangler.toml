@@ -3,7 +3,9 @@ main = "entry.mjs"
 compatibility_date = "2026-09-23"
 workers_dev = false
 routes = [
-  { pattern = "hi-ob.com/", zone_name = "hi-ob.com" },
+  # A query string only matches a pattern that ends in "*". "/*" is the only way to
+  # catch "/?fbclid=…"; worker.mjs hands every path it does not own to the old site.
+  { pattern = "hi-ob.com/*", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/erp", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/erp/", zone_name = "hi-ob.com" },
   # 별표로 끝나야 광고 꼬리표(?fbclid=…)가 붙은 주소도 여기로 온다.

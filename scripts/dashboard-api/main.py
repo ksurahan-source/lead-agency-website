@@ -12,6 +12,7 @@ Routes (HTTP path):
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import os
@@ -43,7 +44,9 @@ def _authorized(request) -> bool:
     header = request.headers.get("Authorization", "")
     if not header.startswith("Bearer "):
         return False
-    return header[len("Bearer "):] == EXPECTED_TOKEN
+    return hmac.compare_digest(
+        header[len("Bearer "):].encode(), EXPECTED_TOKEN.encode()
+    )
 
 
 def _json(body, status=200):

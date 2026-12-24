@@ -68,29 +68,21 @@ Schema reference: `db/schema.sql`, `schema.sql` (legacy).
 
 ---
 
-## 6. ADMIN_PASSWORD fallback removal plan
+## 6. ADMIN_PASSWORD
 
-**Current behavior (remove in M1):**
+- No default exists. When `ADMIN_PASSWORD` is unset or blank, admin APIs return `503`.
+- The password is sent only in the `x-admin-password` header (ASCII characters only).
+- The old default is in git history. Treat it as leaked and never reuse it.
 
-- `app/api/leads/route.js` and `app/api/admin/leads/route.js` use `(env.ADMIN_PASSWORD || 'hiop2025').trim()`.
-
-**M1 code change:**
-
-1. Require `env.ADMIN_PASSWORD` — if missing, return `503`.
-2. Set secret in Cloudflare Production before deploy.
-3. Rotate password; remove any shared default from docs.
-
-**M0:**
-
-- [ ] Confirm production `ADMIN_PASSWORD` is set in dashboard
-- [ ] Team aware fallback exists until M1 deploy
+- [ ] New `ADMIN_PASSWORD` is set in Production and Preview before deploy
+- [ ] Old deployments that still carry the default are deleted
 
 ---
 
 ## 8. Security smoke tests (staging)
 
 - [ ] `robots.txt` disallows `/api/`, `/admin`, `/agent`
-- [ ] Admin leads API rejects wrong `?pw=`
+- [ ] Admin leads API rejects a wrong `x-admin-password` header and any `?pw=`
 - [ ] Lead form writes a row to `DB`
 - [ ] Tracking endpoint returns JSON without leaking secrets
 
@@ -100,7 +92,6 @@ Schema reference: `db/schema.sql`, `schema.sql` (legacy).
 
 | Item | Risk | Target fix |
 |------|------|------------|
-| Admin password fallback | Shared default can expose lead data | Require `ADMIN_PASSWORD` and fail closed |
 | `/agent` still product-like | Website/product boundary can blur again | Decide keep/remove in a follow-up |
 | Tracking env drift | CAPI can silently no-op | Add staging smoke checks |
 
