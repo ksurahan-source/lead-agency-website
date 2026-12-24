@@ -95,15 +95,12 @@ export default function LeadForm({ source = 'hi-op', lang = 'ko', variant = 'lea
     setErrorMessage('');
 
     try {
-      const eventSourceUrl = window.location.href;
-
       const response = await fetch('/api/submit-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
           source,
-          pageUrl: eventSourceUrl,
         }),
       });
 
@@ -113,9 +110,8 @@ export default function LeadForm({ source = 'hi-op', lang = 'ko', variant = 'lea
 
       setSubmittedData({ ...formData });
       setStatus('success');
-
-      // The server has already told Meta of this order for those who agreed.
-      window.hiobTrack?.lead({ id: data.eventId, server: false });
+      // The recorder tells Meta once, with the contact it finds in our own list.
+      window.hiobTrack?.lead({ id: data.eventId });
 
       setFormData({ name: '', email: '', phone: '', company: '', inquiry: '' });
 

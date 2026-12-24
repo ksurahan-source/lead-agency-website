@@ -16,7 +16,7 @@ const settle = (page) => page.evaluate(async () => { for (const c of document.qu
 
 for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]]) test(`nothing spills, is cut or is too small to press at ${width}`, async () => {
   const page = await open({ viewport: { width, height } });
-  try { await settle(page);
+  try { await settle(page); await page.evaluate(() => Promise.all(document.querySelector(".card:not(.under)").getAnimations().map((x) => x.finished.catch(() => {}))));
     const bad = await page.evaluate(() => { const out = []; if (document.documentElement.scrollWidth > innerWidth) out.push(`넘침 ${document.documentElement.scrollWidth}`);
       for (const e of document.querySelectorAll("a,button,input:not(#site),summary")) { const r = e.getBoundingClientRect(); if (r.width && !e.closest(".under,.skip,.agree a,p,.footer-biz,.trap") && (r.height < 43.5 || r.width < 43.5) && e.type !== "checkbox" && !e.closest(".agree")) out.push(`작음 ${e.textContent.trim() || e.id} ${Math.round(r.width)}x${Math.round(r.height)}`); }
       for (const e of document.querySelectorAll("h1,h2,h3,p,li,dd,dt,b,del,ins,em,label,button")) { const s = getComputedStyle(e); if (e.closest(".sr")) continue; if (e.scrollWidth > e.clientWidth + 1 && s.overflow !== "visible" && e.clientWidth) out.push(`잘림 ${e.textContent.slice(0, 20)}`); if (parseFloat(s.fontSize) < 14) out.push(`글자 작음 ${e.textContent.slice(0, 20)}`); }

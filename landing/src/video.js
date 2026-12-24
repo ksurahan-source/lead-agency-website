@@ -100,8 +100,8 @@ const near = new IntersectionObserver((entries) => { for (const e of entries) se
 [document.querySelector(".hero"), $("deck"), $("order"), document.querySelector("footer")].forEach((e) => near.observe(e));
 
 // 접수: 같은 접수는 다시 눌러도 같은 번호로 간다. 고쳐서 다시 보내면 서버가 바꿔 적는다.
-// 접수한 연락처는 측정 파일에 맡긴다. 동의하지 않았으면 그 파일이 보내지 않는다.
-const told = (order, reach) => { const parts = reach.split(", "), go = () => window.hiobTrack.lead({ id: order, email: parts.find((x) => x.includes("@")), phone: parts.find((x) => !x.includes("@")) }); if (window.hiobTrack) go(); else document.addEventListener("hiob-track", go, { once: true }); };
+// 측정 파일에는 접수 번호만 맡긴다. 연락처는 서버가 목록에서 찾는다.
+const told = (order) => { const go = () => window.hiobTrack.lead({ id: order }); if (window.hiobTrack) go(); else document.addEventListener("hiob-track", go, { once: true }); };
 const form = $("form"), button = form.querySelector("button");
 const id = uid();
 button.disabled = false;
@@ -118,6 +118,6 @@ form.addEventListener("submit", async (event) => {
     const answer = await r.json();
     if (!r.ok || answer.id !== id) return say(answer.error?.field, answer.error?.say || "접수를 확인하지 못했어요. 다시 눌러 주세요.");
     $("got-reach").textContent = answer.reach; $("got-id").textContent = id.slice(0, 8).toUpperCase();
-    form.hidden = true; follow.remove(); $("turn").hidden = true; $("o").textContent = "이제 히옵 차례입니다"; document.querySelectorAll(".start").forEach((s) => (s.hidden = true)); $("got").hidden = false; $("got").focus({ preventScroll: true }); $("got").scrollIntoView({ block: "center" }); count("video_order"); told(id, answer.reach);
+    form.hidden = true; follow.remove(); $("turn").hidden = true; $("o").textContent = "이제 히옵 차례입니다"; document.querySelectorAll(".start").forEach((s) => (s.hidden = true)); $("got").hidden = false; $("got").focus({ preventScroll: true }); $("got").scrollIntoView({ block: "center" }); count("video_order"); told(id);
   } catch { say("", "연결이 끊겼어요. 적으신 내용은 그대로 있으니 다시 눌러 주세요."); } finally { clearTimeout(late); button.disabled = false; button.textContent = label; }
 });

@@ -122,5 +122,7 @@ export async function tidy(env) {
   const { results } = await env.DB.prepare("SELECT id FROM leads WHERE source=? AND metadata IS NULL ORDER BY created_at LIMIT 20").bind(SOURCE).all();
   for (const { id } of results) await tell(env, id);
   await tellFlood(env);
-  await env.DB.prepare("UPDATE leads SET phone='', email='', inquiry='', metadata='erased' WHERE source=? AND phone||email<>'' AND created_at<datetime('now', ?)").bind(SOURCE, `-${judge(env.ORDER, { op: "keep" }).months} months`).run();
+  await env.DB.prepare("UPDATE leads SET phone='', email='', inquiry='', ad_source=NULL, metadata='erased' WHERE source=? AND phone||email<>'' AND created_at<datetime('now', ?)").bind(SOURCE, `-${judge(env.ORDER, { op: "keep" }).months} months`).run();
+  // 날짜별 숫자도 약속한 만큼만 둔다.
+  await env.DB.prepare("DELETE FROM acts WHERE day<date('now','-12 months')").run();
 }

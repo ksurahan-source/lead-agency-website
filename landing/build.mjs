@@ -126,6 +126,9 @@ erpHtml = erpHtml.replace(
 // 모든 공개 페이지가 같이 쓰는 측정 파일. Studio와 ERP도 이 주소에서 가져가므로 이름을 바꾸지 않는다.
 const tracked = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/track.mjs", "--bundle", "--minify", "--format=iife", "--target=es2020", `--outfile=landing/${out}/site/hiob-track.js`], { cwd: root, stdio: "inherit" });
 if (tracked.status !== 0) throw new Error("Tracker build failed");
+const framed = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/track-frame.mjs", "--bundle", "--minify", "--format=iife", "--target=es2020", `--outfile=landing/${out}/site/tags.js`], { cwd: root, stdio: "inherit" });
+if (framed.status !== 0) throw new Error("Tag frame build failed");
+await cp(new URL("./src/tags.html", import.meta.url), new URL("site/tags.html", destination));
 assets.track = { file: "hiob-track.js", bytes: (await readFile(new URL("site/hiob-track.js", destination))).length };
 await writeFile(new URL("erp.html", destination), erpHtml);
 // 첫 편 페이지: 값이 모두 정해졌을 때만 공개용으로 만든다. VIDEO_DRAFT=1이면 시안을 만든다.

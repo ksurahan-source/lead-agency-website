@@ -5,16 +5,16 @@
       "meta": "PageView",
       "own": false,
       "google": "page_view",
-      "tag": "hiob_page_view",
+      "group": "",
       "goal": false,
       "server": true
     },
     {
       "key": "half",
-      "meta": "ReadHalf",
-      "own": true,
+      "meta": "ViewContent",
+      "own": false,
       "google": "scroll_depth",
-      "tag": "hiob_scroll_depth",
+      "group": "interest",
       "goal": false,
       "server": false
     },
@@ -23,16 +23,16 @@
       "meta": "ViewContent",
       "own": false,
       "google": "stay_duration",
-      "tag": "stay_3min",
+      "group": "interest",
       "goal": false,
       "server": false
     },
     {
       "key": "watch",
-      "meta": "WatchFilm",
-      "own": true,
+      "meta": "ViewContent",
+      "own": false,
       "google": "watch_film",
-      "tag": null,
+      "group": "interest",
       "goal": false,
       "server": false
     },
@@ -41,7 +41,7 @@
       "meta": "PressStart",
       "own": true,
       "google": "press_start",
-      "tag": null,
+      "group": "",
       "goal": false,
       "server": false
     },
@@ -50,7 +50,7 @@
       "meta": "BeginForm",
       "own": true,
       "google": "begin_form",
-      "tag": null,
+      "group": "",
       "goal": false,
       "server": false
     },
@@ -59,7 +59,7 @@
       "meta": "Contact",
       "own": false,
       "google": "Contact",
-      "tag": null,
+      "group": "",
       "goal": true,
       "server": true
     },
@@ -68,7 +68,7 @@
       "meta": "Lead",
       "own": false,
       "google": "generate_lead",
-      "tag": "generate_lead",
+      "group": "",
       "goal": true,
       "server": true
     },
@@ -77,7 +77,7 @@
       "meta": "SignupSent",
       "own": true,
       "google": "sign_up",
-      "tag": null,
+      "group": "",
       "goal": false,
       "server": false
     },
@@ -86,7 +86,7 @@
       "meta": "CompleteRegistration",
       "own": false,
       "google": "",
-      "tag": null,
+      "group": "",
       "goal": true,
       "server": true
     }
@@ -201,12 +201,27 @@
     "utm_campaign",
     "utm_content",
     "utm_term",
+    "utm_id",
     "fbclid",
     "gclid",
     "gbraid",
     "wbraid",
-    "NaPm",
+    "gad_source",
+    "gad_campaignid",
+    "srsltid",
     "ttclid",
+    "NaPm",
+    "n_media",
+    "n_query",
+    "n_rank",
+    "n_ad_group",
+    "n_ad",
+    "n_keyword_id",
+    "n_keyword",
+    "n_campaign_type",
+    "n_match",
+    "nl-query",
+    "nl-au",
     "plan"
   ],
   "starts": [
@@ -246,5 +261,7 @@
     "name": "hiob-cookies",
     "domain": "hi-ob.com",
     "days": 180
-  }
+  },
+  "source": "hiob_src",
+  "visitor": "hiob_v"
 }

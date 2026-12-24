@@ -12,7 +12,7 @@ const aliases = Object.fromEntries(
     .map(([id, path]) => ["/help/" + id, path]),
 );
 const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://static.cloudflareinsights.com https://googleads.g.doubleclick.net https://www.googleadservices.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.facebook.com https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://ad.doubleclick.net https://googleads.g.doubleclick.net https://www.googleadservices.com; media-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://www.google.com https://ad.doubleclick.net https://googleads.g.doubleclick.net https://www.googleadservices.com https://server-side-tagging-6hc6hrukiq-uc.a.run.app https://cloudflareinsights.com https://bded8a3c6ae-1-1053047382554.us-central1.run.app/events https://e1-0850197d5e074be58352ddc860645af6.ecs.us-east-1.on.aws/events; frame-src https://www.googletagmanager.com https://www.facebook.com https://server-side-tagging-6hc6hrukiq-uc.a.run.app; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 
 function applySecurityHeaders(headers) {
   headers.set("X-Content-Type-Options", "nosniff");

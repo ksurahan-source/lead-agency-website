@@ -4,7 +4,7 @@ import { registerHooks } from 'node:module';
 
 const ROOT = new URL('../', import.meta.url);
 const CONTEXT_STUB = `data:text/javascript,${encodeURIComponent(
-  'export const getRequestContext = () => ({ env: globalThis.__testEnv });',
+  'export const getRequestContext = () => ({ env: globalThis.__testEnv, ctx: { waitUntil: (p) => (globalThis.__later ??= []).push(p) } });',
 )}`;
 
 registerHooks({

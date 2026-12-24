@@ -10,7 +10,7 @@ const OURS = /^\/($|erp\/?$|first(\/|\/ask)?$|favicon\.ico$|site\/)/;
 const answer = (request, env) => (OURS.test(new URL(request.url).pathname) ? worker.fetch(request, env, { waitUntil: (p) => p }) : new Response("old site", { status: 404 }));
 export async function start(port = 0) {
   const db = new DatabaseSync(":memory:");
-  db.exec("CREATE TABLE leads (id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL,phone TEXT NOT NULL,company TEXT,inquiry TEXT,status TEXT,source TEXT,source_id TEXT UNIQUE,metadata TEXT,created_at DATETIME DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME)");
+  db.exec("CREATE TABLE leads (id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL,phone TEXT NOT NULL,company TEXT,inquiry TEXT,status TEXT,source TEXT,source_id TEXT UNIQUE,metadata TEXT,ad_source TEXT,created_at DATETIME DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME); CREATE TABLE acts (day TEXT, event TEXT);");
   const state = { down: false };
   const go = (sql, args) => ({ bind: (...a) => go(sql, a), run: async () => { if (state.down) throw new Error("down"); return { meta: { changes: Number(db.prepare(sql).run(...args).changes) } }; }, first: async () => { if (state.down) throw new Error("down"); return db.prepare(sql).get(...args) ?? null; }, all: async () => ({ results: db.prepare(sql).all(...args) }) });
   const env = { DB: { prepare: (sql) => go(sql, []) }, ORDER: new WebAssembly.Module(await readFile(new URL("./video/order.wasm", import.meta.url))),

@@ -10,27 +10,27 @@ pub struct Act {
     pub own: bool,
     /// Google 측정에 남는 이름.
     pub google: &'static str,
-    /// 태그 매니저에 이미 받는 태그가 있으면 그 신호 이름. 없으면 Google 태그로 바로 보낸다.
-    pub tag: Option<&'static str>,
+    /// Meta에는 같은 묶음에서 페이지마다 가장 먼저 한 것 하나만 보낸다.
+    pub group: &'static str,
     /// 광고의 목표로 셀 행동. 놓치지 않게 서버로도 보낸다.
     pub goal: bool,
     /// 브라우저가 막혀도 서버로 한 번 더 알린다.
     pub server: bool,
 }
-const fn act(key: &'static str, meta: &'static str, own: bool, google: &'static str, tag: Option<&'static str>, goal: bool, server: bool) -> Act { Act { key, meta, own, google, tag, goal, server } }
+const fn act(key: &'static str, meta: &'static str, own: bool, google: &'static str, group: &'static str, goal: bool, server: bool) -> Act { Act { key, meta, own, google, group, goal, server } }
 pub const ACTS: [Act; 10] = [
-    act("arrive", "PageView", false, "page_view", Some("hiob_page_view"), false, true),
-    act("half", "ReadHalf", true, "scroll_depth", Some("hiob_scroll_depth"), false, false),
-    act("stay", "ViewContent", false, "stay_duration", Some("stay_3min"), false, false),
-    act("watch", "WatchFilm", true, "watch_film", None, false, false),
-    act("press", "PressStart", true, "press_start", None, false, false),
-    act("begin", "BeginForm", true, "begin_form", None, false, false),
-    act("contact", "Contact", false, "Contact", None, true, true),
-    act("lead", "Lead", false, "generate_lead", Some("generate_lead"), true, true),
+    act("arrive", "PageView", false, "page_view", "", false, true),
+    act("half", "ViewContent", false, "scroll_depth", "interest", false, false),
+    act("stay", "ViewContent", false, "stay_duration", "interest", false, false),
+    act("watch", "ViewContent", false, "watch_film", "interest", false, false),
+    act("press", "PressStart", true, "press_start", "", false, false),
+    act("begin", "BeginForm", true, "begin_form", "", false, false),
+    act("contact", "Contact", false, "Contact", "", true, true),
+    act("lead", "Lead", false, "generate_lead", "", true, true),
     // 가입 칸을 보내 확인 메일이 나간 때. Google은 이때 센다.
-    act("applied", "SignupSent", true, "sign_up", None, false, false),
+    act("applied", "SignupSent", true, "sign_up", "", false, false),
     // 메일의 링크로 확인을 끝낸 때. Studio와 ERP의 서버가 알린다. 브라우저는 보내지 않는다.
-    act("signup", "CompleteRegistration", false, "", None, true, true),
+    act("signup", "CompleteRegistration", false, "", "", true, true),
 ];
 
 /// 한 줄이 한 자리다. 가장 길게 맞는 줄을 따른다. `product`가 없으면 재지 않는다.
@@ -61,7 +61,10 @@ pub enum Answer { None, Yes, No }
 pub fn may_send(answer: Answer, refused: bool) -> bool { answer == Answer::Yes && !refused }
 
 /// 주소에 남겨도 되는 광고 꼬리. 나머지는 모두 뗀다.
-pub const TAILS: [&str; 12] = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid", "gbraid", "wbraid", "NaPm", "ttclid", "plan"];
+pub const TAILS: [&str; 27] = [
+    "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "fbclid", "gclid", "gbraid", "wbraid", "gad_source", "gad_campaignid", "srsltid", "ttclid",
+    "NaPm", "n_media", "n_query", "n_rank", "n_ad_group", "n_ad", "n_keyword_id", "n_keyword", "n_campaign_type", "n_match", "nl-query", "nl-au", "plan",
+];
 pub fn clean(address: &str) -> String {
     let bare = address.split('#').next().unwrap_or_default();
     let Some((at, tail)) = bare.split_once('?') else { return bare.to_string() };
@@ -73,14 +76,16 @@ pub fn clean(address: &str) -> String {
 pub const STARTS: [&str; 7] = ["https://hi-ob.com/first", "https://hi-ob.com/lead", "https://hi-ob.com/growth", "https://studio.hi-ob.com/studio/signup", "https://studio.hi-ob.com/start", "https://erp.hi-ob.com/signup", "https://studio.hi-ob.com/pricing"];
 /// 누르면 "연락"으로 보는 곳과 그 이름.
 pub const CONTACTS: [(&str, &str); 5] = [("tel:", "phone"), ("mailto:", "mail"), ("sms:", "phone"), ("https://open.kakao.com/", "kakao"), ("https://pf.kakao.com/", "kakao")];
+/// 답, 눌러 온 광고, 손님 번호를 담는 쿠키의 이름.
+pub const COOKIE: &str = "hiob-cookies"; pub const SOURCE: &str = "hiob_src"; pub const VISITOR: &str = "hiob_v";
 pub const STAY_SECONDS: u32 = 180; pub const HALF: u32 = 50; pub const COOKIE_DAYS: u32 = 180;
 
 #[derive(Serialize)]
-struct Rules { acts: Vec<Act>, places: &'static [Place], tails: &'static [&'static str], starts: &'static [&'static str], contacts: &'static [(&'static str, &'static str)], stay: u32, half: u32, cookie: Cookie }
+struct Rules { acts: Vec<Act>, places: &'static [Place], tails: &'static [&'static str], starts: &'static [&'static str], contacts: &'static [(&'static str, &'static str)], stay: u32, half: u32, cookie: Cookie, source: &'static str, visitor: &'static str }
 #[derive(Serialize)]
 struct Cookie { name: &'static str, domain: &'static str, days: u32 }
 pub fn rules() -> String {
-    serde_json::to_string_pretty(&Rules { acts: ACTS.to_vec(), places: &PLACES, tails: &TAILS, starts: &STARTS, contacts: &CONTACTS, stay: STAY_SECONDS, half: HALF, cookie: Cookie { name: "hiob-cookies", domain: SITE, days: COOKIE_DAYS } }).unwrap_or_default()
+    serde_json::to_string_pretty(&Rules { acts: ACTS.to_vec(), places: &PLACES, tails: &TAILS, starts: &STARTS, contacts: &CONTACTS, stay: STAY_SECONDS, half: HALF, cookie: Cookie { name: COOKIE, domain: SITE, days: COOKIE_DAYS }, source: SOURCE, visitor: VISITOR }).unwrap_or_default()
 }
 /// 브라우저 파일이 같은 답을 내는지 대조할 문제와 답.
 pub fn cases() -> String {
@@ -91,7 +96,13 @@ pub fn cases() -> String {
 }
 /// 기록 서버(lib/measureRules.js)가 받아 줄 이름과 남길 꼬리.
 pub fn server() -> String {
-    let names: Vec<_> = ACTS.iter().filter(|a| a.server).map(|a| a.meta).collect(); let people: Vec<_> = ACTS.iter().filter(|a| a.goal && a.key != "contact").map(|a| a.meta).collect();
-    let line = |v: &[&str]| serde_json::to_string(v).unwrap_or_default();
-    format!("// landing/track의 Rust가 만든 파일. 고치지 말고 landing/track/make.sh를 돌린다.\nexport const EVENTS = {};\nexport const WITH_CONTACT = {};\nexport const TAILS = {};\nexport const COOKIE = \"hiob-cookies\";", line(&names), line(&people), line(&TAILS))
+    let named = |keep: fn(&Act) -> bool| ACTS.iter().filter(|a| a.server && keep(a)).map(|a| a.meta).collect::<Vec<_>>();
+    let mut products: Vec<&str> = Vec::new();
+    for p in PLACES.iter().filter_map(|p| p.product) { if !products.contains(&p) { products.push(p) } }
+    let lists = [("EVENTS", named(|_| true)), ("WITH_CONTACT", named(|a| a.goal && a.key != "contact")), ("OURS_ONLY", named(|a| a.google.is_empty())), ("PRODUCTS", products), ("TAILS", TAILS.to_vec())];
+    let words = [("COOKIE", COOKIE), ("SOURCE", SOURCE), ("VISITOR", VISITOR)];
+    let mut out = String::from("// landing/track의 Rust가 만든 파일. 고치지 말고 landing/track/make.sh를 돌린다.\n");
+    for (name, list) in lists { out += &format!("export const {name} = {};\n", serde_json::to_string(&list).unwrap_or_default()); }
+    for (name, word) in words { out += &format!("export const {name} = \"{word}\";\n"); }
+    out
 }

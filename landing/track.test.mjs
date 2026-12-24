@@ -14,9 +14,9 @@ test("the browser reads the Rust table the same way", async () => {
 test("the file is small and is the only place that loads outside tags", async () => {
   const code = await read("./dist/site/hiob-track.js");
   assert.ok(gzipSync(code).length <= 6144, `${gzipSync(code).length}`);
-  for (const say of ["GTM-P74PV945", "1715625702927911", "/api/track-view"]) assert.ok(code.includes(say), say);
+  assert.doesNotMatch(code, /facebook|googletagmanager|fbq|dataLayer/, "손님 페이지에 바깥 태그가 있다"); const frame = await read("./dist/site/tags.js"); for (const say of ["G-ZSRNLEWD1F", "1715625702927911"]) assert.ok(frame.includes(say), say); assert.doesNotMatch(frame, /GTM-/);
   for (const page of ["index", "erp", "first"]) { const html = await read(`./dist/${page}.html`); assert.match(html, /<script defer src="\/site\/hiob-track\.js"><\/script>/, page); assert.doesNotMatch(html, /googletagmanager|fbevents/); }
-  for (const js of (await (await import("node:fs/promises")).readdir(new URL("./dist/site/", import.meta.url))).filter((f) => f.endsWith(".js") && f !== "hiob-track.js")) assert.doesNotMatch(await read(`./dist/site/${js}`), /googletagmanager|fbevents|fbq\(/, js);
+  for (const js of (await (await import("node:fs/promises")).readdir(new URL("./dist/site/", import.meta.url))).filter((f) => f.endsWith(".js") && f !== "tags.js")) assert.doesNotMatch(await read(`./dist/site/${js}`), /googletagmanager|fbevents|fbq\(/, js);
 });
 test("every kind of public page we serve carries the tracker and a way to change the answer", async () => {
   const [layout, help, home, erp, first, worker, helpWorker] = await Promise.all(["../app/layout.js", "../help-center/dist/help/index.html", "./dist/index.html", "./dist/erp.html", "./dist/first.html", "./worker.mjs", "../help-center/worker.mjs"].map(read));

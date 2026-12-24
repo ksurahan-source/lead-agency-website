@@ -92,8 +92,6 @@ export default function CreativeVelocityForm({
     setErrorMessage('');
 
     try {
-      const eventSourceUrl = window.location.href;
-
       const response = await fetch('/api/submit-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -104,7 +102,6 @@ export default function CreativeVelocityForm({
           company: formData.brand,
           inquiry: buildInquiry(),
           source,
-          pageUrl: eventSourceUrl,
         }),
       });
 
@@ -112,9 +109,8 @@ export default function CreativeVelocityForm({
       if (!response.ok) throw new Error(data.message || '제출 중 오류가 발생했습니다.');
 
       setStatus('success');
-
-      // The server has already told Meta of this order for those who agreed.
-      window.hiobTrack?.lead({ id: data.eventId, server: false });
+      // The recorder tells Meta once, with the contact it finds in our own list.
+      window.hiobTrack?.lead({ id: data.eventId });
 
       setFormData(initialForm);
     } catch (error) {
