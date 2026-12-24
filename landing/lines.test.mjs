@@ -78,3 +78,31 @@ test("other sites, huge bodies and garbage are refused", async () => {
   const w = world(); assert.equal((await w.ask(WORDS, "https://evil.example")).status, 403); assert.equal((await w.ask("가".repeat(9000))).status, 400);
   assert.equal(w.asked.length, 0);
 });
+
+// 1차 개선: 나오는 대로 보여 준다
+const sse = (text, size = 7) => new ReadableStream({ start(c) { const e = new TextEncoder(); for (let i = 0; i < text.length; i += size) c.enqueue(e.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text.slice(i, i + size) } }] })}\n\n`)); c.enqueue(e.encode("data: [DONE]\n\n")); c.close(); } });
+test("each opening is sent as soon as it is finished, and the last word repeats them all", async () => {
+  const w = world(); w.env.AI.run = async (_, q) => { assert.equal(q.stream, true); return sse(JSON.stringify(GOOD)); };
+  const { said } = await w.ask(WORDS); assert.deepEqual(said.slice(0, 3).map((r) => r.line?.i), [0, 1, 2]); assert.equal(said[0].line.hook, GOOD.lines[0].hook); assert.equal(said.at(-1).lines.length, 3); assert.equal(said.length, 4);
+});
+test("a stream cut in the middle of a letter is still read", async () => {
+  const bytes = new TextEncoder().encode(`data: ${JSON.stringify({ response: JSON.stringify(GOOD) })}\n\n`), w = world();
+  w.env.AI.run = async () => new ReadableStream({ start(c) { for (let i = 0; i < bytes.length; i += 5) c.enqueue(bytes.slice(i, i + 5)); c.close(); } });
+  assert.equal((await w.ask(WORDS)).last.lines.length, 3);
+});
+test("a stream that stops coming is given up", async () => { const w = world(); w.env.LINES_WAIT = 60; w.env.AI.run = async () => new ReadableStream({}); assert.equal((await w.ask(WORDS)).last.error.code, "later"); });
+test("a blocked mall is named, and words written after the address are enough", async (t) => {
+  net(t, { "https://smartstore.naver.com/jam": new Response("", { status: 429 }) }); const w = world(); assert.match((await w.ask("https://smartstore.naver.com/jam")).last.error.say, /네이버/);
+  assert.equal((await w.ask(`https://smartstore.naver.com/jam ${WORDS}`)).last.lines.length, 3);
+});
+test("a stream cut after two openings keeps the two", async () => {
+  const w = world(), text = JSON.stringify(GOOD), cut = text.indexOf("},", text.indexOf("},") + 2) + 1; w.env.LINES_WAIT = 80;
+  w.env.AI.run = async () => new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ response: text.slice(0, cut) })}\n\n`)); } });
+  assert.equal((await w.ask(WORDS)).last.lines.length, 2);
+});
+test("dead addresses do not use up everyone's day", async (t) => { net(t, {}); const w = world(); for (let i = 0; i < 5; i += 1) await w.ask(`https://dead${i}.kr/`); assert.equal(w.counts.asked, undefined); assert.equal(w.counts.looked, 5); assert.equal((await w.ask(WORDS)).last.lines.length, 3); });
+test("a full day is told even after a page was read", async (t) => { net(t, { "https://shop.kr/": PAGE }); const w = world({ n: 600 }), r = await w.ask("https://shop.kr/"); assert.equal(r.last.error.code, "full"); assert.equal(w.asked.length, 0); });
+test("old names of the Korean encoding are read right", async (t) => {
+  for (const [head, type] of [["", "text/html; charset=MS949"], ['<script charset="utf-8" src="a.js"></script><meta charset="cp949">', "text/html"]]) { net(t, { "https://old.kr/": new Response(Buffer.concat([Buffer.from(`${head}<title>`), Buffer.from([0xb8, 0xb8, 0xb5, 0xce]), Buffer.from("</title>")]), { headers: { "content-type": type } }) }); assert.match(await pageAt("https://old.kr/", () => true), /<title>만두</); t.mock.restoreAll(); }
+});
+test("two good openings are kept when the second asking fails", async () => { let n = 0; const w = world(); w.env.AI.run = async () => { n += 1; if (n > 1) throw new Error("down"); return { response: JSON.stringify({ ...GOOD, lines: GOOD.lines.slice(0, 2) }) }; }; assert.equal((await w.ask(WORDS)).last.lines.length, 2); });

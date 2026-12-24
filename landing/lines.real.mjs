@@ -28,6 +28,7 @@ const AI = {
   run: async (model, q) => {
     const t = Date.now();
     const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${A}/ai/run/${model}`, { method: "POST", headers: { Authorization: `Bearer ${T}` }, body: JSON.stringify(q) });
+    if (q.stream && r.ok) { calls.push({ prompt_tokens: 900, completion_tokens: 330 }); return r.body; }
     const { result, errors } = await r.json();
     if (!result) throw new Error(JSON.stringify(errors));
     calls.push({ ms: Date.now() - t, ...result.usage });

@@ -55,7 +55,7 @@ fn good() -> Vec<Value> { vec![
 fn judge(lines: &[Value]) -> Value { handle(&json!({"op":"lines_judge","facts":FACTS,"raw":format!("```json\n{}\n```", json!({"name":"역곡시장 손만두","lines":lines}))})) }
 #[test] fn good_lines_pass_with_their_way() {
     let a = judge(&good()); assert_eq!(a["name"], "역곡시장 손만두"); let l = a["lines"].as_array().unwrap(); assert_eq!(l.len(), 3, "{a}");
-    assert_eq!(l.iter().map(|x| x["way"].as_str().unwrap()).collect::<Vec<_>>(), ["뒤집기", "장면", "질문"]);
+    assert_eq!(l.iter().map(|x| x["way"].as_str().unwrap()).collect::<Vec<_>>(), ["거꾸로 말하기", "장면 떠올리기", "질문 던지기"]);
 }
 #[test] fn lines_that_claim_what_the_page_does_not_say_are_dropped() {
     for (bad, why) in [
@@ -87,3 +87,51 @@ fn judge(lines: &[Value]) -> Value { handle(&json!({"op":"lines_judge","facts":F
     assert_eq!(handle(&json!({"op":"lines_admit","today":0}))["ok"], true);
     let full = handle(&json!({"op":"lines_admit","today":100_000})); assert_eq!(full["status"], 429); assert_eq!(full["error"]["code"], "full");
 }
+
+// 1차 개선
+#[test] fn finished_lines_are_shown_before_the_rest_is_written() {
+    let whole = json!({"name":"손만두","lines":good()}).to_string(); let part = |upto: usize| { let cut = whole.char_indices().nth(upto).map_or(whole.len(), |c| c.0); handle(&json!({"op":"lines_part","facts":FACTS,"raw":&whole[..cut]})) };
+    let n = |v: &Value| v["lines"].as_array().unwrap().len(); let total = whole.chars().count();
+    assert_eq!(n(&part(10)), 0); assert_eq!(n(&part(total)), 3); let counts: Vec<usize> = (0..=total).map(|i| n(&part(i))).collect(); assert!(counts.windows(2).all(|w| w[0] <= w[1]) && counts.contains(&1) && counts.contains(&2), "{counts:?}");
+    let first = counts.iter().position(|c| *c == 1).unwrap(); assert_eq!(part(first)["lines"][0]["way"], "거꾸로 말하기"); assert_eq!(part(first)["lines"][0]["i"], 0);
+    let mut l = good(); l[0]["answer"] = json!("최고의 만두를 드세요."); let bad = json!({"name":"x","lines":l}).to_string(); assert_eq!(handle(&json!({"op":"lines_part","facts":FACTS,"raw":bad}))["lines"][0]["i"], 1);
+}
+#[test] fn a_shop_mall_that_shuts_us_out_is_named() {
+    let say = |u: &str| handle(&json!({"op":"lines_facts","html":"","words":"","url":u}))["error"]["say"].as_str().unwrap().to_string();
+    for (u, n) in [("https://smartstore.naver.com/jam", "네이버"), ("https://m.place.naver.com/restaurant/1", "네이버"), ("https://www.coupang.com/vp/1", "쿠팡"), ("https://www.instagram.com/jam", "인스타그램")] { assert!(say(u).contains(n), "{u}"); assert!(say(u).contains("한 줄")); }
+    assert!(!say("https://notnaver.com/").contains("네이버")); assert!(!say("https://a.kr/").contains("네이버"));
+}
+#[test] fn advice_that_hurts_the_customer_is_dropped() {
+    for bad in ["만두 살 때, 유통기한은 안 보셔도 됩니다.", "만두 포장지는 확인하지 마세요.", "만두 재료는 묻지 마세요."] { let mut l = good(); l[0]["hook"] = json!(bad); assert_eq!(judge(&l)["lines"].as_array().unwrap().len(), 2, "{bad}"); }
+}
+#[test] fn another_round_starts_from_another_fact_and_stops_at_three() {
+    let turn = |t: Value| handle(&json!({"op":"lines_read","origin":"https://hi-ob.com","host":"hi-ob.com","body":json!({"what":"부천에서 손만두 팔아요 새벽에 빚어요","turn":t}).to_string()}))["turn"].clone();
+    assert_eq!(turn(Value::Null), 0); assert_eq!(turn(json!(2)), 2); assert_eq!(turn(json!(99)), 2); assert_eq!(turn(json!(-4)), 0);
+    let ask = |t: i64| handle(&json!({"op":"lines_prompt","facts":FACTS,"turn":t}))["messages"][1]["content"].as_str().unwrap().to_string(); assert_ne!(ask(0), ask(1)); assert_ne!(ask(1), ask(2)); assert!(ask(1).ends_with("</자료>"));
+}
+
+// 검토자가 돌려서 깨뜨린 것들
+const SHOP: &str = "부천 만두집이에요. 새벽 5시에 피를 직접 밀어요. 주차는 무료예요. 환불은 안 돼요. 한 팩 12,000원. 05:00에 문 열어요.";
+fn passes(facts: &str, answer: &str) -> bool { let l = json!({"name":"만두집","lines":[line("만두는 늦게 사러 가지 마세요.", "빈손으로 돌아선 날 있으시잖아요.", answer)]}); handle(&json!({"op":"lines_part","facts":facts,"raw":l.to_string()}))["lines"].as_array().unwrap().len() == 1 }
+#[test] fn what_the_shop_never_said_does_not_pass_in_another_form() {
+    for bad in ["만두 5년 빚은 집이에요, 들러 보세요.", "만두 한 판에 5만 원이에요, 드셔 보세요.", "삼십 년 동안 빚은 만두예요, 드셔 보세요.", "열 명 중 아홉 명이 만두를 또 사요.", "만두는 하루 오백 개만 빚어요, 오세요.", "만두를 반값에 드려요, 오세요.", "만두 한 팩 사면 한 팩 더 드려요.", "제일 맛있는 만두를 드셔 보세요.", "국산 돼지고기 만두를 드셔 보세요.", "면역력을 높여 주는 만두예요, 드세요.", "혈압을 낮춰 주는 만두예요, 드세요.", "당뇨에 좋은 만두예요, 드셔 보세요.", "만두를 무료로 집까지 보내 드려요.", "만두가 별로면 환불해 드려요, 오세요."] { assert!(!passes(SHOP, bad), "{bad}"); }
+}
+#[test] fn what_the_shop_did_say_passes_in_another_form() {
+    for good in ["새벽 5시에 민 피로 빚은 만두, 드셔 보세요.", "새벽 다섯 시에 피를 미는 만두집, 들러 보세요.", "만두 한 팩 1만 2천 원이에요, 들러 보세요.", "만두집 주차는 무료니 차로 편하게 오세요.", "만두 한 팩에 12000원이에요, 드셔 보세요.", "만두는 한 번 드셔 보고 정하세요.", "우유일까요, 만두 피에 뭘 넣었는지 보세요.", "만두에 칼국수만 곁들여 보세요.", "만두에 끓인 육수입니다, 드셔 보세요.", "만두를 정기적으로 챙겨 드셔 보세요.", "만두를 넉넉히 사 두시고 저녁에 드세요.", "만두집 천장이 높아요, 구경 오세요.", "만두를 열대야에 드셔 보세요, 시원해요."] { assert!(passes(SHOP, good), "{good}"); }
+    assert!(passes("한우 정육점이에요. 1등급 한우만 팔아요.", "1등급 한우만 골라 두었어요, 들러 보세요."));
+}
+#[test] fn the_shop_is_known_by_the_heart_of_its_word() {
+    assert!(passes("부천에서 손만두 팔아요. 새벽에 피를 직접 밀어요", "오전에 들러 만두부터 담아 가세요.")); let l = json!({"name":"꽃집","lines":[line("꽃은 졸업식 날 사지 마세요.", "그날은 줄이 길잖아요.", "전날 미리 맡겨 두세요.")]}); assert_eq!(handle(&json!({"op":"lines_part","facts":"꽃을 팔아요. 미리 받아 둬요","raw":l.to_string()}))["lines"].as_array().unwrap().len(), 1);
+}
+fn page(title: &str, more: &str) -> Value { handle(&json!({"op":"lines_facts","words":"","html":format!("<title>{title}</title>{more}<p>새벽마다 떡을 쪄서 아침에 내놓습니다. 돌떡과 이바지 떡은 사흘 전에 맡겨 주세요. 인절미는 콩고물을 따로 드려요.</p>")})) }
+#[test] fn a_gate_is_not_a_shop_and_a_shop_is_not_a_gate() {
+    for shut in ["접속하신 사이트를 임시 보호 중에 있습니다", "보안문자를 정확히 입력해 주세요", "페이지를 찾을 수 없습니다"] { assert!(page(shut, "")["error"].is_object(), "{shut}"); }
+    for shop in ["오류동 떡집", "보일러 에러 수리 떡집"] { assert!(page(shop, "")["facts"].is_string(), "{shop}"); }
+    for more in ["<svg class=\"i\"/>", "<button>장바구니", "<nav>메뉴"] { assert!(page("역곡 떡집", more)["facts"].as_str().is_some_and(|f| f.contains("인절미")), "{more}"); }
+}
+#[test] fn an_address_inside_a_sentence_is_found() {
+    for (said, want) in [("https://jam.co.kr에서 팔아요", "https://jam.co.kr"), ("저희 가게는 https://jam.co.kr.", "https://jam.co.kr"), ("링크:https://jam.co.kr/a", "https://jam.co.kr/a"), ("jam.co.kr에서 딸기잼을 팔아요", "https://jam.co.kr")] { assert_eq!(url(said), want, "{said}"); }
+    let a = asked("Dr.Martens 신발을 수선해 드려요"); assert!(a["facts"].as_str().unwrap().contains("Dr.Martens"));
+    for bad in ["http://127.0.0.1.nip.io/", "https://localtest.me/"] { assert!(asked(bad)["url"].is_null(), "{bad}"); }
+}
+#[test] fn reading_pages_has_its_own_limit() { assert_eq!(handle(&json!({"op":"lines_admit","what":"looked","today":700}))["ok"], true); assert_eq!(handle(&json!({"op":"lines_admit","what":"looked","today":5000}))["status"], 429); }

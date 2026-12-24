@@ -15,12 +15,14 @@ export async function start(port = 0) {
   const state = { down: false, asked: [], says: null };
   const kept = new Map();
   const go = (sql, args) => ({ bind: (...a) => go(sql, a), run: async () => { if (state.down) throw new Error("down"); return { meta: { changes: Number(db.prepare(sql).run(...args).changes) } }; }, first: async () => { if (state.down) throw new Error("down"); return db.prepare(sql).get(...args) ?? null; }, all: async () => ({ results: db.prepare(sql).all(...args) }) });
-  const env = { AI: { run: async (model, q) => { state.asked.push(q); const a = await state.says?.(q); if (!a) throw new Error("no model here"); return { response: JSON.stringify(a) }; } }, KEEP: { match: async (r) => kept.get(r.url)?.clone(), put: async (r, a) => { kept.set(r.url, a); } }, DB: { prepare: (sql) => go(sql, []) }, ORDER: new WebAssembly.Module(await readFile(new URL("./video/order.wasm", import.meta.url))),
+  const env = { AI: { run: async (model, q) => { state.asked.push(q); const a = await state.says?.(q); if (!a) throw new Error("no model here"); const words = JSON.stringify(a); if (!state.slow) return { response: words };
+      // 진짜 모델처럼 조금씩 온다.
+      return new ReadableStream({ async start(c) { for (const piece of words.split(/(?<=\})/)) { await new Promise((ok) => setTimeout(ok, state.slow)); c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ response: piece })}\n\n`)); } c.close(); } }); } }, KEEP: { match: async (r) => kept.get(r.url)?.clone(), put: async (r, a) => { kept.set(r.url, a); } }, DB: { prepare: (sql) => go(sql, []) }, ORDER: new WebAssembly.Module(await readFile(new URL("./video/order.wasm", import.meta.url))),
     ASSETS: { fetch: async (r) => { const p = decodeURIComponent(new URL(r.url).pathname); if (p.includes("..")) return new Response("no", { status: 404 }); try { return new Response(await readFile(new URL(`./dist-draft${p}`, import.meta.url)), { headers: { "content-type": mime[extname(p)] || "application/octet-stream" } }); } catch { return new Response("no", { status: 404 }); } } } };
   const server = createServer(async (q, s) => {
     const chunks = []; for await (const c of q) chunks.push(c);
     const r = await answer(new Request(`http://${q.headers.host}${q.url}`, { method: q.method, headers: q.headers, body: ["GET", "HEAD"].includes(q.method) ? undefined : Buffer.concat(chunks) }), env);
-    s.writeHead(r.status, Object.fromEntries(r.headers)); s.end(Buffer.from(await r.arrayBuffer()));
+    s.writeHead(r.status, Object.fromEntries(r.headers)); for await (const part of r.body ?? []) s.write(part); s.end();
   });
   await new Promise((ok) => server.listen(port, "127.0.0.1", ok));
   const handle = (request) => answer(request, env);

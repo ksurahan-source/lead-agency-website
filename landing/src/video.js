@@ -105,10 +105,21 @@ const form = $("form"), button = form.querySelector("button");
 const id = uid();
 button.disabled = false;
 // 먼저 적은 주소를 접수 칸으로 옮기고 연락처만 묻는다.
-for (const start of document.querySelectorAll(".start")) start.addEventListener("submit", (event) => { event.preventDefault(); const typed = start.querySelector("input").value.trim(); if (typed) { form.product.value = typed; form.product.removeAttribute("aria-invalid"); $("product-e").textContent = ""; count("video_address"); } $("carried").hidden = !typed; $("order").scrollIntoView(); $(typed ? "reach" : "product").focus({ preventScroll: true }); });
-// 홈에서 고른 첫마디와 제품을 가져온다.
+for (const start of document.querySelectorAll(".start")) start.addEventListener("submit", (event) => { event.preventDefault(); const typed = start.querySelector("input").value.trim(); if (typed) { changed(); form.product.value = typed; form.product.removeAttribute("aria-invalid"); $("product-e").textContent = ""; count("video_address"); } $("carried").hidden = !typed; $("order").scrollIntoView(); $(typed ? "reach" : "product").focus({ preventScroll: true }); });
+// 홈에서 고른 첫마디와 제품을 가져온다. 돌아가 다시 고르고 왔을 수 있어 보일 때마다 새로 읽는다.
 let picked = "";
-try { const c = JSON.parse(sessionStorage.getItem("hiob-carry")); if (c && !form.product.value) { form.product.value = c.product || ""; picked = c.line || ""; if (picked) $("carried").textContent = `고르신 첫마디 “${picked}”와 제품을 옮겨 적었습니다. 이제 연락처만 남기시면 됩니다.`; $("carried").hidden = !c.product; if (c.product && location.hash === "#order") addEventListener("load", () => { form.scrollIntoView({ block: "start" }); $("reach").focus({ preventScroll: true }); }, { once: true }); } } catch { /* 들고 온 것이 없다 */ }
+const plainNote = $("carried").textContent;
+function bring() {
+  let c = null; try { c = JSON.parse(sessionStorage.getItem("hiob-carry")); } catch { /* 들고 온 것이 없다 */ }
+  if (!c?.product || form.hidden || (c.product === form.product.value && (c.line || "") === picked)) return;
+  form.product.value = c.product; picked = c.line || "";
+  $("carried").textContent = picked ? `고르신 첫마디 “${picked}”와 적으신 내용을 옮겨 왔습니다. 연락처와 동의만 남았습니다.` : plainNote; $("carried").hidden = false;
+  if (location.hash === "#order") { form.scrollIntoView({ block: "start" }); $("reach").focus({ preventScroll: true }); }
+}
+addEventListener("pageshow", bring);
+// 제품을 바꾸면 먼저 고른 첫마디는 남의 말이 된다.
+function changed() { try { sessionStorage.removeItem("hiob-carry"); } catch { /* 위와 같다 */ } if (picked) { picked = ""; $("carried").hidden = true; } }
+form.product.addEventListener("input", changed);
 const say = (field, text) => { const at = field && $(field); $(`${at ? field : "form"}-e`).textContent = text; if (at) { at.setAttribute("aria-invalid", "true"); at.focus(); } };
 form.addEventListener("input", (e) => { e.target.removeAttribute("aria-invalid"); const m = $(`${e.target.id}-e`); if (m) m.textContent = ""; });
 form.addEventListener("submit", async (event) => {
