@@ -17,7 +17,7 @@ async function visit(address, { quiet = false, context, answer, from } = {}) {
     if (u.pathname === "/api/track-view") return route.fulfill({ status: 200, json: {} });
     if (u.hostname === "tags.hi-ob.com" || u.hostname === "hi-ob.com" && /^\/($|erp$|first$|first\/ask$|site\/|favicon)/.test(u.pathname)) { const r = await site.handle(new Request(q.url(), { method: q.method(), headers: { ...q.headers(), origin: "https://hi-ob.com" }, body: q.postData() ?? undefined })); return route.fulfill({ status: r.status, headers: Object.fromEntries(r.headers), body: Buffer.from(await r.arrayBuffer()) }); }
     if (u.hostname === "hi-ob.com" && u.pathname.startsWith("/site/")) return route.abort();
-    if (/hi-ob\.com$/.test(u.hostname) && q.isNavigationRequest()) return route.fulfill({ contentType: "text/html; charset=utf-8", body: u.pathname === "/meta" ? PLAIN.replace(/<a href="#" data-cookie-settings.*?<\/a>/, "") : PLAIN });
+    if (/hi-ob\.com$/.test(u.hostname) && q.isNavigationRequest()) return route.fulfill({ contentType: "text/html; charset=utf-8", body: u.pathname === "/meta" ? PLAIN.replace(/<a href="#" data-cookie-settings.*?<\/a>/, '<div style="position:fixed;left:0;right:0;bottom:0;height:76px;z-index:200;background:#ddd">무료 진단</div>') : PLAIN });
     return route.abort(); });
   await page.goto(address); await page.waitForTimeout(250);
   const v = { page, own, out, outside: () => out.filter((o) => !/(^|\.)hi-ob\.com$/.test(o.host)).map((o) => o.host), notes: () => out.filter((o) => o.path === "/api/track-view").map((o) => JSON.parse(o.body)),

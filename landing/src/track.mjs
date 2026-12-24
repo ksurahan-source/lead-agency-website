@@ -132,7 +132,7 @@ function button() {
   if (!here() || document.querySelector(mark)) return;
   const b = document.createElement("button"); b.type = "button"; b.dataset.cookieSettings = b.dataset.added = "";
   b.textContent = location.pathname.split("/")[1] === "en" ? "Cookie settings" : "쿠키 설정";
-  b.style.cssText = "display:block;width:100%;min-height:44px;border:0;background:#fff;color:#444;font:14px/1.5 sans-serif;text-decoration:underline;cursor:pointer"; document.body.append(b);
+  b.style.cssText = "display:block;width:100%;min-height:44px;border:0;background:#fff;color:#444;font:14px/1.5 sans-serif;text-decoration:underline;cursor:pointer"; if (innerWidth <= 768) b.style.marginBottom = "calc(80px + env(safe-area-inset-bottom))"; document.body.append(b);
 }
 function arrive() {
   const now = location.pathname;
