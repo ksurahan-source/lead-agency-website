@@ -33,7 +33,7 @@ export function PublicFooter() {
       <a href="mailto:hiob4515@gmail.com">도움 요청</a>
       <a href="/terms">이용약관</a>
       <a href="/privacy">개인정보 처리방침</a>
-      <a href="#" role="button" data-cookie-settings>쿠키 설정</a>
+      <button type="button" data-cookie-settings style={{ font: "inherit", color: "inherit", background: "none", border: 0, padding: 0, minHeight: 24, cursor: "pointer" }}>쿠키 설정</button>
     </footer>
   );
 }
