@@ -1,7 +1,7 @@
 import './helpers-route-loader.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 const leads = await import('../app/api/leads/route.js');
@@ -9,7 +9,6 @@ const adminLeads = await import('../app/api/admin/leads/route.js');
 const overview = await import('../app/api/dashboard/overview/route.js');
 const timeseries = await import('../app/api/dashboard/timeseries/route.js');
 const sources = await import('../app/api/dashboard/sources/route.js');
-const cron = await import('../app/api/cron/pull-meta-leads/route.js');
 
 const PASSWORD = 'test-only-password';
 const HEADER = 'x-admin-password';
@@ -132,38 +131,8 @@ describe('dashboard proxy', () => {
   });
 });
 
-describe('GET /api/cron/pull-meta-leads', () => {
-  const path = '/api/cron/pull-meta-leads';
-  // Authorized requests stop at the missing DB, before any Meta call.
-  const authorizedEnv = { CRON_SECRET: 'cron-test', DB: undefined };
-
-  test('accepts the secret in the Authorization header', async () => {
-    setEnv(authorizedEnv);
-    const res = await cron.GET(makeRequest('GET', path, { authorization: 'Bearer cron-test' }));
-    assert.deepEqual(await res.json(), { error: 'DB not configured' });
-  });
-
-  test('still accepts ?key= until the scheduler job is moved', async () => {
-    setEnv(authorizedEnv);
-    // The scheduler may attach its own Authorization token next to ?key=.
-    const headers = { authorization: 'Bearer scheduler-token' };
-    const res = await cron.GET(makeRequest('GET', `${path}?key=cron-test`, headers));
-    assert.deepEqual(await res.json(), { error: 'DB not configured' });
-  });
-
-  test('refuses a wrong or absent secret', async () => {
-    setEnv(authorizedEnv);
-    assert.equal((await cron.GET(makeRequest('GET', path))).status, 403);
-    const res = await cron.GET(makeRequest('GET', path, { authorization: 'Bearer nope' }));
-    assert.equal(res.status, 403);
-  });
-
-  test('refuses everything when CRON_SECRET is missing', async () => {
-    setEnv({ CRON_SECRET: undefined });
-    const res = await cron.GET(makeRequest('GET', path, { authorization: 'Bearer undefined' }));
-    assert.equal(res.status, 500);
-    assertNothingRead();
-  });
+test('the retired Meta lead pull endpoint stays removed', () => {
+  assert.equal(existsSync(new URL('../app/api/cron', import.meta.url)), false);
 });
 
 describe('admin screen client', () => {
