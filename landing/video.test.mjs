@@ -85,3 +85,9 @@ test("the order page carries the one HIOB logo", async () => {
   const [page, logo, built] = await Promise.all(["./video/page.html", "./src/logo.html", "./dist-draft/first.html"].map((f) => readFile(new URL(f, import.meta.url), "utf8")));
   assert.match(page, /<a class="mark"[^>]*><!-- LOGO --><\/a>/); assert.ok(built.includes(logo.trim()));
 });
+test("the ad tags of our own tag manager may report an order", async () => {
+  const w = world(), policy = (await worker.fetch(new Request("https://hi-ob.com/first"), w.env, { waitUntil() {} })).headers.get("Content-Security-Policy");
+  const rule = (name) => policy.split("; ").find((r) => r.startsWith(`${name} `)).split(" ").slice(1), ads = "https://googleads.g.doubleclick.net", own = "https://server-side-tagging-6hc6hrukiq-uc.a.run.app";
+  for (const [name, hosts] of [["script-src", [ads, "https://www.googleadservices.com"]], ["img-src", [ads, "https://www.googleadservices.com"]], ["connect-src", [ads, own, "https://www.googleadservices.com"]], ["frame-src", [own, "https://www.facebook.com"]]]) for (const h of hosts) assert.ok(rule(name).includes(h), `${name} ${h}`);
+  for (const name of ["script-src", "connect-src", "frame-src", "img-src"]) assert.ok(!rule(name).some((h) => h === "*" || h === "https:" || /\*\.(run\.app|on\.aws)/.test(h) || h === "'unsafe-inline'" || h === "'unsafe-eval'"), name);
+});
