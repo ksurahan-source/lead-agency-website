@@ -1,0 +1,241 @@
+{
+  "acts": [
+    {
+      "key": "arrive",
+      "meta": "PageView",
+      "own": false,
+      "google": "page_view",
+      "tag": "hiob_page_view",
+      "goal": false,
+      "server": true
+    },
+    {
+      "key": "half",
+      "meta": "ReadHalf",
+      "own": true,
+      "google": "scroll_depth",
+      "tag": "hiob_scroll_depth",
+      "goal": false,
+      "server": false
+    },
+    {
+      "key": "stay",
+      "meta": "ViewContent",
+      "own": false,
+      "google": "stay_duration",
+      "tag": "stay_3min",
+      "goal": false,
+      "server": false
+    },
+    {
+      "key": "watch",
+      "meta": "WatchFilm",
+      "own": true,
+      "google": "watch_film",
+      "tag": null,
+      "goal": false,
+      "server": false
+    },
+    {
+      "key": "press",
+      "meta": "PressStart",
+      "own": true,
+      "google": "press_start",
+      "tag": null,
+      "goal": false,
+      "server": false
+    },
+    {
+      "key": "begin",
+      "meta": "BeginForm",
+      "own": true,
+      "google": "begin_form",
+      "tag": null,
+      "goal": false,
+      "server": false
+    },
+    {
+      "key": "contact",
+      "meta": "Contact",
+      "own": false,
+      "google": "Contact",
+      "tag": null,
+      "goal": true,
+      "server": true
+    },
+    {
+      "key": "lead",
+      "meta": "Lead",
+      "own": false,
+      "google": "generate_lead",
+      "tag": "generate_lead",
+      "goal": true,
+      "server": true
+    },
+    {
+      "key": "signup",
+      "meta": "CompleteRegistration",
+      "own": false,
+      "google": "sign_up",
+      "tag": null,
+      "goal": true,
+      "server": true
+    }
+  ],
+  "places": [
+    {
+      "host": "hi-ob.com",
+      "path": "",
+      "only": false,
+      "product": "ads"
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/",
+      "only": true,
+      "product": "home"
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/erp",
+      "only": true,
+      "product": "erp"
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/first",
+      "only": true,
+      "product": "video"
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/blog",
+      "only": false,
+      "product": "blog"
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/help",
+      "only": false,
+      "product": "help"
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/mcp",
+      "only": true,
+      "product": "help"
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/watch",
+      "only": false,
+      "product": "home"
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/privacy",
+      "only": true,
+      "product": "home"
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/terms",
+      "only": true,
+      "product": "home"
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/admin",
+      "only": false,
+      "product": null
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/agent",
+      "only": false,
+      "product": null
+    },
+    {
+      "host": "hi-ob.com",
+      "path": "/api",
+      "only": false,
+      "product": null
+    },
+    {
+      "host": "studio.hi-ob.com",
+      "path": "/welcome",
+      "only": true,
+      "product": "studio"
+    },
+    {
+      "host": "studio.hi-ob.com",
+      "path": "/pricing",
+      "only": true,
+      "product": "studio"
+    },
+    {
+      "host": "studio.hi-ob.com",
+      "path": "/studio/signup",
+      "only": true,
+      "product": "studio"
+    },
+    {
+      "host": "erp.hi-ob.com",
+      "path": "/signup",
+      "only": true,
+      "product": "erp"
+    }
+  ],
+  "tails": [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_content",
+    "utm_term",
+    "fbclid",
+    "gclid",
+    "gbraid",
+    "wbraid",
+    "NaPm",
+    "ttclid",
+    "plan"
+  ],
+  "starts": [
+    "https://hi-ob.com/first",
+    "https://hi-ob.com/lead",
+    "https://hi-ob.com/growth",
+    "https://studio.hi-ob.com/studio/signup",
+    "https://studio.hi-ob.com/start",
+    "https://erp.hi-ob.com/signup",
+    "https://studio.hi-ob.com/pricing"
+  ],
+  "contacts": [
+    [
+      "tel:",
+      "phone"
+    ],
+    [
+      "mailto:",
+      "mail"
+    ],
+    [
+      "sms:",
+      "phone"
+    ],
+    [
+      "https://open.kakao.com/",
+      "kakao"
+    ],
+    [
+      "https://pf.kakao.com/",
+      "kakao"
+    ]
+  ],
+  "stay": 180,
+  "half": 50,
+  "cookie": {
+    "name": "hiob-cookies",
+    "domain": "hi-ob.com",
+    "days": 180
+  }
+}

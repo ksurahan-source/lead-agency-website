@@ -1,5 +1,4 @@
 import "./landing.css";
-import "./analytics.mjs";
 import { frameLayout, scrollProgress, sceneState } from "./scroll-scene.mjs";
 import { createScrollPlayback } from "./scroll-playback.mjs";
 const $ = (selector) => document.querySelector(selector);

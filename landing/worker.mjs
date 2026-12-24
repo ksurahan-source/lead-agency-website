@@ -73,7 +73,9 @@ const landingWorker = {
               url.pathname === "/first.html" ||
               url.pathname.endsWith("version.json")
             ? "public, max-age=0, must-revalidate"
-            : "public, max-age=86400",
+            : url.pathname === "/site/hiob-track.js"
+              ? "public, max-age=600"
+              : "public, max-age=86400",
       );
       if (response.ok) {
         if (url.pathname === "/favicon.ico") {

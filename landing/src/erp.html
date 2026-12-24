@@ -35,7 +35,7 @@
     />
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://hi-ob.com/#organization","name":"HIOB","alternateName":"히옵","url":"https://hi-ob.com/"},{"@type":"SoftwareApplication","@id":"https://hi-ob.com/erp#software","name":"HIOB ERP","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","url":"https://hi-ob.com/erp","description":"CRM, 영업, 구매, 재고, 회계, 프로젝트, 인사 7개 영역의 36개 표준 객체와 74개 기본 관계, 3단 워크벤치, REST API v1(OpenAPI 3.1), 원격 MCP(JSON-RPC 2.0)를 제공하는 AI 관계형 ERP","publisher":{"@id":"https://hi-ob.com/#organization"},"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"KRW","description":"좌석 무제한, 최대 250 레코드, 1 GB R2 스토리지"},{"@type":"Offer","name":"Pro","price":"100000","priceCurrency":"KRW","description":"월 100,000원(부가가치세 10% 별도, 결제금액 110,000원), 좌석 무제한, 최대 1,000,000 레코드, 100 GB R2 스토리지"}],"featureList":["36개 표준 객체 및 커스텀 객체·속성·관계","74개 기본 관계 정의(1:N, N:N, N:1) 및 커스텀 1:1","통합 회사(고객·공급사) 마스터","3단 레코드 워크벤치 및 5가지 보기(테이블·칸반·캘린더·타임라인·갤러리)","REST API v1(OpenAPI 3.1) 및 원격 MCP(JSON-RPC 2.0)","Rust WASM + PostgreSQL 이중 검증 및 역할 기반 필드 보안(FLS)","최대 150열 7단계 CSV 이관 마법사","견적 수락·고객·공급사·임직원 외부 포털"]}]}</script>
     <link rel="stylesheet" href="/site/erp.css" />
-    <script type="module" src="/site/erp.js"></script>
+    <script defer src="/site/hiob-track.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -1122,7 +1122,7 @@
         <a href="/erp" aria-current="page">HIOB ERP</a
         ><a href="https://erp.hi-ob.com/docs/api">ERP API 문서</a
         ><a href="/help">고객 도움말</a><a href="/growth">광고 운영 상담</a
-        ><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a>
+        ><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a><a href="#" role="button" data-cookie-settings>쿠키 설정</a>
       </nav>
       <div class="footer-biz" aria-label="사업자 정보">
         <span>상호: 히옵(HIOB)</span>

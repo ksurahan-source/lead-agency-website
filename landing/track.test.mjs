@@ -1,0 +1,20 @@
+// 브라우저 파일이 Rust 표와 같은 답을 내는지, 파일 크기와 붙인 자리를 본다.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { gzipSync } from "node:zlib";
+const read = (f) => readFile(new URL(f, import.meta.url), "utf8");
+test("the browser reads the Rust table the same way", async () => {
+  const { place, clean } = await import("./src/track-rules.mjs");
+  const cases = JSON.parse(await read("./track/cases.json"));
+  assert.ok(cases.places.length > 100);
+  for (const [host, path, product] of cases.places) assert.equal(place(host, path), product, host + path);
+  for (const [from, to] of cases.addresses) assert.equal(clean(from), to);
+});
+test("the file is small and is the only place that loads outside tags", async () => {
+  const code = await read("./dist/site/hiob-track.js");
+  assert.ok(gzipSync(code).length <= 6144, `${gzipSync(code).length}`);
+  for (const say of ["GTM-P74PV945", "1715625702927911", "/api/track-view"]) assert.ok(code.includes(say), say);
+  for (const page of ["index", "erp", "first"]) { const html = await read(`./dist/${page}.html`); assert.match(html, /<script defer src="\/site\/hiob-track\.js"><\/script>/, page); assert.doesNotMatch(html, /googletagmanager|fbevents/); }
+  for (const js of (await (await import("node:fs/promises")).readdir(new URL("./dist/site/", import.meta.url))).filter((f) => f.endsWith(".js") && f !== "hiob-track.js")) assert.doesNotMatch(await read(`./dist/site/${js}`), /googletagmanager|fbevents|fbq\(/, js);
+});

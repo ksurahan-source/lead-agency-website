@@ -123,15 +123,10 @@ erpHtml = erpHtml.replace(
   erpLink,
   () => `<style>${erpCssContent.toString("utf8")}</style>`,
 );
-// The ERP page needs only the visit measurement, not the homepage script.
-const measured = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/analytics.mjs", "--bundle", "--minify", "--format=esm", `--outfile=landing/${out}/site/erp.js`], { cwd: root, stdio: "inherit" });
-if (measured.status !== 0) throw new Error("ERP measurement build failed");
-const erpJs = await readFile(new URL("site/erp.js", destination));
-const erpJsName = `erp-${createHash("sha256").update(erpJs).digest("hex").slice(0, 12)}.js`;
-await rename(new URL("site/erp.js", destination), new URL(`site/${erpJsName}`, destination));
-if (!erpHtml.includes('src="/site/erp.js"')) throw new Error("erp.html is missing the /site/erp.js placeholder");
-erpHtml = erpHtml.replace("/site/erp.js", `/site/${erpJsName}`);
-assets.erpJs = { file: erpJsName, bytes: erpJs.length };
+// 모든 공개 페이지가 같이 쓰는 측정 파일. Studio와 ERP도 이 주소에서 가져가므로 이름을 바꾸지 않는다.
+const tracked = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/track.mjs", "--bundle", "--minify", "--format=iife", "--target=es2020", `--outfile=landing/${out}/site/hiob-track.js`], { cwd: root, stdio: "inherit" });
+if (tracked.status !== 0) throw new Error("Tracker build failed");
+assets.track = { file: "hiob-track.js", bytes: (await readFile(new URL("site/hiob-track.js", destination))).length };
 await writeFile(new URL("erp.html", destination), erpHtml);
 // 첫 편 페이지: 값이 모두 정해졌을 때만 공개용으로 만든다. VIDEO_DRAFT=1이면 시안을 만든다.
 const offer = await readFile(new URL("./video/offer.json", import.meta.url), "utf8");
