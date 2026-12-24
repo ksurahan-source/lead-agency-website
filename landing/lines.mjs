@@ -70,7 +70,8 @@ async function write(env, asked, tell) {
   if (asked.url) {
     const tired = await admit(env, "looked");
     if (tired) return tired;
-    const html = await pageAt(asked.url, (url) => judge(env.ORDER, { op: "lines_hop", url }).ok).catch(() => "");
+    // 왜 못 읽었는지만 남긴다. 주소는 적지 않는다.
+    const html = await pageAt(asked.url, (url) => judge(env.ORDER, { op: "lines_hop", url }).ok).catch((problem) => { console.warn("[first lines] a page was not read", problem.name); return ""; });
     const found = judge(env.ORDER, { op: "lines_facts", html, words: asked.words, url: asked.url });
     if (found.error) return found;
     ({ facts } = found);
@@ -81,18 +82,14 @@ async function write(env, asked, tell) {
   }
   const told = new Map();
   const heard = (raw) => { for (const line of judge(env.ORDER, { op: "lines_part", facts, raw }).lines) if (!told.has(line.i)) { told.set(line.i, line); tell({ line }); } };
-  // 쓰다가 끊겨도 이미 보여 드린 말이 둘이면 그걸로 마친다.
-  const rest = (problem) => { if (told.size < 2) throw problem; console.error("[first lines] cut short", String(problem)); return { name: "", lines: [...told.values()] }; };
-  const raw = await modelSays(env, facts, asked.turn, heard).catch((problem) => {
-    if (told.size) return rest(problem);
-    console.error("[first lines] asking the spare", String(problem));
-    return modelSays(env, facts, asked.turn, heard, SPARE).catch(rest);
-  });
-  if (raw.lines) return raw;
-  const first = judge(env.ORDER, { op: "lines_judge", facts, raw });
+  // 한 번 보여 드린 말은 거두거나 바꾸지 않는다. 모자란 것만 한 번 더 묻는다.
+  const spoke = (model) => modelSays(env, facts, asked.turn, heard, model).catch((problem) => { console.error("[first lines] the model failed", String(problem)); return ""; });
+  const shown = () => [...told.values()];
+  const raw = await spoke(MODEL), first = judge(env.ORDER, { op: "lines_judge", facts, raw, told: shown() });
   if (!first.again) return first;
-  const more = await modelSays(env, facts, asked.turn).catch(() => "");
-  return judge(env.ORDER, { op: "lines_judge", facts, raw, more, last: true });
+  const more = await spoke(raw ? MODEL : SPARE);
+  if (!raw && !more && told.size < 2) throw new Error("no model answered");
+  return judge(env.ORDER, { op: "lines_judge", facts, raw, more, told: shown(), last: true });
 }
 const hex = async (text) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 async function within(env, request) {
@@ -116,7 +113,8 @@ export async function takeLines(request, env, ctx) {
     const { status: _, ...shown } = answer;
     await tell(shown); await out.close().catch(() => {});
     if (shown.error) return count(env, `no-${shown.error.code}`).catch(() => {});
-    await keep?.put(key, new Response(`${JSON.stringify(shown)}\n`, { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "public, max-age=86400" } })).catch(() => {});
+    // 모자란 답은 두지 않는다. 다음에 물으면 새로 쓴다.
+    if (shown.lines.length === 3) await keep?.put(key, new Response(`${JSON.stringify(shown)}\n`, { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "public, max-age=86400" } })).catch(() => {});
     await count(env, "made").catch(() => {});
   })());
   return new Response(readable, { headers: head("application/x-ndjson") });
