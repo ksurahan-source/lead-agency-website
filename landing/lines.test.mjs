@@ -109,3 +109,9 @@ test("two good openings are kept when the second asking fails", async () => { le
 test("when the first model is down the spare one answers, under the same rules", async () => {
   const w = world(), models = []; w.env.AI.run = async (model) => { models.push(model); if (models.length === 1) throw new Error("down"); return sse(JSON.stringify(GOOD)); }; const r = await w.ask(WORDS); assert.equal(r.last.lines.length, 3); assert.equal(new Set(models).size, 2);
 });
+test("one opening shown before the line dies is kept, the spare writes the rest, and a short answer is not kept for the day", async () => {
+  const text = JSON.stringify(GOOD), cut = text.indexOf("},") + 1, dies = () => new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ response: text.slice(0, cut) })}\n\n`)); setTimeout(() => c.error(new Error("cut")), 5); } });
+  const w = world(), models = []; w.env.AI.run = async (m) => { models.push(m); return models.length === 1 ? dies() : sse(JSON.stringify({ ...GOOD, lines: GOOD.lines.map((l, i) => (i ? l : { ...l, hook: "만두는 저녁에 사러 오지 마세요." })) })); };
+  const r = await w.ask(WORDS); assert.equal(new Set(models).size, 2); assert.equal(r.last.lines.length, 3); assert.equal(r.last.lines[0].hook, GOOD.lines[0].hook); assert.equal(w.kept.size, 1);
+  const x = world({ answers: [{ ...GOOD, lines: GOOD.lines.slice(0, 2) }] }); assert.equal((await x.ask(WORDS)).last.lines.length, 2); assert.equal(x.kept.size, 0);
+});

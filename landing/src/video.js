@@ -118,7 +118,7 @@ function bring() {
 }
 addEventListener("pageshow", bring);
 // 제품을 바꾸면 먼저 고른 첫마디는 남의 말이 된다.
-function changed() { try { sessionStorage.removeItem("hiob-carry"); } catch { /* 위와 같다 */ } if (picked) { picked = ""; $("carried").hidden = true; } }
+function changed() { try { sessionStorage.removeItem("hiob-carry"); } catch { /* 위와 같다 */ } if (picked) { picked = ""; $("carried").hidden = true; } $("carried").textContent = plainNote; }
 form.product.addEventListener("input", changed);
 const say = (field, text) => { const at = field && $(field); $(`${at ? field : "form"}-e`).textContent = text; if (at) { at.setAttribute("aria-invalid", "true"); at.focus(); } };
 form.addEventListener("input", (e) => { e.target.removeAttribute("aria-invalid"); const m = $(`${e.target.id}-e`); if (m) m.textContent = ""; });

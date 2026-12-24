@@ -37,7 +37,7 @@
   <div class="say">
     <h1 id="h" tabindex="-1">내 제품 광고,<br>첫마디부터 보세요.</h1>
     <p class="lead" id="lead">무엇을 파시는지 한 줄만 적으면, 손님을 멈춰 세울 첫마디를 바로 써 드립니다.</p>
-    <form class="ask" id="ask" action="/first" novalidate><label for="what" id="ask-l">무엇을 파시나요?</label><div class="box"><textarea id="what" rows="1" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="what-h what-e" placeholder="부천에서 손만두 팔아요. 새벽에 피를 밀어요"></textarea><button class="go" type="submit">첫마디 보기</button></div><p class="hint" id="what-h">홈페이지 주소도 됩니다. 네이버와 인스타그램은 읽을 수 없으니 한 줄로 적어 주세요.</p><p class="err" id="what-e" role="alert"></p></form>
+    <form class="ask" id="ask" action="/first" novalidate><label for="what" id="ask-l">무엇을 파시나요?</label><div class="box"><textarea id="what" rows="1" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="what-h what-e" placeholder="예: 부천에서 손만두 팔아요"></textarea><button class="go" type="submit">첫마디 보기</button></div><p class="hint" id="what-h">홈페이지 주소도 됩니다. 네이버와 인스타그램은 읽을 수 없으니 한 줄로 적어 주세요.</p><p class="err" id="what-e" role="alert"></p></form>
     <div class="kinds" id="kinds"><p>먼저 구경하기</p>{{kinds}}</div>
     <p class="small" id="free">가입도 결제도 없습니다. 적으신 말은 AI가 첫마디를 쓰는 데만 쓰고, 써 드린 말은 하루 뒤 지웁니다.</p>
     <p class="kind" id="kind" hidden></p>
@@ -59,7 +59,7 @@
 </div></section>
 
 <section class="wrap sec" aria-labelledby="s"><h2 id="s">사장님은 보고 정하기만 하세요</h2>
-  <ol class="steps"><li><h3>제품을 알려 줍니다</h3><p>히옵이 제품을 살펴보고 누구에게 무슨 말을 할지 찾습니다. {{reply}} 안에 연락드립니다.</p></li><li><h3>대본을 정합니다</h3><p>만들기 전에 전체 대사를 보여 드립니다. 결제는 {{pay}}입니다.</p></li><li class="wait"><h3>기다렸다 받아서 올립니다</h3><p>대본을 정하신 날부터 영업일 {{days}}일 안에 세로 영상 파일을 드립니다. 완성본은 {{edits}} 고쳐 드리고, 발음이나 글자가 틀린 것은 횟수에 넣지 않습니다.</p></li></ol></section>
+  <ol class="steps"><li><div class="show say1" aria-hidden="true"><p>부천에서 손만두 팔아요.<br>새벽에 피를 직접 밀어요</p></div><h3>제품을 알려 줍니다</h3><p>히옵이 제품을 살펴보고 누구에게 무슨 말을 할지 찾습니다. {{reply}} 안에 연락드립니다.</p></li><li><div class="show say2" aria-hidden="true"><p>편집할 시간 없으면 AI로 영상 뽑지 마세요.</p><p>영상은 금방 나오는데 음성과 자막을 맞추다 하루가 다 가잖아요.</p><p>히옵은 대본부터 음성과 음악, 자막까지 한 곳에서 맞춰 MP4로 끝내요.</p></div><h3>대본을 정합니다</h3><p>만들기 전에 전체 대사를 보여 드립니다. 결제는 {{pay}}입니다.</p></li><li class="wait"><div class="show say3"><img src="/site/media/first-cut1.jpg" width="360" height="640" loading="lazy" alt="히옵 광고의 첫 장면"><img src="/site/media/first-cut2.jpg" width="360" height="640" loading="lazy" alt="이어지는 장면"><img src="/site/media/first-cut3.jpg" width="360" height="640" loading="lazy" alt="마지막 장면"></div><h3>기다렸다 받아서 올립니다</h3><p>대본을 정하신 날부터 영업일 {{days}}일 안에 세로 영상 파일을 드립니다. 완성본은 {{edits}} 고쳐 드리고, 발음이나 글자가 틀린 것은 횟수에 넣지 않습니다.</p></li></ol></section>
 
 <section class="light" id="price" aria-labelledby="p"><div class="wrap sec"><h2 id="p">맡기거나, 직접 만들거나</h2>
   <div class="ways"><div><h3>맡기기</h3><p class="won">{{won}}</p><p>업체당 {{times}}, 첫 편 가격입니다. {{seconds}}초 이내 세로 광고 한 편.</p><ul><li>대본, 장면, 목소리, 자막, 음악 모두 포함</li><li>만들기 시작하기 전에는 전액 돌려드립니다</li><li>영업일 {{days}}일 안에 완성하지 못하면, 원하실 때 전액 돌려드립니다</li><li>두 번째부터는 묶음으로, {{next}}부터</li></ul><a class="go" href="/first#order">첫 편 맡기기</a><a class="text" href="/first#price">조건 모두 보기</a></div>

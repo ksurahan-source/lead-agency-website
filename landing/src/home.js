@@ -19,10 +19,10 @@ function speak(line, mine) {
 }
 // 접수로 가는 순간에 보이는 말과 제품만 들고 간다. 이 탭 안에만 둔다.
 const put = (key, value) => { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* 저장이 막히면 빈 칸으로 간다 */ } };
-function carry() { put("hiob-carry", { product: what.value.trim(), line: $("next").hidden ? "" : picked?.hook ?? "" }); }
+function carry() { put("hiob-carry", { product: what.value.trim().replace(/\s+/g, " "), line: $("next").hidden ? "" : picked?.hook ?? "" }); }
 document.addEventListener("click", (e) => { if (e.target.closest?.('a[href^="/first"]')) carry(); }, true);
 addEventListener("pagehide", carry);
-function remember() { if (shown.length > 1) put("hiob-tried", { said: what.value.trim(), lines: shown, turn, at: shown.indexOf(picked) }); }
+function remember() { if (shown.length) put("hiob-tried", { said: what.value.trim(), lines: shown, turn, at: shown.indexOf(picked) }); }
 function pick(b, line, mine) { for (const x of $("picks").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b)); speak(line, mine); }
 function add(line, mine) {
   const li = document.createElement("li"), b = document.createElement("button"), wait = $("picks").querySelector(".wait");
@@ -46,13 +46,23 @@ function show({ name, lines }, mine, at = 0) {
   for (const line of lines) add(line, mine);
   if (at > 0) $("picks").querySelectorAll("button")[at]?.click(); else if (mine) remember();
 }
+// 휴대폰에서는 바로 아래에 같은 영상이 있으니, 문에서 여러 가게의 첫마디를 차례로 보여 준다.
+const narrow = matchMedia("(max-width: 860px)");
+let teasing = 0;
+function tease(n = 0) {
+  clearTimeout(teasing); document.body.classList.toggle("teasing", narrow.matches);
+  if (!narrow.matches || asking || shown.length) return;
+  door.className = "door on"; light([EXAMPLES[n % EXAMPLES.length].lines[0].hook], `${EXAMPLES[n % EXAMPLES.length].name} 광고라면`);
+  if (!still) teasing = setTimeout(() => { if (!asking && !shown.length) tease(n + 1); }, 3200);
+}
+narrow.addEventListener?.("change", () => { if (!asking && !shown.length) reset(); });
 function reset() {
   asking?.abort(); asking = null; shown = []; picked = null;
   document.body.classList.remove("shown", "looking", "writing"); door.className = "door"; busy(false);
-  $("h").innerHTML = START.h; $("lead").textContent = START.lead; $("under").textContent = "히옵이 AI로 만든 광고";
+  $("h").innerHTML = START.h; $("lead").textContent = START.lead; $("under").textContent = "히옵이 AI로 만든 광고"; tease();
   $("kind").hidden = $("picks").hidden = $("tools").hidden = $("next").hidden = true; ask.hidden = $("kinds").hidden = $("free").hidden = false;
   for (const k of kinds) k.setAttribute("aria-pressed", "false");
-  if (!still) loop.play().catch(() => {});
+  if (!still && !narrow.matches) loop.play().catch(() => {});
 }
 const up = () => { scrollTo({ top: 0, behavior: still ? "instant" : "smooth" }); };
 kinds.forEach((k, i) => k.addEventListener("click", () => { reset(); problem(""); k.setAttribute("aria-pressed", "true"); show(EXAMPLES[i], false); }));
@@ -121,9 +131,10 @@ async function write() {
 }
 // 접수 페이지에 갔다가 돌아오거나 새로 고쳐도 쓴 것이 남아 있다. 이 탭을 닫으면 사라진다.
 try { const t = JSON.parse(sessionStorage.getItem("hiob-tried")); if (t?.lines?.length) { what.value = t.said; turn = t.turn; show({ lines: t.lines }, true, t.at); $("more").hidden = turn >= 2; } } catch { /* 남은 것이 없다 */ }
+if (!shown.length) tease();
 
 // 첫 화면 영상은 글이 먼저 그려진 뒤 소리 없이 돈다.
-if (!still && !navigator.connection?.saveData) addEventListener("load", () => { if (!document.body.classList.contains("shown") && !asking) loop.play().catch(() => {}); }, { once: true });
+if (!still && !navigator.connection?.saveData) addEventListener("load", () => { if (!narrow.matches && !document.body.classList.contains("shown") && !asking) loop.play().catch(() => {}); }, { once: true });
 // 보이지 않는 영상은 돌리지 않는다.
 if (!still && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting) loop.pause(); else if (loop.currentTime > 0 && !door.classList.contains("on") && !asking) loop.play().catch(() => {}); }).observe(door);
 // 완성본은 눌렀을 때만 받아서 소리와 함께 튼다.

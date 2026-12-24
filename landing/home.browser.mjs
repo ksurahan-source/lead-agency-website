@@ -104,7 +104,7 @@ test("the finished film plays with sound only when asked", async () => { const p
 test("without scripts the page still leads to an order", async () => { const page = await open([390, 780], { javaScriptEnabled: false }); await page.locator("#ask .go").click(); assert.match(page.url(), /\/first/); await page.context().close(); });
 // 1차 개선
 test("the first opening shows while the others are still being written", async () => {
-  site.state.says = () => GOOD; site.state.slow = 500; const page = await open([390, 780]);
+  site.state.says = () => GOOD; site.state.slow = 1200; const page = await open([390, 780]);
   await page.locator("#what").fill(`${WORDS} 하나씩`); await page.locator("#ask .go").click(); await page.locator("#picks button").first().waitFor(); assert.equal(await page.locator("#picks .wait").count(), 2); await shot(page, "partly");
   await page.locator("#picks button").nth(1).click(); await page.waitForFunction(() => document.querySelectorAll("#picks button").length === 3 && !document.querySelector("#picks .wait")); site.state.slow = 0;
   await page.waitForTimeout(200); assert.match(await page.locator("#lit").textContent(), /돌아서셨죠/, "고른 말을 바꾸지 않는다"); await done(page);
@@ -154,4 +154,12 @@ test("on a slow phone the words are painted soon", async () => {
   const page = await open([390, 780], {}, "/erp"), cdp = await page.context().newCDPSession(page); await cdp.send("Network.enable"); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 90_000 }); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await page.goto(`${site.origin}/`); const t = await page.evaluate(() => new Promise((ok) => { let lcp = 0, what = ""; new PerformanceObserver((l) => { for (const e of l.getEntries()) { lcp = e.startTime; what = e.element?.id || e.element?.tagName; } }).observe({ type: "largest-contentful-paint", buffered: true }); setTimeout(() => ok({ fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime | 0, lcp: lcp | 0, what }), 2500); })); console.log("느린 휴대폰", JSON.stringify(t)); assert.ok(t.fcp < 2500 && t.lcp < 3500, JSON.stringify(t)); await done(page);
 });
+// 마지막 개선
+test("a shop address and the words after it reach the order as two things", async () => { const page = await open([390, 780]); await page.locator("#what").fill("https://smartstore.naver.com/jam/products/123\n수제 딸기잼 팔아요"); await page.locator("#price .go").click(); await page.waitForURL(/first#order/); assert.equal(await page.locator("#product").inputValue(), "https://smartstore.naver.com/jam/products/123 수제 딸기잼 팔아요"); await done(page); });
+test("a phone sees other shops' first lines at the door, and typing is never disturbed", async () => {
+  const page = await open([390, 780]); assert.match(await page.locator("#lit").textContent(), /딸기잼/); await page.waitForFunction(() => /세럼/.test(document.getElementById("lit").textContent)); await shot(page, "tease"); assert.equal(await page.locator("#loop").evaluate((v) => v.paused), true);
+  await page.getByRole("button", { name: "학원" }).click(); await page.waitForTimeout(3600); assert.match(await page.locator("#lit").textContent(), /필라테스/, "고른 뒤에는 바뀌지 않는다"); await done(page);
+});
+test("a phone held sideways is not covered by the order bar", async () => { const page = await open([844, 390]); await write(page, `${WORDS} 가로`); assert.equal(await page.locator("#next").evaluate((e) => getComputedStyle(e).position), "static"); await done(page); });
+test("leaving while it still writes keeps what was already shown", async () => { site.state.says = () => GOOD; site.state.slow = 700; const page = await open([1440, 900]); await page.locator("#what").fill(`${WORDS} 중간에`); await page.locator("#ask .go").click(); await page.locator("#picks button").first().waitFor(); await page.locator("#take").click(); await page.waitForURL(/first#order/); site.state.slow = 0; await page.goBack(); await page.locator("#picks button").first().waitFor(); await done(page); });
 test("openings are counted by number only", async () => { const d = site.days(); assert.ok(d.open > 5 && d.asked >= 3 && d.made >= 1, JSON.stringify(d)); });

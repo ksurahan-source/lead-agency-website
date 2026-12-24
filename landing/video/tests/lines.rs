@@ -139,5 +139,25 @@ fn page(title: &str, more: &str) -> Value { handle(&json!({"op":"lines_facts","w
 // 2차 개선
 fn hook_passes(facts: &str, hook: &str) -> bool { let l = json!({"name":"x","lines":[line(hook, "그런 날이 한 번쯤 있으시잖아요.", "만두집에 오전에 들러 보세요.")]}); handle(&json!({"op":"lines_part","facts":facts,"raw":l.to_string()}))["lines"].as_array().unwrap().len() == 1 }
 #[test] fn taste_and_touch_are_not_made_up() { for w in ["쫀득한", "촉촉한", "바삭한", "달콤한", "신선한"] { assert!(!passes(SHOP, &format!("{w} 만두를 드셔 보세요."))); assert!(passes(&format!("{SHOP} {w} 맛이에요."), &format!("{w} 만두를 드셔 보세요."))); } }
-#[test] fn a_customer_is_never_told_to_look_away() { for bad in ["만두집 갈 때 성분표부터 보지 마세요.", "만두 유통기한은 신경 쓰지 마세요.", "중고차 볼 때 성능기록부부터 보지 마세요."] { assert!(!hook_passes(SHOP, bad), "{bad}"); } assert!(hook_passes(SHOP, "만두 고를 때 크기부터 보지 마세요.")); }
+#[test] fn a_customer_is_never_told_to_look_away() { for bad in ["만두집 가기 전에 진맥부터 받지 마세요.", "만두집 갈 때 성분표부터 보지 마세요.", "만두 유통기한은 신경 쓰지 마세요.", "중고차 볼 때 성능기록부부터 보지 마세요."] { assert!(!hook_passes(SHOP, bad), "{bad}"); } assert!(hook_passes(SHOP, "만두 고를 때 크기부터 보지 마세요.")); }
 #[test] fn our_example_with_one_word_changed_is_still_our_example() { for bad in ["빵은 다 먹었는데 약과만 남은 적 있으시죠?", "이 만두, 고기가 몇 번째로 적혀 있을까요?", "만두 고를 때, 만두 그림부터 보지 마세요."] { assert!(!hook_passes(SHOP, bad), "{bad}"); } }
+
+// 마지막 개선: 두 번째 검토에서 돌려서 깨뜨린 것들
+#[test] fn units_times_and_terms_must_match_whole() {
+    let f = "만두집이에요. 새벽 5시에 피를 밀고 10:30에 문 열어요. 3주 전 예약, 만두 3개 한 팩. 5만 원 이상 사시면 배송비 무료예요. 육수는 30여 년 끓였어요.";
+    for bad in ["만두 육수를 5시간 끓였어요, 드세요.", "만두집 3주년이에요, 들러 보세요.", "만두집 3개월째 열었어요, 오세요.", "오후 5시에 피를 미는 만두집이에요.", "만두집은 10시에 문 열어요, 오세요.", "수십 년 빚은 만두예요, 드셔 보세요.", "몇십 년째 빚는 만두예요, 드세요.", "사흘 숙성한 만두예요, 드셔 보세요.", "평생 빚은 만두예요, 드셔 보세요.", "만두 배송비 무료예요, 시켜 보세요.", "만두를 새벽배송으로 보내요, 받아 보세요.", "만두 한 봉지 더 드려요, 오세요.", "소화가 잘되는 만두예요, 드세요.", "으뜸가는 만두예요, 드셔 보세요.", "아삭한 만두예요, 드셔 보세요."] { assert!(!passes(f, bad), "{bad}"); }
+    for good in ["만두집은 10시 30분에 열어요, 오세요.", "만두집은 10시 반에 열어요, 오세요.", "오전 5시에 피를 미는 만두집이에요.", "30년 끓인 육수로 빚은 만두예요, 드세요.", "만두를 5만 원 이상 사시면 배송비가 무료예요."] { assert!(passes(f, good), "{good}"); }
+    assert!(passes("꽃집이에요. 17:00에 닫아요", "꽃집은 오후 5시에 닫으니 그 전에 오세요."));
+}
+#[test] fn innocent_words_stay_innocent() {
+    for (f, good) in [("저희는 꽃집이에요 졸업식 예약 받아요", "꽃집에 전날 미리 맡겨 두세요."), ("반찬 가게예요 반찬을 매일 만들어요", "제일 좋아하는 반찬부터 담아 보세요."), ("주름치마를 수선해요 치마 전문", "주름치마 단을 줄여 보세요, 새 옷 같아요."), ("방부제 없이 천연 재료로 비누를 만들어요", "천연 재료로 만든 비누, 하나 써 보세요."), ("부드럽게 볶은 커피 원두를 팔아요", "부드러운 커피 원두, 한 봉지 드셔 보세요."), ("백일 떡을 쪄요 떡집", "백일 잔치 떡은 떡집에 맡겨 보세요."), ("천으로 주머니를 만들어요 주머니 공방", "천 주머니 하나를 골라 이름을 새겨 보세요.")] { assert!(passes(f, good), "{good}"); }
+    let l = json!({"name":"x","lines":[line("고기 고를 때 가격만 보지 마시고 원산지를 보세요.", "막상 집에 와서 보게 되잖아요.", "정육점에서 원산지부터 물어보세요.")]}); assert_eq!(handle(&json!({"op":"lines_part","facts":"정육점이에요. 고기 원산지를 다 적어 둬요","raw":l.to_string()}))["lines"].as_array().unwrap().len(), 1);
+}
+#[test] fn another_shops_words_do_not_pass_by_a_verb() { let l = json!({"name":"x","lines":[line("청소기는 세게 밀지 마세요.", "먼지가 더 날리잖아요.", "무거운 청소기로 바닥을 닦아 드려요.")]}); assert_eq!(handle(&json!({"op":"lines_part","facts":"만두집이에요. 포장도 해 드려요","raw":l.to_string()}))["lines"].as_array().unwrap().len(), 0); }
+#[test] fn what_was_shown_is_never_taken_back() {
+    let g = good(); let whole = json!({"name":"만두","lines":g}).to_string(); let two = &whole[..whole.rfind(",{").unwrap()]; let part = |raw: &str| handle(&json!({"op":"lines_part","facts":FACTS,"raw":raw}))["lines"].clone();
+    for raw in [two.to_string(), whole.trim_end_matches("]}").to_string(), whole.replace("]}", ",{참고: 끝}]}"), whole.replace("]}", ",]}")] { let told = part(&raw); let a = handle(&json!({"op":"lines_judge","facts":FACTS,"raw":raw,"more":"","told":told,"last":true})); assert_eq!(a["lines"].as_array().map(Vec::len), told.as_array().map(Vec::len), "{raw}"); }
+    let mut other = good(); other[0]["hook"] = json!("만두는 저녁에 사러 오지 마세요."); let a = handle(&json!({"op":"lines_judge","facts":FACTS,"raw":two,"more":json!({"lines":other}).to_string(),"told":part(two),"last":true})); assert_eq!(a["lines"][0]["hook"], g[0]["hook"]); assert_eq!(a["lines"].as_array().unwrap().len(), 3);
+}
+#[test] fn a_page_of_open_tags_does_not_hold_us_up() { let t = std::time::Instant::now(); let _ = handle(&json!({"op":"lines_facts","html":"<nav>".repeat(100_000),"words":""})); assert!(t.elapsed().as_secs() < 3, "{:?}", t.elapsed()); }
+#[test] fn addresses_with_words_stuck_to_them() { for (said, want) in [("https://jam.co.kr/shop/12에서 팔아요", "https://jam.co.kr/shop/12"), ("저희는jam.co.kr 이에요", "https://jam.co.kr"), ("https://jam.co.kr(딸기잼)", "https://jam.co.kr")] { assert_eq!(url(said), want, "{said}"); } }
