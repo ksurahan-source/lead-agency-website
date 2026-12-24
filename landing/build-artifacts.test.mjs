@@ -133,7 +133,15 @@ test("dedicated ERP page is built with inlined CSS, strict CSP safety, and factu
 
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   assert.ok(scripts.length >= 1, "includes structured data JSON-LD");
-  for (const [, attrs, body] of scripts) {
+  // The one executable script is the visit measurement the homepage also uses.
+  const measured = scripts.filter(([, attrs]) => /src=/.test(attrs));
+  assert.equal(measured.length, 1);
+  assert.match(measured[0][1], /type="module" src="\/site\/erp-[a-f0-9]{12}\.js"/);
+  assert.equal(measured[0][2], "");
+  const code = await readFile(new URL(`./dist${measured[0][1].match(/src="([^"]+)"/)[1]}`, import.meta.url), "utf8");
+  for (const say of ["GTM-P74PV945", "1715625702927911", "/api/track-view", "globalPrivacyControl"]) assert.ok(code.includes(say), say);
+  assert.ok(code.length < 4000, `measurement only, not the homepage script: ${code.length}`);
+  for (const [, attrs, body] of scripts.filter((s) => !measured.includes(s))) {
     assert.match(attrs, /type="application\/ld\+json"/, "no executable inline scripts allowed");
     assert.doesNotThrow(() => JSON.parse(body), "JSON-LD parses cleanly");
   }
