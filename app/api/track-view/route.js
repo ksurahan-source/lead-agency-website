@@ -16,7 +16,7 @@ const hashed = async (value) => (value ? [await sha256(value)] : undefined);
 const filled = (row) => Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined));
 
 // Only an order kept in our own list within a day counts. Its contact is read from there, never from the browser.
-const orderOf = (DB, id) => DB.prepare("SELECT email, phone FROM leads WHERE id = ? AND created_at > datetime('now', '-1 day')").bind(id).first();
+const orderOf = (DB, id) => DB.prepare("SELECT name, email, phone FROM leads WHERE id = ? AND created_at > datetime('now', '-1 day')").bind(id).first();
 // Kept even when empty: it also says that this person agreed to cookies.
 async function keepSource(DB, id, source) {
   try { await DB.prepare('UPDATE leads SET ad_source = ? WHERE id = ? AND ad_source IS NULL').bind(String(source ?? '').slice(0, 1200), id).run(); } catch (error) { console.error('[track-view] ad source not kept', String(error)); }

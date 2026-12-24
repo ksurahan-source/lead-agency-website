@@ -88,6 +88,11 @@ pub const REFUSED: &str = "hiob-no";
 pub const ORDERS: &str = "hiob_o";
 pub const STAY_SECONDS: u32 = 180; pub const HALF: u32 = 50; pub const COOKIE_DAYS: u32 = 180;
 
+/// 한글 이름에서 성을 가르는 표. 표에 없는 글자로 시작하면 사람 이름으로 보지 않는다(가게 이름일 수 있다).
+pub const FAMILY: &str = "김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민나진지엄채원천방공현함변염여추도소석선설마길연위왕금옥육인맹제모탁어은";
+/// 두 글자 성.
+pub const FAMILY_TWO: [&str; 8] = ["남궁", "황보", "제갈", "선우", "독고", "사공", "서문", "동방"];
+
 #[derive(Serialize)]
 struct Rules { frame: &'static str, clicks: &'static [&'static str], acts: Vec<Act>, places: &'static [Place], tails: &'static [&'static str], starts: &'static [&'static str], contacts: &'static [(&'static str, &'static str)], stay: u32, half: u32, cookie: Cookie, source: &'static str, visitor: &'static str, refused: &'static str, orders: &'static str }
 #[derive(Serialize)]
@@ -107,8 +112,8 @@ pub fn server() -> String {
     let named = |keep: fn(&Act) -> bool| ACTS.iter().filter(|a| a.server && keep(a)).map(|a| a.meta).collect::<Vec<_>>();
     let mut products: Vec<&str> = Vec::new();
     for p in PLACES.iter().filter_map(|p| p.product) { if !products.contains(&p) { products.push(p) } }
-    let lists = [("EVENTS", named(|_| true)), ("WITH_CONTACT", named(|a| a.goal && a.key != "contact")), ("OURS_ONLY", named(|a| a.google.is_empty())), ("PRODUCTS", products), ("HOSTS", vec![SITE, STUDIO, ERP]), ("TAILS", TAILS.to_vec())];
-    let words = [("COOKIE", COOKIE), ("SOURCE", SOURCE), ("VISITOR", VISITOR), ("REFUSED", REFUSED)];
+    let lists = [("EVENTS", named(|_| true)), ("WITH_CONTACT", named(|a| a.goal && a.key != "contact")), ("OURS_ONLY", named(|a| a.google.is_empty())), ("PRODUCTS", products), ("HOSTS", vec![SITE, STUDIO, ERP]), ("TAILS", TAILS.to_vec()), ("FAMILY_TWO", FAMILY_TWO.to_vec())];
+    let words = [("COOKIE", COOKIE), ("SOURCE", SOURCE), ("VISITOR", VISITOR), ("REFUSED", REFUSED), ("FAMILY", FAMILY)];
     let mut out = String::from("// landing/track의 Rust가 만든 파일. 고치지 말고 landing/track/make.sh를 돌린다.\n");
     for (name, list) in lists { out += &format!("export const {name} = {};\n", serde_json::to_string(&list).unwrap_or_default()); }
     for (name, word) in words { out += &format!("export const {name} = \"{word}\";\n"); }

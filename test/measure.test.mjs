@@ -15,7 +15,7 @@ beforeEach(async () => {
   db = new DatabaseSync(':memory:');
   db.exec("CREATE TABLE leads (id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL,phone TEXT NOT NULL,company TEXT,inquiry TEXT,status TEXT,source TEXT,source_id TEXT,metadata TEXT,created_at DATETIME DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME)");
   db.exec(await read('db/migrations/0003_ad_numbers.sql'));
-  db.exec("INSERT INTO leads (id,name,email,phone) VALUES ('order-1','','Boss@Shop.kr','010-1234-5678')");
+  db.exec("INSERT INTO leads (id,name,email,phone) VALUES ('order-1','김사장','Boss@Shop.kr','010-1234-5678')");
   const D1 = { prepare: (sql) => { const bound = (args) => ({ first: async () => db.prepare(sql).get(...args) ?? null, run: async () => { const r = db.prepare(sql).run(...args); return { meta: { changes: r.changes } }; } }); return { bind: (...args) => bound(args), ...bound([]) }; } };
   globalThis.__testEnv = { META_ACCESS_TOKEN: 't', META_PIXEL_ID: '1', RETRY_REST_MS: 1, DB: D1 };
   globalThis.__later = [];
@@ -50,9 +50,9 @@ test('an order counts only when it is in our list, and its contact comes from th
   const route = await track(), sent = meta(t), lead = { ...VIEW, eventName: 'Lead', email: 'fake@x.kr', phone: '1' };
   assert.equal((await post(route, { ...lead, eventId: 'made-up' })).status, 404); assert.equal(sent.length, 0);
   assert.equal((await post(route, { ...lead, eventId: 'order-1' })).status, 202);
-  const who = sent[0].body.data[0].user_data; assert.deepEqual([who.em, who.ph], [[sha('boss@shop.kr')], [sha('821012345678')]]);
+  const who = sent[0].body.data[0].user_data; assert.deepEqual([who.em, who.ph], [[sha('boss@shop.kr')], [sha('821012345678')]]); assert.deepEqual([who.fn, who.ln], [[sha('사장')], [sha('김')]]);
   assert.equal(db.prepare("SELECT ad_source FROM leads WHERE id='order-1'").get().ad_source, 'utm_campaign=c1&fbclid=F');
-  assert.doesNotMatch(JSON.stringify(sent), /boss@shop\.kr|1234-5678|fake/i);
+  assert.doesNotMatch(JSON.stringify(sent), /김|사장|boss@shop\.kr|1234-5678|fake/i);
   db.exec("UPDATE leads SET created_at=datetime('now','-3 days')"); assert.equal((await post(route, { ...lead, eventId: 'order-1' })).status, 404);
 });
 test('a signup is taken only from a server, never from a page', async (t) => {

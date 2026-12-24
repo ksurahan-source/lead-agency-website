@@ -21,7 +21,7 @@ const content = {
       },
       {
         title: '4. 개인정보의 제3자 제공 및 위탁',
-        content: '회사는 정보주체의 개인정보를 명시한 범위 내에서만 처리하며, 정보주체의 동의, 법률의 특별한 규정 등 「개인정보 보호법」 제17조 및 제18조에 해당하는 경우에만 개인정보를 제3자에게 제공합니다. \n쿠키에 동의하신 경우에만 방문 기록을 Meta Platforms, Inc.와 Google LLC(미국)로 보내 광고 효과를 확인합니다. 접수하신 경우 그 사실과 해시 처리한 이메일·전화번호를, 입금하신 경우 그 금액을 Meta로 함께 보냅니다. 칸에 적으신 다른 내용은 보내지 않습니다. 선택은 180일 동안 기억하며 각 페이지 아래의 ‘쿠키 설정’에서 언제든 바꾸실 수 있습니다.\n위탁받는 곳과 옮겨지는 정보의 전체 목록은 https://studio.hi-ob.com/privacy 에 있습니다.'
+        content: '회사는 정보주체의 개인정보를 명시한 범위 내에서만 처리하며, 정보주체의 동의, 법률의 특별한 규정 등 「개인정보 보호법」 제17조 및 제18조에 해당하는 경우에만 개인정보를 제3자에게 제공합니다. \n쿠키에 동의하신 경우에만 방문 기록을 Meta Platforms, Inc.와 Google LLC(미국)로 보내 광고 효과를 확인합니다. 접수하신 경우 그 사실과 해시 처리한 이름·이메일·전화번호를, 입금하신 경우 그 금액을 Meta로 함께 보냅니다. 칸에 적으신 다른 내용은 보내지 않습니다. 선택은 180일 동안 기억하며 각 페이지 아래의 ‘쿠키 설정’에서 언제든 바꾸실 수 있습니다.\n위탁받는 곳과 옮겨지는 정보의 전체 목록은 https://studio.hi-ob.com/privacy 에 있습니다.'
       },
       {
         title: '5. 정보주체의 권리·의무 및 그 행사방법',
@@ -44,7 +44,7 @@ const content = {
       },
       {
         title: '2. Items of Personal Information Processed',
-        content: '- Required: Name, Email, Phone number\n- Optional: Company/Brand Name, Inquiry details, IP address, Cookies, Usage logs\n- Only if you agree to cookies: your visit, country, browser, ad cookies, a random visitor number and what you did on the page are sent to Meta Platforms, Inc. and Google LLC (USA) to see which ads work. If you send a form, a hashed email and phone go to Meta; if you pay, the amount. You can change your answer in Cookie settings at the bottom of each page.'
+        content: '- Required: Name, Email, Phone number\n- Optional: Company/Brand Name, Inquiry details, IP address, Cookies, Usage logs\n- Only if you agree to cookies: your visit, country, browser, ad cookies, a random visitor number and what you did on the page are sent to Meta Platforms, Inc. and Google LLC (USA) to see which ads work. If you send a form, a hashed name, email and phone go to Meta; if you pay, the amount. You can change your answer in Cookie settings at the bottom of each page.'
       }
       // Simplified for brevity in EN, but full KO version is the primary legal one for Korea
     ],
