@@ -1,4 +1,15 @@
 {
+  "frame": "https://tags.hi-ob.com",
+  "clicks": [
+    "fbclid",
+    "gclid",
+    "gbraid",
+    "wbraid",
+    "ttclid",
+    "gad_source",
+    "gad_campaignid",
+    "NaPm"
+  ],
   "acts": [
     {
       "key": "arrive",

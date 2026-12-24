@@ -14,11 +14,13 @@ import {
   Cell,
 } from 'recharts';
 import { fetchAdminJson } from '@/lib/adminApi';
+import AdResults from './AdResults';
+import PaidCell from './PaidCell';
 import styles from './page.module.css';
 
 const fetchLeads = async (pw) => {
   const data = await fetchAdminJson('/api/leads', pw);
-  return Array.isArray(data.leads) ? data.leads : [];
+  return { leads: Array.isArray(data.leads) ? data.leads : [], ads: Array.isArray(data.ads) ? data.ads : [] };
 };
 
 const fetchOverview = async (pw) => (await fetchAdminJson('/api/dashboard/overview', pw)).overview;
@@ -81,6 +83,7 @@ export default function AdminPage() {
   const [password, setPassword] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [leads, setLeads] = useState([]);
+  const [ads, setAds] = useState([]);
   const [overview, setOverview] = useState(null);
   const [timeseries, setTimeseries] = useState([]);
   const [eventTypes, setEventTypes] = useState([]);
@@ -107,7 +110,8 @@ export default function AdminPage() {
         fetchTimeseries(pw).catch(() => []),
         fetchSources(pw).catch(() => []),
       ]);
-      setLeads(leadsData);
+      setLeads(leadsData.leads);
+      setAds(leadsData.ads);
       setOverview(overviewData);
       setTimeseries(timeseriesData);
       setEventTypes(sourcesData);
@@ -118,6 +122,11 @@ export default function AdminPage() {
       setLoading(false);
     }
   }, []);
+
+  const markPaid = async (id, amount) => {
+    await fetchAdminJson('/api/leads', password, { id, status: 'paid', amount });
+    await reload(password);
+  };
 
   const handleLogin = async (e) => {
     if (e) e.preventDefault();
@@ -388,6 +397,9 @@ export default function AdminPage() {
         </div>
       </div>
 
+      <SectionHead title="광고별 결과" sub="최근 30일 · ‘동의한 방문’부터는 쿠키에 동의한 손님만 셉니다" />
+      <AdResults ads={ads} />
+
       {/* LEAD SECTION (D1 leads) */}
       <SectionHead title="리드" sub="Cloudflare D1 · 폼 제출 캡처" />
 
@@ -463,6 +475,7 @@ export default function AdminPage() {
                 <th>소스</th>
                 <th>연락처</th>
                 <th>문의</th>
+                <th>입금</th>
               </tr>
             </thead>
             <tbody>
@@ -494,6 +507,7 @@ export default function AdminPage() {
                         {lead.inquiry || '—'}
                       </div>
                     </td>
+                    <td><PaidCell lead={lead} onPaid={markPaid} /></td>
                   </tr>
                 );
               })}

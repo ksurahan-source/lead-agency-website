@@ -1,11 +1,16 @@
 import { mediaRange } from "./media-range.mjs";
 import { takeOrder, tidy } from "./video-order.mjs";
+import { countAct } from "../lib/acts.js";
+import { place } from "./src/track-rules.mjs";
 
 const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://tags.hi-ob.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+const TAG_HOST = "tags.hi-ob.com";
 // 바깥 태그가 도는 격리 창. 우리 페이지 안에서만 열리고, 여기에는 손님이 적는 칸이 없다.
+// 픽셀 설정에 걸린 중계 서버처럼 우리가 모르는 곳으로는 아무것도 보내지 못한다.
+const TAG_HOSTS = "https://*.facebook.com https://*.facebook.net https://www.google.com https://www.google.co.kr https://*.google-analytics.com https://www.googletagmanager.com https://*.doubleclick.net https://www.googleadservices.com https://server-side-tagging-6hc6hrukiq-uc.a.run.app";
 const TAG_FRAME_POLICY =
-  "default-src 'none'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://googleads.g.doubleclick.net https://www.googleadservices.com; img-src https:; connect-src https:; frame-src https:; base-uri 'none'; form-action https://www.facebook.com; frame-ancestors https://hi-ob.com https://studio.hi-ob.com https://erp.hi-ob.com";
+  `default-src 'none'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://googleads.g.doubleclick.net https://www.googleadservices.com; style-src 'unsafe-inline'; img-src ${TAG_HOSTS}; connect-src ${TAG_HOSTS}; frame-src ${TAG_HOSTS}; base-uri 'none'; form-action https://www.facebook.com; frame-ancestors https://hi-ob.com https://studio.hi-ob.com https://erp.hi-ob.com`;
 
 function applySecurityHeaders(headers) {
   headers.set("X-Content-Type-Options", "nosniff");
@@ -16,6 +21,12 @@ function applySecurityHeaders(headers) {
   return headers;
 }
 
+// 광고별로 몇 번 열렸는지만 센다. 쿠키도, IP도, 누구인지도 보지 않는다. 동의한 방문과 견주어 동의율을 안다.
+function countLoad(request, url, response, env, ctx) {
+  const product = place(url.hostname, url.pathname);
+  if (!product || request.method !== "GET" || !response.ok || request.headers.get("sec-fetch-dest") !== "document" || !env.DB) return;
+  ctx?.waitUntil(countAct(env.DB, { event: "Load", product, address: url.href, campaign: url.searchParams.get("utm_campaign"), ad: url.searchParams.get("utm_content"), told: false }));
+}
 const landingWorker = {
   async scheduled(event, env) {
     await tidy(env);
@@ -27,6 +38,9 @@ const landingWorker = {
       applySecurityHeaders(taken.headers);
       return taken;
     }
+    // 격리 창은 자기 주소에서만 열린다. 우리 페이지와 같은 주소에서 열리면 페이지 안을 볼 수 있다.
+    const framed = ["/site/tags.html", "/site/tags.js"].includes(url.pathname);
+    if (framed !== (url.hostname === TAG_HOST)) return new Response("Not found", { status: 404, headers: applySecurityHeaders(new Headers({ "Cache-Control": "no-store" })) });
     const allowed =
       url.pathname === "/" ||
       url.pathname === "/erp" ||
@@ -37,7 +51,12 @@ const landingWorker = {
       url.pathname === "/favicon.ico" ||
       url.pathname.startsWith("/site/");
     // The "/*" route brings every path here; the rest belongs to the old Pages app.
-    if (!allowed) return fetch(request);
+    if (!allowed) {
+      const old = await fetch(request);
+      countLoad(request, url, old, env, ctx);
+      return old;
+    }
+    const asked = new URL(url);
     const asking = url.pathname === "/first/ask";
     if (asking || !["GET", "HEAD"].includes(request.method)) {
       const headers = applySecurityHeaders(new Headers({ Allow: asking ? "POST" : "GET, HEAD" }));
@@ -61,6 +80,7 @@ const landingWorker = {
       request,
       await env.ASSETS.fetch(new Request(url, request)),
     );
+    countLoad(request, asked, response, env, ctx);
     const headers = applySecurityHeaders(new Headers(response.headers));
     const fingerprinted =
       /-[a-f0-9]{12}\.(js|css|jpg|png|mp4|m4a|vtt)$/.test(url.pathname) ||

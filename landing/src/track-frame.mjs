@@ -24,10 +24,13 @@ function begin() {
   fbq("init", PIXEL, told.visitor ? { external_id: String(told.visitor) } : {});
   load("https://connect.facebook.net/en_US/fbevents.js");
   addEventListener("message", (e) => {
-    if (e.source !== window.parent || e.origin !== page.origin || !act[e.data?.key]) return;
-    const { key, id, name, product, more, meta } = e.data, a = act[key];
+    if (e.source !== window.parent || e.origin !== page.origin) return;
+    // 동의를 거두면 태그가 이 창에 남긴 기록을 지운다.
+    if (e.data === "forget") { try { localStorage.clear(); sessionStorage.clear(); } catch { /* 저장이 막힌 브라우저 */ } return; }
+    if (!act[e.data?.key]) return;
+    const { key, id, name, product, more, meta, spent } = e.data, a = act[key];
     if (meta) fbq(a.own ? "trackCustom" : "track", a.meta, key === "arrive" ? {} : { content_name: name, content_category: product }, { eventID: id });
-    if (a.google) gtag("event", a.google, { event_id: id, content_name: name, product, page_location: page.href, page_title: document.title, ...(more?.to && { press_to: more.to }), ...(more?.kind && { contact_kind: more.kind }), send_to: GA });
+    if (a.google) gtag("event", a.google, { event_id: id, content_name: name, product, engagement_time_msec: Math.max(1, Number(spent) || 0) * 1000, page_location: page.href, page_title: document.title, ...(more?.to && { press_to: more.to }), ...(more?.kind && { contact_kind: more.kind }), send_to: GA });
   });
   window.parent.postMessage("hiob-tags-ready", page.origin);
 }

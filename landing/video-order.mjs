@@ -122,7 +122,12 @@ export async function tidy(env) {
   const { results } = await env.DB.prepare("SELECT id FROM leads WHERE source=? AND metadata IS NULL ORDER BY created_at LIMIT 20").bind(SOURCE).all();
   for (const { id } of results) await tell(env, id);
   await tellFlood(env);
-  await env.DB.prepare("UPDATE leads SET phone='', email='', inquiry='', ad_source=NULL, metadata='erased' WHERE source=? AND phone||email<>'' AND created_at<datetime('now', ?)").bind(SOURCE, `-${judge(env.ORDER, { op: "keep" }).months} months`).run();
-  // 날짜별 숫자도 약속한 만큼만 둔다.
-  await env.DB.prepare("DELETE FROM acts WHERE day<date('now','-12 months')").run();
+  await env.DB.prepare("UPDATE leads SET phone='', email='', inquiry='', metadata='erased' WHERE source=? AND phone||email<>'' AND created_at<datetime('now', ?)").bind(SOURCE, `-${judge(env.ORDER, { op: "keep" }).months} months`).run();
+  // 광고 번호와 날짜별 숫자도 1년만 둔다. 여기가 고장 나도 위의 연락처는 이미 지워졌다.
+  try {
+    await env.DB.prepare("UPDATE leads SET ad_source=NULL WHERE ad_source IS NOT NULL AND created_at<datetime('now','-12 months')").run();
+    await env.DB.prepare("DELETE FROM acts WHERE day<date('now','-12 months')").run();
+  } catch (error) {
+    console.error("[ad numbers] not erased", String(error));
+  }
 }

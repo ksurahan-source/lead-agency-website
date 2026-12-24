@@ -9,22 +9,24 @@ before(async () => { site = await start(); browser = await chromium.launch({ exe
 after(async () => { await browser?.close(); site?.close(); });
 const AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
 async function run(address, steps) {
-  const own = await browser.newContext({ viewport: { width: 1200, height: 800 }, userAgent: AGENT }), page = await own.newPage(), got = { meta: [], ga: [], server: [], told: [], urls: [] };
+  const own = await browser.newContext({ viewport: { width: 1200, height: 800 }, userAgent: AGENT }), page = await own.newPage(), got = { meta: [], ga: [], server: [], told: [], urls: [], hosts: new Set() };
   await page.route("**/*", async (route) => { const q = route.request(), u = new URL(q.url()), origin = `https://${new URL(address).hostname}`, nothing = { status: 204, body: "", headers: { "access-control-allow-origin": origin, "access-control-allow-credentials": "true" } };
     if (u.pathname === "/api/track-view") { const told = JSON.parse(q.postData()); got.server.push(told.eventName); got.told.push(q.postData()); return route.fulfill({ json: {} }); }
     if (q.isNavigationRequest() && !q.frame().parentFrame() && page_of[u.hostname + u.pathname]) return route.fulfill({ contentType: "text/html", headers: page_of[u.hostname + u.pathname].headers ?? {}, body: page_of[u.hostname + u.pathname].body });
-    if (u.hostname === "hi-ob.com") { const a = await site.handle(new Request(q.url(), { method: q.method(), headers: { ...q.headers(), origin: "https://hi-ob.com" }, body: q.postData() ?? undefined })); return route.fulfill({ status: a.status, headers: Object.fromEntries(a.headers), body: Buffer.from(await a.arrayBuffer()) }); }
+    if (u.hostname === "hi-ob.com" || u.hostname === "tags.hi-ob.com") { const a = await site.handle(new Request(q.url(), { method: q.method(), headers: { ...q.headers(), origin: "https://hi-ob.com" }, body: q.postData() ?? undefined })); return route.fulfill({ status: a.status, headers: Object.fromEntries(a.headers), body: Buffer.from(await a.arrayBuffer()) }); }
     if (/gtm\.js|gtag\/js|fbevents|signals\/(config|plugins)/.test(u.pathname)) return route.continue();
-    got.urls.push(q.url() + (q.postData() || ""));
+    got.urls.push(q.url() + (q.postData() || "")); got.hosts.add(u.hostname);
     if (/facebook\.com$/.test(u.hostname) && u.pathname.startsWith("/tr")) { const s = new URLSearchParams(u.search || q.postData() || ""); got.meta.push(s.get("ev")); return route.fulfill({ status: 200, body: "" }); }
     if (u.pathname === "/g/collect") for (const line of (q.postData() || "").split("\n")) got.ga.push(new URLSearchParams(`${u.search}&${line}`).get("en"));
     return route.fulfill(nothing); });
   await page.goto(address); await page.waitForTimeout(400); await page.click("hiob-cookies .yes"); await page.waitForTimeout(3500); await steps(page); await page.waitForTimeout(5500); await own.close();
+  // 픽셀 설정에 누군가 걸어 둔 중계 서버처럼, 모르는 곳으로는 아무것도 가지 않아야 한다.
+  for (const h of got.hosts) assert.match(h, /(^|\.)(facebook\.com|facebook\.net|google\.com|google\.co\.kr|google-analytics\.com|googletagmanager\.com|doubleclick\.net|googleadservices\.com)$|^server-side-tagging-6hc6hrukiq-uc\.a\.run\.app$/, `모르는 곳: ${h}`);
   return got;
 }
 // 옛 접수 폼과 가입 페이지를 닮은 페이지. 바깥 태그가 가장 욕심내는 이메일, 비밀번호, 전화 칸이 있다.
 const FORM = `<!doctype html><title>가입</title><body style="min-height:3000px"><form onsubmit="event.preventDefault()"><input id=mail type=email name=email><input id=pw type=password name=password autocomplete=new-password><input id=phone type=tel name=phone><button id=send>보내기</button></form><script src="https://hi-ob.com/site/hiob-track.js"></script>`;
-const STUDIO_POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline' https://hi-ob.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-src 'self' https://hi-ob.com; frame-ancestors 'none'; form-action 'self'";
+const STUDIO_POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline' https://hi-ob.com/site/hiob-track.js; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-src 'self' https://tags.hi-ob.com; frame-ancestors 'none'; form-action 'self'";
 const page_of = { "hi-ob.com/lead": { body: FORM }, "studio.hi-ob.com/studio/signup": { body: FORM, headers: { "content-security-policy": STUDIO_POLICY } } };
 const times = (list, name) => list.filter((x) => x === name).length;
 test("the real tags count an order and every act once", async () => {
@@ -32,6 +34,7 @@ test("the real tags count an order and every act once", async () => {
   for (const name of ["PageView", "BeginForm", "Lead", "ViewContent"]) assert.equal(times(got.meta, name), 1, `Meta ${name}: ${got.meta}`);
   for (const name of ["page_view", "begin_form", "generate_lead", "scroll_depth"]) assert.equal(times(got.ga, name), 1, `Google ${name}: ${got.ga}`);
   assert.deepEqual(got.server, ["PageView", "Lead"]);
+  assert.equal(times(got.ga, "scroll"), 0, "읽지 않은 손님을 끝까지 읽었다고 셌다");
   assert.ok(!got.urls.some((u) => /typed-secret/.test(decodeURIComponent(u))), "적은 연락처가 바깥으로 나갔다");
 });
 const SECRETS = ["private-typed@b.kr", "hunter2-typed", "01099998888", "TOKEN-IN-LINK", "leak@b.kr"];

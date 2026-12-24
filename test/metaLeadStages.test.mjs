@@ -9,7 +9,7 @@ import {
 test('STAGE_EVENTS: has expected mappings', async (t) => {
   assert.strictEqual(STAGE_EVENTS.contacted, 'lead_contacted');
   assert.strictEqual(STAGE_EVENTS.consulted, 'lead_consulted');
-  assert.strictEqual(STAGE_EVENTS.paid, 'lead_paid');
+  assert.strictEqual(STAGE_EVENTS.paid, 'Purchase');
 });
 
 test('buildLeadStageEvent: return null for unknown status', async (t) => {
@@ -58,6 +58,7 @@ test('buildLeadStageEvent: omit lead_id when source_id absent (web lead)', async
     source_id: null,
     email: 'user@example.com',
     phone: '821058582196',
+    ad_source: '',
   };
 
   const payload = await buildLeadStageEvent(lead, 'consulted');
@@ -75,14 +76,15 @@ test('buildLeadStageEvent: include custom_data.value and currency for paid statu
     id: 'lead-3',
     source_id: 'meta-id-3',
     email: 'paid@example.com',
+    paid_amount: 1000000,
   };
 
-  const payload = await buildLeadStageEvent(lead, 'paid', { paidValue: 1000000 });
+  const payload = await buildLeadStageEvent(lead, 'paid');
 
   assert(payload);
   const event = payload.data[0];
 
-  assert.strictEqual(event.event_name, 'lead_paid');
+  assert.strictEqual(event.event_name, 'Purchase');
   assert.strictEqual(event.custom_data.value, 1000000);
   assert.strictEqual(event.custom_data.currency, 'KRW');
 });
@@ -121,6 +123,7 @@ test('buildLeadStageEvent: event_id is idempotent', async (t) => {
     id: 'lead-6',
     source_id: 'meta-id-6',
     email: 'idempotent@example.com',
+    paid_amount: 50000,
   };
 
   const payload1 = await buildLeadStageEvent(lead, 'paid');
@@ -255,9 +258,9 @@ _t2('already-E.164 phone is NOT double-prefixed (8282 bug)', async () => {
 });
 
 _t2("admin 'converted' status fires the paid-stage event", async () => {
-  assert2.equal(_SE.converted, 'lead_paid');
-  const evt = await _build({ id: 'l2', source_id: 'm2', email: 'a@b.c' }, 'converted', { paidValue: 500000 });
-  assert2.equal(evt.data[0].event_name, 'lead_paid');
+  assert2.equal(_SE.converted, 'Purchase');
+  const evt = await _build({ id: 'l2', source_id: 'm2', email: 'a@b.c', paid_amount: 500000 }, 'converted', {});
+  assert2.equal(evt.data[0].event_name, 'Purchase');
   assert2.equal(evt.data[0].custom_data.value, 500000);
   assert2.equal(evt.data[0].event_id, 'meta_lead_m2_converted');
 });

@@ -12,6 +12,8 @@ routes = [
   { pattern = "hi-ob.com/first*", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/favicon.ico", zone_name = "hi-ob.com" },
   { pattern = "hi-ob.com/site/*", zone_name = "hi-ob.com" },
+  # 바깥 태그의 격리 창. 주소가 달라야 손님이 적는 칸을 볼 수 없다.
+  { pattern = "tags.hi-ob.com", custom_domain = true },
 ]
 [assets]
 directory = "./dist"

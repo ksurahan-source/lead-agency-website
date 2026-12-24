@@ -8,8 +8,7 @@ import { readFile } from 'node:fs/promises';
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8');
 const YES = 'hiob-cookies=yes; _fbp=fb.1.1.2; _fbc=fb.1.1.CLICK; hiob_src=utm_campaign%3Dc1%26fbclid%3DF';
-const SIGNUP = { eventName: 'CompleteRegistration', eventId: 'signup-1', contentName: 'erp', eventSourceUrl: 'https://erp.hi-ob.com/signup', email: 'A@b.kr', clientIp: '9.9.9.9', clientUserAgent: 'Phone', visitor: 'v-9', country: 'KR' };
-const OURS = { 'cf-worker': 'hi-ob.com' };
+const SIGNUP = { eventName: 'CompleteRegistration', eventId: `signup-${'a1'.repeat(16)}`, contentName: 'erp', eventSourceUrl: 'https://erp.hi-ob.com/signup', email: 'A@b.kr', clientIp: '9.9.9.9', clientUserAgent: 'Phone', visitor: 'v-9', country: 'KR' };
 const VIEW = { eventName: 'PageView', eventId: 'e1', contentName: 'ads', eventSourceUrl: 'https://hi-ob.com/lead?token=S&fbclid=F', visitor: 'v-1', campaign: 'c1' };
 let db;
 beforeEach(async () => {
@@ -43,7 +42,7 @@ test('only names the rules know are passed on, and only to Meta', async (t) => {
 });
 test('nothing leaves without a yes, with a browser that refuses, or from a stranger’s page', async (t) => {
   const route = await track(), sent = meta(t);
-  for (const headers of [{ cookie: '' }, { cookie: 'hiob-cookies=no; _fbp=fb.1.1.2' }, { 'sec-gpc': '1' }, { origin: 'https://evil.kr' }, { origin: 'https://hi-ob.com.evil.kr' }, { origin: '' }]) assert.equal((await post(route, VIEW, headers)).status, 403, JSON.stringify(headers));
+  for (const headers of [{ cookie: '' }, { cookie: 'hiob-cookies=no; _fbp=fb.1.1.2' }, { 'sec-gpc': '1' }, { origin: 'https://evil.kr' }, { origin: 'https://hi-ob.com.evil.kr' }, { origin: 'https://tags.hi-ob.com' }, { origin: '' }]) assert.equal((await post(route, VIEW, headers)).status, 403, JSON.stringify(headers));
   assert.equal(sent.length, 0); assert.equal(db.prepare('SELECT count(*) n FROM acts').get().n, 0);
   for (const origin of ['https://studio.hi-ob.com', 'https://erp.hi-ob.com']) assert.equal((await post(route, VIEW, { origin })).status, 202);
 });
@@ -56,11 +55,11 @@ test('an order counts only when it is in our list, and its contact comes from th
   assert.doesNotMatch(JSON.stringify(sent), /boss@shop\.kr|1234-5678|fake/i);
   db.exec("UPDATE leads SET created_at=datetime('now','-3 days')"); assert.equal((await post(route, { ...lead, eventId: 'order-1' })).status, 404);
 });
-test('a signup is believed only from our own servers', async (t) => {
+test('a signup is taken only from a server, never from a page', async (t) => {
   const route = await track(), sent = meta(t);
-  assert.equal((await post(route, SIGNUP)).status, 403);
-  assert.equal((await post(route, SIGNUP, { 'cf-worker': 'evil.kr', origin: '' })).status, 403);
-  assert.equal((await post(route, SIGNUP, { ...OURS, cookie: '', origin: '', 'cf-ipcountry': 'US' })).status, 202);
+  for (const origin of ['https://hi-ob.com', 'https://evil.kr', 'null']) assert.equal((await post(route, SIGNUP, { origin })).status, 403);
+  assert.equal((await post(route, { ...SIGNUP, eventId: 'x' }, { origin: '' })).status, 403);
+  assert.equal((await post(route, SIGNUP, { origin: '', cookie: '', 'cf-ipcountry': 'US' })).status, 202);
   const who = sent[0].body.data[0].user_data;
   assert.deepEqual([who.em, who.client_ip_address, who.client_user_agent, who.external_id, who.country], [[sha('a@b.kr')], '9.9.9.9', 'Phone', [sha('v-9')], [sha('kr')]]);
   await post(route, { ...VIEW, email: 'A@b.kr', clientIp: '9.9.9.9' }); const view = sent[1].body.data[0].user_data; assert.equal(view.em, undefined); assert.equal(view.client_ip_address, '1.2.3.4');
@@ -80,6 +79,24 @@ test('our own count keeps numbers and no person', async (t) => {
   const rows = db.prepare('SELECT event,product,path,campaign,n,told FROM acts ORDER BY campaign').all().map((r) => ({ ...r }));
   assert.deepEqual(rows, [{ event: 'PageView', product: 'ads', path: '/lead', campaign: '', n: 1, told: 0 }, { event: 'PageView', product: 'ads', path: '/lead', campaign: 'c1', n: 2, told: 2 }]);
   db.exec("DROP TABLE acts"); t.mock.restoreAll(); const sent = meta(t); assert.equal((await post(route, VIEW)).status, 202); assert.equal(sent.length, 1, '우리 기록이 고장 나면 광고 측정도 멈췄다');
+});
+test('junk addresses cannot crowd out an order or bring a person into our count', async (t) => {
+  const route = await track(); meta(t); const view = (path) => ({ ...VIEW, eventSourceUrl: `https://hi-ob.com${path}` });
+  db.exec("WITH RECURSIVE r(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM r WHERE i<2000) INSERT INTO acts SELECT date('now','+9 hours'),'PageView','ads','/x'||i,'','',1,1 FROM r");
+  await post(route, view('/new')); await post(route, { ...view('/lead'), eventName: 'Lead', eventId: 'order-1' });
+  const got = (event) => db.prepare("SELECT path FROM acts WHERE event=? AND path NOT LIKE '/x%'").all(event).map((r) => r.path);
+  assert.deepEqual(got('PageView'), []); assert.deepEqual(got('Lead'), ['/lead']);
+  db.exec('DELETE FROM acts'); await post(route, view('/lead/boss@shop.kr')); assert.deepEqual(got('PageView'), ['(그 밖)']);
+});
+test('what an advertiser calls an ad is kept, what looks like a person is not', async (t) => {
+  const route = await track(); meta(t);
+  for (const [campaign, ad] of [['[12월] 리드_A', 'H01/후킹(신규)'], ['010-1234-5678', 'a@b.kr']]) await post(route, { ...VIEW, campaign, ad });
+  assert.deepEqual(db.prepare('SELECT campaign, ad FROM acts ORDER BY ad').all().map((r) => [r.campaign, r.ad]), [['', ''], ['[12월] 리드_A', 'H01/후킹(신규)']]);
+});
+test('a server writes the cookies again so that Safari does not forget them in a week', async (t) => {
+  const route = await track(); meta(t); const set = (await post(route, VIEW, { cookie: `${YES}; session=PRIVATE` })).headers.getSetCookie();
+  assert.deepEqual(set.map((c) => c.split('=')[0]), ['hiob-cookies', 'hiob_src', '_fbp', '_fbc']); assert.match(set[0], /^hiob-cookies=yes; Domain=\.hi-ob\.com; Path=\/; Max-Age=15552000; SameSite=Lax; Secure$/); assert.doesNotMatch(set.join(), /PRIVATE/);
+  assert.equal((await post(route, VIEW, { cookie: 'hiob-cookies=no' })).headers.getSetCookie().length, 0);
 });
 test('the old form only keeps the order; telling Meta is the one recorder’s work', async (t) => {
   const route = await import('../app/api/submit-lead/route.js'), sent = meta(t);

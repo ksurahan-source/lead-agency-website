@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getRequestContext } from '@cloudflare/next-on-pages';
 import { ADMIN_RESPONSE_HEADERS, refuseUnlessAdmin } from '@/lib/adminAuth';
+import { adResults } from '@/lib/adResults';
 import { STAGE_EVENTS, buildLeadStageEvent, sendLeadStageEvent } from '@/lib/metaLeadStages';
 
 export const runtime = 'edge';
+
+const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+const MOST_WON = 1_000_000_000;
 
 // ── env 헬퍼: Edge Runtime에서는 getRequestContext().env 에서 읽어야 함
 const getEnv = () => {
@@ -28,7 +32,6 @@ const emitLeadStageEvent = async (lead, newStatus, env) => {
 
     const payload = await buildLeadStageEvent(lead, newStatus, {
       testEventCode: env.META_TEST_EVENT_CODE,
-      paidValue: 500000,
     });
 
     if (!payload) {
@@ -66,8 +69,12 @@ export async function GET(request) {
     const { results } = await DB.prepare(
       'SELECT * FROM leads ORDER BY created_at DESC'
     ).all();
+    // 광고별 숫자가 고장 나도 접수 목록은 보여 준다.
+    const acts = await DB.prepare("SELECT event, campaign, ad, sum(n) n FROM acts WHERE day >= date('now', '+9 hours', '-30 days') GROUP BY event, campaign, ad").all()
+      .then((r) => r.results).catch((error) => { console.error('[acts] not read', String(error)); return []; });
+    const recent = results.filter((lead) => Date.now() - Date.parse(`${lead.created_at}Z`.replace(' ', 'T')) < MONTH_MS);
 
-    return NextResponse.json({ leads: results }, { headers: ADMIN_RESPONSE_HEADERS });
+    return NextResponse.json({ leads: results, ads: adResults(acts ?? [], recent) }, { headers: ADMIN_RESPONSE_HEADERS });
   } catch (error) {
     console.error('[Leads API Error]', error);
     return NextResponse.json({ message: '리드 목록을 불러오지 못했습니다.' }, { status: 500 });
@@ -82,14 +89,18 @@ export async function PATCH(request) {
     const refusal = await refuseUnlessAdmin(request, env);
     if (refusal) return refusal;
 
-    const { id, status } = await request.json();
+    const { id, status, amount } = await request.json();
+    const isPaid = STAGE_EVENTS[status] === 'Purchase';
+    if (isPaid && !(Number.isInteger(amount) && amount > 0 && amount <= MOST_WON)) {
+      return NextResponse.json({ message: '받은 금액을 원 단위 숫자로 적어 주세요.' }, { status: 400 });
+    }
     const DB = getDb(env);
 
     const result = await DB.prepare(
-      "UPDATE leads SET status = ?, updated_at = datetime('now') WHERE id = ?"
-    ).bind(status, id).run();
+      "UPDATE leads SET status = ?, paid_amount = coalesce(?, paid_amount), updated_at = datetime('now') WHERE id = ?"
+    ).bind(status, isPaid ? amount : null, id).run();
 
-    if (result.changes === 0) {
+    if (!(result.meta?.changes ?? result.changes)) {
       return NextResponse.json({ message: '리드를 찾을 수 없습니다.' }, { status: 404 });
     }
 

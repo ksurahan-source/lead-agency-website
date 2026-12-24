@@ -12,6 +12,8 @@ export function ask(say, opener) {
   const host = document.createElement("hiob-cookies"), root = host.attachShadow({ mode: "open" });
   root.innerHTML = `<style>${LOOK}</style><section role="dialog" aria-modal="false" aria-labelledby="t" aria-describedby="d" tabindex="-1"><h2 id="t">${title}</h2><p id="d">${body} <a href="https://hi-ob.com/privacy" target="_blank" rel="noopener">${more}</a></p><div><button type="button" class="no">${no}</button><button type="button" class="yes">${yes}</button></div></section>`;
   for (const said of ["no", "yes"]) root.querySelector(`.${said}`).addEventListener("click", () => { host.remove(); opener?.focus(); say(said); });
+  // 답하지 않고 닫으면 전에 한 답이 그대로 남는다.
+  root.addEventListener("keydown", (e) => { if (e.key === "Escape") { host.remove(); opener?.focus(); } });
   // 맨 앞에 두어 키보드와 화면 낭독기가 먼저 만난다. 모양은 화면 아래 그대로다.
   document.body.prepend(host);
   if (opener) root.querySelector("section").focus();

@@ -5,12 +5,11 @@ import { FBC_COOKIE_NAME, FBP_COOKIE_NAME, getCookieFromString } from '@/lib/met
 import { hashedContact, sha256 } from '@/lib/metaContact';
 import { sendToMeta } from '@/lib/metaSend';
 import { agreed, cleanAddress, fromOurPage } from '@/lib/measure';
-import { EVENTS, OURS_ONLY, PRODUCTS, SOURCE, WITH_CONTACT } from '@/lib/measureRules';
+import { COOKIE, EVENTS, OURS_ONLY, PRODUCTS, SOURCE, VISITOR, WITH_CONTACT } from '@/lib/measureRules';
 
 export const runtime = 'edge';
 
 const BODY_MOST = 8000;
-const OUR_ZONE = 'hi-ob.com';
 const text = (value, most = 300) => (typeof value === 'string' && value ? value.slice(0, most) : undefined);
 const reply = (status) => NextResponse.json({ success: status < 300 }, { status });
 const hashed = async (value) => (value ? [await sha256(value)] : undefined);
@@ -18,9 +17,19 @@ const filled = (row) => Object.fromEntries(Object.entries(row).filter(([, value]
 
 // Only an order kept in our own list within a day counts. Its contact is read from there, never from the browser.
 const orderOf = (DB, id) => DB.prepare("SELECT email, phone FROM leads WHERE id = ? AND created_at > datetime('now', '-1 day')").bind(id).first();
+// Kept even when empty: it also says that this person agreed to cookies.
 async function keepSource(DB, id, source) {
-  if (!source) return;
-  try { await DB.prepare('UPDATE leads SET ad_source = ? WHERE id = ? AND ad_source IS NULL').bind(source.slice(0, 600), id).run(); } catch (error) { console.error('[track-view] ad source not kept', String(error)); }
+  try { await DB.prepare('UPDATE leads SET ad_source = ? WHERE id = ? AND ad_source IS NULL').bind(String(source ?? '').slice(0, 1200), id).run(); } catch (error) { console.error('[track-view] ad source not kept', String(error)); }
+}
+
+// Safari forgets cookies written by a page after a week. Written again by a server, they last as long as we promised.
+const LASTING = [[COOKIE, 180], [VISITOR, 180], [SOURCE, 90], [FBP_COOKIE_NAME, 90], [FBC_COOKIE_NAME, 90]];
+function renewed(answer, jar) {
+  for (const [name, days] of LASTING) {
+    const value = jar?.split(';').map((c) => c.trim()).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
+    if (value && /^[\x21\x23-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]{1,1500}$/.test(value)) answer.headers.append('Set-Cookie', `${name}=${value}; Domain=.hi-ob.com; Path=/; Max-Age=${days * 86400}; SameSite=Lax; Secure`);
+  }
+  return answer;
 }
 
 // The browser calls this after a yes to cookies; our signup servers call it for people who said yes.
@@ -33,8 +42,9 @@ export async function POST(request) {
   if (!EVENTS.includes(eventName) || !eventId) return reply(400);
 
   const { env, ctx } = getRequestContext(), headers = request.headers, cookie = headers.get('cookie'), ours = OURS_ONLY.includes(eventName);
-  // Cloudflare itself writes cf-worker on what a worker sends, naming the zone that owns the worker.
-  if (ours ? headers.get('cf-worker') !== OUR_ZONE : !fromOurPage(headers.get('origin')) || !agreed(headers)) return reply(403);
+  // A browser always names its page in Origin, so a signup with one did not come from our servers. A stranger's script can still
+  // lie here, as it can to Meta itself: a pixel number is public. What is real is counted in our own account list.
+  if (ours ? headers.get('origin') || !/^signup-[0-9a-f]{32}$/.test(eventId) : !fromOurPage(headers.get('origin')) || !agreed(headers)) return reply(403);
   let contact = ours ? { email: body.email } : null;
   if (!ours && WITH_CONTACT.includes(eventName)) {
     contact = await orderOf(env.DB, eventId);
@@ -63,9 +73,9 @@ export async function POST(request) {
   };
   const tell = async () => {
     const told = env.META_ACCESS_TOKEN ? await sendToMeta(env, event) : false;
-    await countAct(env.DB, { event: eventName, product: known ? product : '', address, campaign: text(body.campaign, 80), told });
+    await countAct(env.DB, { event: eventName, product: known ? product : '', address, campaign: text(body.campaign, 80), ad: text(body.ad, 80), goal: WITH_CONTACT.includes(eventName), told });
   };
   // The visitor does not wait for Meta.
   ctx.waitUntil(tell());
-  return reply(202);
+  return ours ? reply(202) : renewed(reply(202), cookie);
 }

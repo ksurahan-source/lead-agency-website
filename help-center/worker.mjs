@@ -12,7 +12,7 @@ const aliases = Object.fromEntries(
     .map(([id, path]) => ["/help/" + id, path]),
 );
 const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://tags.hi-ob.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 
 function applySecurityHeaders(headers) {
   headers.set("X-Content-Type-Options", "nosniff");

@@ -65,6 +65,10 @@ pub const TAILS: [&str; 27] = [
     "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "fbclid", "gclid", "gbraid", "wbraid", "gad_source", "gad_campaignid", "srsltid", "ttclid",
     "NaPm", "n_media", "n_query", "n_rank", "n_ad_group", "n_ad", "n_keyword_id", "n_keyword", "n_campaign_type", "n_match", "nl-query", "nl-au", "plan",
 ];
+/// 광고를 누른 번호. 주소가 길어도 이것만은 온전히 지킨다.
+pub const CLICKS: [&str; 8] = ["fbclid", "gclid", "gbraid", "wbraid", "ttclid", "gad_source", "gad_campaignid", "NaPm"];
+/// 바깥 태그가 도는 격리 창의 주소. 우리 페이지와 달라야 페이지 안을 볼 수 없다.
+pub const FRAME: &str = "https://tags.hi-ob.com";
 pub fn clean(address: &str) -> String {
     let bare = address.split('#').next().unwrap_or_default();
     let Some((at, tail)) = bare.split_once('?') else { return bare.to_string() };
@@ -81,11 +85,11 @@ pub const COOKIE: &str = "hiob-cookies"; pub const SOURCE: &str = "hiob_src"; pu
 pub const STAY_SECONDS: u32 = 180; pub const HALF: u32 = 50; pub const COOKIE_DAYS: u32 = 180;
 
 #[derive(Serialize)]
-struct Rules { acts: Vec<Act>, places: &'static [Place], tails: &'static [&'static str], starts: &'static [&'static str], contacts: &'static [(&'static str, &'static str)], stay: u32, half: u32, cookie: Cookie, source: &'static str, visitor: &'static str }
+struct Rules { frame: &'static str, clicks: &'static [&'static str], acts: Vec<Act>, places: &'static [Place], tails: &'static [&'static str], starts: &'static [&'static str], contacts: &'static [(&'static str, &'static str)], stay: u32, half: u32, cookie: Cookie, source: &'static str, visitor: &'static str }
 #[derive(Serialize)]
 struct Cookie { name: &'static str, domain: &'static str, days: u32 }
 pub fn rules() -> String {
-    serde_json::to_string_pretty(&Rules { acts: ACTS.to_vec(), places: &PLACES, tails: &TAILS, starts: &STARTS, contacts: &CONTACTS, stay: STAY_SECONDS, half: HALF, cookie: Cookie { name: COOKIE, domain: SITE, days: COOKIE_DAYS }, source: SOURCE, visitor: VISITOR }).unwrap_or_default()
+    serde_json::to_string_pretty(&Rules { frame: FRAME, clicks: &CLICKS, acts: ACTS.to_vec(), places: &PLACES, tails: &TAILS, starts: &STARTS, contacts: &CONTACTS, stay: STAY_SECONDS, half: HALF, cookie: Cookie { name: COOKIE, domain: SITE, days: COOKIE_DAYS }, source: SOURCE, visitor: VISITOR }).unwrap_or_default()
 }
 /// 브라우저 파일이 같은 답을 내는지 대조할 문제와 답.
 pub fn cases() -> String {
@@ -99,7 +103,7 @@ pub fn server() -> String {
     let named = |keep: fn(&Act) -> bool| ACTS.iter().filter(|a| a.server && keep(a)).map(|a| a.meta).collect::<Vec<_>>();
     let mut products: Vec<&str> = Vec::new();
     for p in PLACES.iter().filter_map(|p| p.product) { if !products.contains(&p) { products.push(p) } }
-    let lists = [("EVENTS", named(|_| true)), ("WITH_CONTACT", named(|a| a.goal && a.key != "contact")), ("OURS_ONLY", named(|a| a.google.is_empty())), ("PRODUCTS", products), ("TAILS", TAILS.to_vec())];
+    let lists = [("EVENTS", named(|_| true)), ("WITH_CONTACT", named(|a| a.goal && a.key != "contact")), ("OURS_ONLY", named(|a| a.google.is_empty())), ("PRODUCTS", products), ("HOSTS", vec![SITE, STUDIO, ERP]), ("TAILS", TAILS.to_vec())];
     let words = [("COOKIE", COOKIE), ("SOURCE", SOURCE), ("VISITOR", VISITOR)];
     let mut out = String::from("// landing/track의 Rust가 만든 파일. 고치지 말고 landing/track/make.sh를 돌린다.\n");
     for (name, list) in lists { out += &format!("export const {name} = {};\n", serde_json::to_string(&list).unwrap_or_default()); }
