@@ -166,7 +166,7 @@ test("dedicated ERP page is built with inlined CSS, strict CSP safety, and factu
   assert.doesNotMatch(visible, /(?:^|[^\d])35(?:[^\d]|$)/, "must not claim 35 endpoints");
 });
 
-test("worker serves /erp with security headers, redirects /erp/ with 308, and rejects unknown subpaths", async () => {
+test("worker serves /erp with security headers, and redirects /erp/ with 308", async () => {
   const seen = [];
   const env = {
     ASSETS: {
@@ -206,12 +206,6 @@ test("worker serves /erp with security headers, redirects /erp/ with 308, and re
     );
     assert.equal(post.status, 405, `POST ${path}`);
   }
-
-  const missing = await worker.fetch(
-    new Request("https://hi-ob.com/erp/unknown"),
-    env,
-  );
-  assert.equal(missing.status, 404);
 });
 
 test("landing publishes unified favicon suite and multi-size ICO", async () => {
@@ -301,7 +295,7 @@ test("landing worker guards error caching, secures 404/405/308, strips HEAD body
   assert.equal(errAsset.headers.get("x-robots-tag"), null);
   assertSecurity(errAsset, "asset 500");
 
-  const unknown = await worker.fetch(new Request("https://hi-ob.com/erp/unknown"), env);
+  const unknown = await worker.fetch(new Request("https://hi-ob.com/site/unknown"), env);
   assert.equal(unknown.status, 404);
   assert.equal(unknown.headers.get("cache-control"), "no-store");
   assert.equal(unknown.headers.get("x-robots-tag"), "noindex");
@@ -333,7 +327,7 @@ test("landing worker guards error caching, secures 404/405/308, strips HEAD body
   assert.equal(headOk.headers.get("content-type"), "text/html; charset=utf-8");
 
   const headMissing = await worker.fetch(
-    new Request("https://hi-ob.com/nope", { method: "HEAD" }),
+    new Request("https://hi-ob.com/site/nope", { method: "HEAD" }),
     env,
   );
   assert.equal(headMissing.status, 404);

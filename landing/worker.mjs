@@ -21,15 +21,8 @@ const landingWorker = {
       url.pathname === "/erp/" ||
       url.pathname === "/favicon.ico" ||
       url.pathname.startsWith("/site/");
-    if (!allowed) {
-      const headers = applySecurityHeaders(new Headers());
-      headers.set("Cache-Control", "no-store");
-      headers.set("X-Robots-Tag", "noindex");
-      return new Response(request.method === "HEAD" ? null : "Not found", {
-        status: 404,
-        headers,
-      });
-    }
+    // The "/*" route brings every path here; the rest belongs to the old Pages app.
+    if (!allowed) return fetch(request);
     if (!["GET", "HEAD"].includes(request.method)) {
       const headers = applySecurityHeaders(new Headers({ Allow: "GET, HEAD" }));
       return new Response("Method not allowed", { status: 405, headers });
