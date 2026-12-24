@@ -21,3 +21,9 @@ const T: &str = include_str!("../page.html");
 #[test] fn letters_must_reach_the_owner_before_it_opens() { let mut o = offer(); o.undecided = vec!["letter".into()]; assert!(fill(T, &o, Mode::Publish).unwrap_err().contains("알림")); }
 // 심화 2차
 #[test] fn the_fault_is_shown_before_it_is_fixed() { let h = fill(T, &offer(), Mode::Draft).unwrap(); let at = |s: &str| h.find(s).unwrap_or_else(|| panic!("{s}")); let (c, d) = (&h[at("class=\"card c\"")..at("class=\"card d\"")], &h[at("class=\"card d\"")..at("class=\"card e\"")]); assert!(c.contains("컷은 금방인데") && !c.contains("영상은 금방 나오는데"), "고치기 전에 답이 먼저 나온다"); assert!(d.contains("컷은 금방인데") && d.contains("영상은 금방 나오는데")); assert_eq!(h.matches("class=\"phone").count(), 5); }
+#[test] fn the_confirmed_refund_terms_stand_in_the_open_and_follow_the_values() {
+    let mut o = offer(); assert!(!o.undecided.contains(&"refund".to_string())); o.first.days = 5; o.first.edits = 2;
+    let h = fill(T, &o, Mode::Draft).unwrap(); let at = h.find("취소와 환불</h3>").expect("no refund terms"); let part = &h[at..at + h[at..].find("</ul>").unwrap()];
+    for say in ["결제하시기 전에는 언제든 취소", "만들기 시작하기 전에는 전액", "마음이 바뀌어도 환불되지 않습니다", "영업일 5일 안에 완성하지 못하면", "두 번"] { assert!(part.contains(say), "{say}: {part}"); }
+    assert!(h[..at].matches("<details").count() == h[..at].matches("</details>").count(), "hidden in a fold");
+}
