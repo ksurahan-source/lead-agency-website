@@ -164,7 +164,7 @@ export default function LeadPage() {
             ))}
           </div>
           <div className="hp-nav-cta">
-            <Link href="/" className="hp-track-link">이커머스 마케팅 →</Link>
+            <Link href="/ecom-agency" className="hp-track-link">이커머스 마케팅 →</Link>
             <CtaButton location="nav" variant="ink">무료 리드 진단</CtaButton>
           </div>
         </div>
@@ -437,7 +437,7 @@ export default function LeadPage() {
         <div className="hp-wrap">
           <span>© {new Date().getFullYear()} 히옵 마케팅 (hi-ob)</span>
           <span>
-            <Link href="/" className="hp-footer-track">이커머스 마케팅</Link> · <Link href="/privacy">개인정보처리방침</Link> · <Link href="/terms">이용약관</Link>
+            <Link href="/ecom-agency" className="hp-footer-track">이커머스 마케팅</Link> · <Link href="/privacy">개인정보처리방침</Link> · <Link href="/terms">이용약관</Link>
           </span>
         </div>
       </footer>
