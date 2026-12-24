@@ -2,7 +2,7 @@
 const BODY_MOST = 16000;
 const SOURCE = "first-video";
 let held;
-function judge(module, question) {
+export function judge(module, question) {
   if (held?.module !== module) held = { module, wasm: new WebAssembly.Instance(module, {}).exports };
   const { wasm } = held;
   const input = new TextEncoder().encode(JSON.stringify(question));
@@ -17,7 +17,7 @@ function judge(module, question) {
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 const open = async (env) => (await env.ASSETS.fetch(new Request("https://hi-ob.com/first.html", { method: "HEAD" }))).ok;
 // 너무 큰 글은 끝까지 읽지 않는다.
-async function bodyOf(request) {
+export async function bodyOf(request) {
   if (Number(request.headers.get("content-length")) > BODY_MOST) return null;
   const parts = [];
   let size = 0;
@@ -72,7 +72,7 @@ async function take(request, env, ctx) {
   if (body === null) return refused(413);
   const { row, status, error } = judge(env.ORDER, { op: "read", origin: request.headers.get("origin") || "", host: new URL(request.url).host, body });
   if (!row) return reply(status, { error });
-  const inquiry = [`제품: ${row.product}`, row.note && `남긴 말: ${row.note}`, row.odd && "기계일 수 있음"].filter(Boolean).join("\n");
+  const inquiry = [`제품: ${row.product}`, row.line && `고른 첫마디: ${row.line}`, row.note && `남긴 말: ${row.note}`, row.odd && "기계일 수 있음"].filter(Boolean).join("\n");
   const done = () => reply(200, { id: row.id, reach: [row.phone, row.email].filter(Boolean).join(", ") });
   try {
     // 이미 있으면 다른 내용일 때만 고쳐 적고, 고쳤으면 다시 알린다.

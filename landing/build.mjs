@@ -11,7 +11,7 @@ const out = draft ? "dist-draft" : "dist";
 const destination = new URL(`./${out}/`, import.meta.url);
 await rm(destination, { recursive: true, force: true });
 await mkdir(new URL("site/media/", destination), { recursive: true });
-let html = await readFile(new URL("./src/index.html", import.meta.url), "utf8");
+let html = await readFile(new URL("./src/studio.html", import.meta.url), "utf8");
 html = html.replace(
   "<!-- CINEMA -->",
   await readFile(new URL("./src/cinema.html", import.meta.url), "utf8"),
@@ -84,7 +84,7 @@ for (const extension of ["js", "css"]) {
   if (extension === "css") {
     const landingCssLink = '<link rel="stylesheet" href="/site/landing.css" />';
     if (!html.includes(landingCssLink)) {
-      throw new Error("index.html is missing the /site/landing.css link placeholder");
+      throw new Error("studio.html is missing the /site/landing.css link placeholder");
     }
     html = html.replace(
       landingCssLink,
@@ -94,7 +94,7 @@ for (const extension of ["js", "css"]) {
     html = html.replace(`/site/landing.${extension}`, `/site/${name}`);
   }
 }
-await writeFile(new URL("index.html", destination), html);
+await writeFile(new URL("studio.html", destination), html);
 
 const erpBuilt = spawnSync(
   "npx",
@@ -133,6 +133,27 @@ if (!erpHtml.includes('src="/site/erp.js"')) throw new Error("erp.html is missin
 erpHtml = erpHtml.replace("/site/erp.js", `/site/${erpJsName}`);
 assets.erpJs = { file: erpJsName, bytes: erpJs.length };
 await writeFile(new URL("erp.html", destination), erpHtml);
+// 홈: 가격과 예시는 Rust가 틀에 채운다. 스타일은 문서 안에 넣어 첫 그림이 기다리지 않게 한다.
+{
+  const page = spawnSync("cargo", ["run", "--release", "--quiet", "--bin", "page", "--manifest-path", "landing/video/Cargo.toml", "--", "landing/home/page.html", "landing/video/offer.json", draft ? "draft" : "publish"], { cwd: root, encoding: "utf8" });
+  if (page.status !== 0) throw new Error(`홈을 만들지 못했습니다. ${page.stderr || page.error}`);
+  const bundled = spawnSync("npx", ["--yes", "--package=esbuild@0.28.1", "esbuild", "landing/src/home.js", "landing/src/home.css", "--bundle", "--minify", "--format=esm", "--target=es2020", `--outdir=landing/${out}/site`], { cwd: root, stdio: "inherit" });
+  if (bundled.status !== 0) throw new Error("Home page build failed");
+  const css = await readFile(new URL("site/home.css", destination), "utf8"), js = await readFile(new URL("site/home.js", destination));
+  const jsName = `home-${createHash("sha256").update(js).digest("hex").slice(0, 12)}.js`;
+  await rename(new URL("site/home.js", destination), new URL(`site/${jsName}`, destination));
+  await rm(new URL("site/home.css", destination));
+  let home = page.stdout.replace("<!-- LOGO -->", () => logo).replace("/site/home.js", `/site/${jsName}`).replace('<link rel="stylesheet" href="/site/home.css">', () => `<style>${css}</style>`);
+  for (const ref of new Set(home.match(/\/site\/media\/first-[a-z0-9-]+\.[a-z0-9]+/g))) {
+    const content = await readFile(new URL(`./public${ref}`, import.meta.url)), dot = ref.lastIndexOf(".");
+    const name = `${ref.slice(0, dot)}-${createHash("sha256").update(content).digest("hex").slice(0, 12)}${ref.slice(dot)}`;
+    await writeFile(new URL(`.${name}`, destination), content);
+    home = home.replaceAll(ref, name);
+    if (!media.some((m) => m.file === name)) media.push({ file: name, bytes: content.length });
+  }
+  await writeFile(new URL("index.html", destination), home);
+  assets.home = { file: jsName, bytes: js.length, css: css.length };
+}
 // 첫 편 페이지: 값이 모두 정해졌을 때만 공개용으로 만든다. VIDEO_DRAFT=1이면 시안을 만든다.
 const offer = await readFile(new URL("./video/offer.json", import.meta.url), "utf8");
 const UNDECIDED = 3;
@@ -161,7 +182,7 @@ if (made.status === UNDECIDED) {
     const name = `${ref.slice(0, dot)}-${createHash("sha256").update(content).digest("hex").slice(0, 12)}${ref.slice(dot)}`;
     await writeFile(new URL(`.${name}`, destination), content);
     videoHtml = videoHtml.replaceAll(ref, name);
-    media.push({ file: name, bytes: content.length });
+    if (!media.some((m) => m.file === name)) media.push({ file: name, bytes: content.length });
   }
   await writeFile(new URL("first.html", destination), videoHtml);
   assets.video = { file: jsName, bytes: js.length, css: css.length };

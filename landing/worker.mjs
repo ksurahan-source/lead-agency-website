@@ -1,4 +1,5 @@
 import { mediaRange } from "./media-range.mjs";
+import { count, takeLines } from "./lines.mjs";
 import { takeOrder, tidy } from "./video-order.mjs";
 
 const CONTENT_SECURITY_POLICY =
@@ -24,6 +25,11 @@ const landingWorker = {
       applySecurityHeaders(taken.headers);
       return taken;
     }
+    if (url.pathname === "/lines" && request.method === "POST") {
+      const lines = await takeLines(request, env, ctx);
+      applySecurityHeaders(lines.headers);
+      return lines;
+    }
     const allowed =
       url.pathname === "/" ||
       url.pathname === "/erp" ||
@@ -31,16 +37,19 @@ const landingWorker = {
       url.pathname === "/first" ||
       url.pathname === "/first/" ||
       url.pathname === "/first/ask" ||
+      url.pathname === "/studio" ||
+      url.pathname === "/studio/" ||
+      url.pathname === "/lines" ||
       url.pathname === "/favicon.ico" ||
       url.pathname.startsWith("/site/");
     // The "/*" route brings every path here; the rest belongs to the old Pages app.
     if (!allowed) return fetch(request);
-    const asking = url.pathname === "/first/ask";
+    const asking = url.pathname === "/first/ask" || url.pathname === "/lines";
     if (asking || !["GET", "HEAD"].includes(request.method)) {
       const headers = applySecurityHeaders(new Headers({ Allow: asking ? "POST" : "GET, HEAD" }));
       return new Response("Method not allowed", { status: 405, headers });
     }
-    if (url.pathname === "/erp/" || url.pathname === "/first/") {
+    if (["/erp/", "/first/", "/studio/"].includes(url.pathname)) {
       url.pathname = url.pathname.slice(0, -1);
       if (url.hostname === "hi-ob.com") {
         url.protocol = "https:";
@@ -51,7 +60,10 @@ const landingWorker = {
       headers.set("Cache-Control", "public, max-age=300");
       return new Response(null, { status: 308, headers });
     }
+    // 홈을 연 횟수만 센다. 쿠키도 손님 정보도 없다.
+    if (url.pathname === "/" && request.method === "GET" && request.headers.get("sec-fetch-dest") === "document" && env.DB) ctx?.waitUntil(count(env, "open").catch(() => {}));
     if (url.pathname === "/") url.pathname = "/index.html";
+    else if (url.pathname === "/studio") url.pathname = "/studio.html";
     else if (url.pathname === "/erp") url.pathname = "/erp.html";
     else if (url.pathname === "/first") url.pathname = "/first.html";
     const response = await mediaRange(
@@ -71,6 +83,7 @@ const landingWorker = {
           : url.pathname === "/index.html" ||
               url.pathname === "/erp.html" ||
               url.pathname === "/first.html" ||
+              url.pathname === "/studio.html" ||
               url.pathname.endsWith("version.json")
             ? "public, max-age=0, must-revalidate"
             : "public, max-age=86400",

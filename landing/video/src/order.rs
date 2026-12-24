@@ -8,16 +8,17 @@ pub fn handle(q: &Value) -> Value {
     match q["op"].as_str() {
         Some("read") => read(q), Some("admit") => admit(q), Some("letter") => letter(q), Some("digest") => digest(q),
         Some("keep") => json!({"flood":FLOOD,"months":serde_json::from_str::<Offer>(include_str!("../offer.json")).map_or(12, |o| o.first.months)}),
+        Some(op) if op.starts_with("lines_") => crate::lines::handle(q),
         _ => no(400, "", ELSE),
     }
 }
 /// 눈에 보이지 않는 글자
 fn unseen(c: char) -> bool { c.is_control() || matches!(c, '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}') }
 /// 전각 글자는 반각으로, 줄바꿈은 한 칸으로, 보이지 않는 글자는 없앤다.
-fn clean(s: &str) -> String { s.replace(['\r', '\n', '\t'], " ").chars().filter(|c| !unseen(*c)).map(|c| match c { '！'..='～' => char::from_u32(c as u32 - 0xfee0).unwrap_or(c), _ => c }).collect::<String>().split_whitespace().collect::<Vec<_>>().join(" ") }
+pub(crate) fn clean(s: &str) -> String { s.replace(['\r', '\n', '\t'], " ").chars().filter(|c| !unseen(*c)).map(|c| match c { '！'..='～' => char::from_u32(c as u32 - 0xfee0).unwrap_or(c), _ => c }).collect::<String>().split_whitespace().collect::<Vec<_>>().join(" ") }
 const TRACKERS: [&str; 16] = ["fbclid", "gclid", "igsh", "igshid", "NaPm", "nl-query", "nl-ts-pid", "nl-au", "n_media", "n_query", "n_rank", "n_ad_group", "n_ad", "n_keyword_id", "n_campaign_type", "n_match"];
 /// 주소에 붙은 광고 꼬리표만 뗀다. 함께 적은 말과 상품 번호는 그대로 둔다.
-fn untracked(s: &str) -> String {
+pub(crate) fn untracked(s: &str) -> String {
     s.split(' ').map(|word| {
         let Some((at, tail)) = word.split_once('?').filter(|(a, _)| a.contains('.')) else { return word.to_string() };
         let rest: Vec<&str> = tail.split('&').filter(|p| { let k = p.split('=').next().unwrap_or_default(); !k.starts_with("utm_") && !TRACKERS.contains(&k) }).collect();
@@ -40,7 +41,7 @@ fn read(q: &Value) -> Value {
     let bare = |s: &str| s.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect::<String>();
     let note = if said.chars().any(char::is_alphabetic) && bare(&said) != bare(&format!("{phone}{email}")) { said } else { String::new() };
     // 숨은 칸이 채워졌으면 버리지 않고 표시만 한다. 자동 채우기로 채워진 진짜 손님일 수 있다.
-    json!({"row":{"id":id,"product":product,"phone":phone,"email":email,"note":note,"odd":!text("trap").is_empty()}})
+    json!({"row":{"id":id,"product":product,"phone":phone,"email":email,"note":note,"line":text("line").chars().take(200).collect::<String>(),"odd":!text("trap").is_empty()}})
 }
 /// 연락처 한 칸에서 전화번호와 이메일을 찾아낸다.
 fn reach(s: &str) -> Result<(String, String), &'static str> {

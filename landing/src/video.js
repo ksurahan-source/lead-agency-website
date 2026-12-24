@@ -106,6 +106,9 @@ const id = uid();
 button.disabled = false;
 // 먼저 적은 주소를 접수 칸으로 옮기고 연락처만 묻는다.
 for (const start of document.querySelectorAll(".start")) start.addEventListener("submit", (event) => { event.preventDefault(); const typed = start.querySelector("input").value.trim(); if (typed) { form.product.value = typed; form.product.removeAttribute("aria-invalid"); $("product-e").textContent = ""; count("video_address"); } $("carried").hidden = !typed; $("order").scrollIntoView(); $(typed ? "reach" : "product").focus({ preventScroll: true }); });
+// 홈에서 고른 첫마디와 제품을 가져온다.
+let picked = "";
+try { const c = JSON.parse(sessionStorage.getItem("hiob-carry")); if (c && !form.product.value) { form.product.value = c.product || ""; picked = c.line || ""; if (picked) $("carried").textContent = `고르신 첫마디 “${picked}”와 제품을 옮겨 적었습니다. 이제 연락처만 남기시면 됩니다.`; $("carried").hidden = !c.product; if (c.product && location.hash === "#order") addEventListener("load", () => { form.scrollIntoView({ block: "start" }); $("reach").focus({ preventScroll: true }); }, { once: true }); } } catch { /* 들고 온 것이 없다 */ }
 const say = (field, text) => { const at = field && $(field); $(`${at ? field : "form"}-e`).textContent = text; if (at) { at.setAttribute("aria-invalid", "true"); at.focus(); } };
 form.addEventListener("input", (e) => { e.target.removeAttribute("aria-invalid"); const m = $(`${e.target.id}-e`); if (m) m.textContent = ""; });
 form.addEventListener("submit", async (event) => {
@@ -113,10 +116,10 @@ form.addEventListener("submit", async (event) => {
   form.querySelectorAll(".err").forEach((e) => (e.textContent = "")); button.disabled = true;
   const label = button.textContent, stop = new AbortController(), late = setTimeout(() => stop.abort(), window.ORDER_WAIT || 15000); button.textContent = "보내는 중";
   try {
-    const r = await fetch("/first/ask", { method: "POST", signal: stop.signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ id, product: form.product.value, reach: form.reach.value, agree: form.agree.checked, trap: form.trap.value }) });
+    const r = await fetch("/first/ask", { method: "POST", signal: stop.signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ id, product: form.product.value, reach: form.reach.value, agree: form.agree.checked, line: picked, trap: form.trap.value }) });
     const answer = await r.json();
     if (!r.ok || answer.id !== id) return say(answer.error?.field, answer.error?.say || "접수를 확인하지 못했어요. 다시 눌러 주세요.");
-    $("got-reach").textContent = answer.reach; $("got-id").textContent = id.slice(0, 8).toUpperCase();
+    try { sessionStorage.removeItem("hiob-carry"); } catch { /* 위와 같다 */ } $("got-reach").textContent = answer.reach; $("got-id").textContent = id.slice(0, 8).toUpperCase();
     form.hidden = true; follow.remove(); $("turn").hidden = true; $("o").textContent = "이제 히옵 차례입니다"; document.querySelectorAll(".start").forEach((s) => (s.hidden = true)); $("got").hidden = false; $("got").focus({ preventScroll: true }); $("got").scrollIntoView({ block: "center" }); count("video_order"); ordered(id, answer.reach);
   } catch { say("", "연결이 끊겼어요. 적으신 내용은 그대로 있으니 다시 눌러 주세요."); } finally { clearTimeout(late); button.disabled = false; button.textContent = label; }
 });

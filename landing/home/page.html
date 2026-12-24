@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121212">
+<title>내 제품 광고, 첫마디부터 보세요 | 히옵</title>
+<meta name="description" content="제품 주소나 한 줄 설명만 넣으면 광고 첫마디 세 개를 바로 써 드립니다. 마음에 들면 첫 편 {{won}}에 광고 영상까지 만들어 드립니다.">
+<link rel="canonical" href="https://hi-ob.com/">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/site/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/site/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/site/apple-icon.png?v=2">
+<meta property="og:title" content="내 제품 광고, 첫마디부터 보세요.">
+<meta property="og:description" content="제품 주소나 한 줄 설명만 넣으면 광고 첫마디 세 개를 바로 써 드립니다.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://hi-ob.com/">
+<meta property="og:image" content="https://hi-ob.com/site/media/first-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="/site/media/first-loop.jpg" fetchpriority="high">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://hi-ob.com/#organization","name":"HIOB","alternateName":"히옵","url":"https://hi-ob.com/"},{"@type":"WebSite","name":"HIOB","url":"https://hi-ob.com/","inLanguage":"ko","publisher":{"@id":"https://hi-ob.com/#organization"}},{"@type":"Service","name":"광고 영상 제작","serviceType":"세로 광고 영상 제작","url":"https://hi-ob.com/first","areaServed":"KR","provider":{"@id":"https://hi-ob.com/#organization"},"offers":{"@type":"Offer","price":"{{price}}","priceCurrency":"KRW","description":"업체당 {{times}}, {{seconds}}초 이내 세로 광고 한 편"}}]}</script>
+<link rel="stylesheet" href="/site/home.css">
+<script type="module" src="/site/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="wrap bar"><a class="mark" href="/" aria-label="히옵 홈페이지"><!-- LOGO --></a>
+<nav aria-label="주요 메뉴"><a href="#real">만든 광고</a><a href="#price">가격</a><a href="/studio">직접 만들기</a><a href="/erp">ERP</a></nav>
+<a class="login" href="https://studio.hi-ob.com/studio/login?next=%2Fstart">로그인</a>
+<details class="menu"><summary>메뉴</summary><div><a href="#real">만든 광고</a><a href="#price">가격</a><a href="/studio">직접 만들기</a><a href="/erp">ERP</a><a href="/help">도움말</a></div></details></header>
+<main id="main">
+<section class="hero" id="top" aria-labelledby="h"><div class="wrap room">
+  <div class="say">
+    <h1 id="h" tabindex="-1">내 제품 광고,<br>첫마디부터 보세요.</h1>
+    <p class="lead" id="lead">제품 주소를 넣으면 페이지를 읽고, 광고 첫마디 세 개를 바로 써 드립니다.</p>
+    <ul class="picks" id="picks" aria-label="첫마디" hidden></ul>
+    <div class="next" id="next" hidden><a class="go" id="take" href="/first#order">이 말로 광고 맡기기</a><button type="button" class="quiet" id="again">다시 쓰기</button><p>첫 편 {{won}}. 지금은 결제하지 않습니다.</p></div>
+    <form class="ask" id="ask" action="/first" novalidate><label for="what" id="ask-l">제품이나 가게의 주소, 없으면 한 줄 설명</label><div class="box"><textarea id="what" rows="1" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="what-e free" placeholder="주소 또는 “부천에서 손만두 팔아요”"></textarea><button class="go" type="submit">첫마디 보기</button></div><p class="err" id="what-e" role="alert"></p></form>
+    <div class="kinds" id="kinds"><p>먼저 구경하기</p>{{kinds}}</div>
+    <p class="small" id="free">가입도 결제도 없습니다. 적으신 내용은 첫마디를 쓰는 데만 쓰고 저장하지 않습니다.</p>
+  </div>
+  <div class="door" id="door"><i class="floor" aria-hidden="true"></i><div class="arch">
+    <video id="loop" src="/site/media/first-loop.mp4" poster="/site/media/first-loop.jpg" width="720" height="1280" muted loop playsinline preload="none" aria-label="히옵이 만든 광고의 한 장면"></video>
+    <div class="lit" id="lit"></div></div>
+    <p class="under" id="under">히옵이 AI로 만든 광고</p></div>
+</div></section>
+
+<section class="light" id="real" aria-labelledby="r"><div class="wrap real">
+  <figure><video id="film" data-src="/site/media/first-film.mp4" poster="/site/media/first-poster.jpg" width="720" height="1280" playsinline preload="none" aria-label="히옵이 만든 히옵 광고, 소리 있음"></video><button type="button" id="play">소리 켜고 15초 보기</button></figure>
+  <div><h2 id="r">첫마디가 광고가 되면<br>이렇게 됩니다</h2><p class="dim">히옵이 AI로 만든 히옵 광고입니다. 사람과 목소리도 AI입니다.</p>
+  <div class="lines" id="lines"><p><small>첫마디</small>편집할 시간 없으면 AI로 영상 뽑지 마세요.</p><p><small>공감</small>영상은 금방 나오는데 음성과 자막을 맞추다 하루가 다 가잖아요.</p><p><small>답</small>히옵은 대본부터 음성과 음악, 자막까지 한 곳에서 맞춰 MP4로 끝내요.</p></div>
+  <a class="text" href="/first#deck">이 광고를 만든 과정 보기</a></div>
+</div></section>
+
+<section class="wrap sec" aria-labelledby="s"><h2 id="s">사장님은 보고 정하기만 하세요</h2>
+  <ol class="steps"><li><h3>주소를 보냅니다</h3><p>히옵이 페이지를 읽고 누구에게 무슨 말을 할지 찾습니다. {{reply}} 안에 연락드립니다.</p></li><li><h3>대본을 정합니다</h3><p>만들기 전에 전체 대사를 보여 드립니다. 결제는 {{pay}}입니다.</p></li><li class="wait"><h3>기다렸다 받아서 올립니다</h3><p>대본을 정하신 날부터 영업일 {{days}}일 안에 세로 영상 파일을 드립니다. 완성본은 {{edits}} 고쳐 드리고, 발음이나 글자가 틀린 것은 횟수에 넣지 않습니다.</p></li></ol></section>
+
+<section class="light" id="price" aria-labelledby="p"><div class="wrap sec"><h2 id="p">맡기거나, 직접 만들거나</h2>
+  <div class="ways"><div><h3>맡기기</h3><p class="won">{{won}}</p><p>업체당 {{times}}, 첫 편 가격입니다. {{seconds}}초 이내 세로 광고 한 편.</p><ul><li>대본, 장면, 목소리, 자막, 음악 모두 포함</li><li>만들기 시작하기 전에는 전액 돌려드립니다</li><li>영업일 {{days}}일 안에 완성하지 못하면, 원하실 때 전액 돌려드립니다</li><li>두 번째부터는 묶음으로, {{next}}부터</li></ul><a class="go" href="/first#order">첫 편 맡기기</a><a class="text" href="/first#price">조건 모두 보기</a></div>
+  <div><h3>직접 만들기</h3><p>쓰시는 AI 앱에 히옵을 연결해 대화로 만듭니다.</p><ul><li>기획부터 자막까지 한 프로젝트에서</li><li>마음에 든 장면은 두고 필요한 곳만 수정</li><li>AI 앱 이용료와 영상 생성 비용은 따로 듭니다</li></ul><a class="line" href="/studio">히옵 Studio 살펴보기</a></div></div></div>
+  <div class="wrap erp"><p><b>회사 일도 한 곳에서.</b> 견적, 수주, 재고, 정산은 HIOB ERP에서 다룹니다. 무료로 시작할 수 있습니다.</p><a class="line" href="/erp">ERP 살펴보기</a></div>
+  <div class="wrap faq"><h2>자주 묻는 것</h2><div>
+    <details><summary>고객 제품으로 만든 광고도 볼 수 있나요?</summary><p>아직 공개한 것이 없습니다. 그래서 한 편만 먼저 만들어 보시길 권합니다.</p></details>
+    <details><summary>AI가 제품 글자를 틀리지 않나요?</summary><p>제품에 적힌 작은 글자는 틀릴 수 있습니다. 완성본을 확정하실 때 꼭 같이 봐 주세요.</p></details>
+    <details><summary>환불은 어떻게 되나요?</summary><p>결제하시기 전에는 언제든 비용 없이 취소하실 수 있고, 만들기 시작하기 전에는 전액 돌려드립니다. 만들기 시작한 뒤에는 마음이 바뀌어도 환불되지 않지만, 영업일 {{days}}일 안에 완성하지 못하면 원하실 때 전액 돌려드립니다.</p></details>
+    <details><summary>광고가 잘될지 어떻게 아나요?</summary><p>매출은 보장하지 않습니다. 광고비는 별도이며 사장님 광고 계정에서 바로 나갑니다. 첫마디를 다르게 한 여러 편을 함께 돌려 보면 어떤 말이 통하는지 알 수 있습니다.</p></details>
+  </div></div></section>
+
+<section class="end" aria-labelledby="e"><div class="wrap"><h2 id="e">이제 사장님 제품 차례입니다</h2><a class="go" href="#top" id="back">내 첫마디 보기</a></div></section>
+</main>
+<footer class="wrap"><nav aria-label="하단 메뉴"><a href="/first">첫 편 맡기기</a><a href="/studio">HIOB Studio</a><a href="/erp">HIOB ERP</a><a href="/help">고객 도움말</a><a href="/growth">광고 운영 상담</a><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a></nav>
+<div class="footer-biz" aria-label="사업자 정보">
+        <span>상호: 히옵(HIOB)</span>
+        <span>대표자: 최수라한</span>
+        <span>사업자등록번호: 862-32-01771</span>
+        <span>통신판매업신고번호: 신고 진행 중</span>
+        <span>주소: 경기도 과천시 부림로 28-13, 202호(부림동)</span>
+        <span>연락처: 070-8983-8465</span>
+        <span>이메일: <a href="mailto:support@hi-ob.com">support@hi-ob.com</a></span>
+        <span>청구·결제: <a href="mailto:billing@hi-ob.com">billing@hi-ob.com</a></span>
+        <span>청약철회·취소·환불 규정: <a href="https://studio.hi-ob.com/terms#terms-section-7">이용약관 제7조</a></span>
+</div><small>© 2026 HIOB</small></footer>
+<script type="application/json" id="examples">{{examples}}</script>
+</body>
+</html>

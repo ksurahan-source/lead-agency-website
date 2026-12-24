@@ -6,14 +6,16 @@ import { DatabaseSync } from "node:sqlite";
 import worker from "./worker.mjs";
 const mime = { ".html": "text/html", ".js": "application/javascript", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".m4a": "audio/mp4", ".ico": "image/x-icon", ".json": "application/json", ".vtt": "text/vtt", ".css": "text/css" };
 // 워커는 자기 것이 아닌 주소를 진짜 옛 사이트로 넘긴다. 시험에서는 넘기지 않는다.
-const OURS = /^\/($|erp\/?$|first(\/|\/ask)?$|favicon\.ico$|site\/)/;
-const answer = (request, env) => (OURS.test(new URL(request.url).pathname) ? worker.fetch(request, env, { waitUntil: (p) => p }) : new Response("old site", { status: 404 }));
+const OURS = /^\/($|erp\/?$|first(\/|\/ask)?$|studio\/?$|lines$|favicon\.ico$|site\/)/;
+const answer = (request, env) => (OURS.test(new URL(request.url).pathname) ? worker.fetch(request, env, { waitUntil: (p) => { p?.catch?.(() => {}); } }) : new Response("old site", { status: 404 }));
 export async function start(port = 0) {
   const db = new DatabaseSync(":memory:");
   db.exec("CREATE TABLE leads (id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL,phone TEXT NOT NULL,company TEXT,inquiry TEXT,status TEXT,source TEXT,source_id TEXT UNIQUE,metadata TEXT,created_at DATETIME DEFAULT CURRENT_TIMESTAMP,updated_at DATETIME)");
-  const state = { down: false };
+  db.exec(await readFile(new URL("../db/migrations/0004_home_days.sql", import.meta.url), "utf8"));
+  const state = { down: false, asked: [], says: null };
+  const kept = new Map();
   const go = (sql, args) => ({ bind: (...a) => go(sql, a), run: async () => { if (state.down) throw new Error("down"); return { meta: { changes: Number(db.prepare(sql).run(...args).changes) } }; }, first: async () => { if (state.down) throw new Error("down"); return db.prepare(sql).get(...args) ?? null; }, all: async () => ({ results: db.prepare(sql).all(...args) }) });
-  const env = { DB: { prepare: (sql) => go(sql, []) }, ORDER: new WebAssembly.Module(await readFile(new URL("./video/order.wasm", import.meta.url))),
+  const env = { AI: { run: async (model, q) => { state.asked.push(q); const a = await state.says?.(q); if (!a) throw new Error("no model here"); return { response: JSON.stringify(a) }; } }, KEEP: { match: async (r) => kept.get(r.url)?.clone(), put: async (r, a) => { kept.set(r.url, a); } }, DB: { prepare: (sql) => go(sql, []) }, ORDER: new WebAssembly.Module(await readFile(new URL("./video/order.wasm", import.meta.url))),
     ASSETS: { fetch: async (r) => { const p = decodeURIComponent(new URL(r.url).pathname); if (p.includes("..")) return new Response("no", { status: 404 }); try { return new Response(await readFile(new URL(`./dist-draft${p}`, import.meta.url)), { headers: { "content-type": mime[extname(p)] || "application/octet-stream" } }); } catch { return new Response("no", { status: 404 }); } } } };
   const server = createServer(async (q, s) => {
     const chunks = []; for await (const c of q) chunks.push(c);
@@ -22,6 +24,6 @@ export async function start(port = 0) {
   });
   await new Promise((ok) => server.listen(port, "127.0.0.1", ok));
   const handle = (request) => answer(request, env);
-  return { handle, origin: `http://127.0.0.1:${server.address().port}`, rows: () => db.prepare("SELECT * FROM leads").all(), state, close: () => { server.closeAllConnections(); server.close(); } };
+  return { handle, origin: `http://127.0.0.1:${server.address().port}`, rows: () => db.prepare("SELECT * FROM leads").all(), days: () => Object.fromEntries(db.prepare("SELECT what, n FROM home_days").all().map((r) => [r.what, r.n])), state, close: () => { server.closeAllConnections(); server.close(); } };
 }
 if (process.argv[1] === new URL(import.meta.url).pathname) console.log((await start(Number(process.env.PORT) || 8811)).origin);

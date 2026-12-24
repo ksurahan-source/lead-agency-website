@@ -55,6 +55,8 @@ createServer(async (req, res) => {
       url.pathname === "/" ||
       url.pathname === "/erp" ||
       url.pathname === "/erp/" ||
+      url.pathname === "/first" ||
+      url.pathname === "/studio" ||
       url.pathname === "/favicon.ico" ||
       url.pathname.startsWith("/site/");
     const response = await (isLanding ? landing : help).fetch(
