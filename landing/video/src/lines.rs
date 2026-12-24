@@ -193,6 +193,17 @@ fn prompt(facts: &str, turn: i64) -> Value {
 // 답 고르기
 /// 근거가 있어도 이 자리에서 대신 말하지 않는 말
 const NEVER: [&str; 58] = ["최고", "최상", "최초", "최저", "완벽", "1위", "일등", "1등", "넘버원", "프리미엄", "혁신", "보장", "100%", "제일 맛", "가장 맛", "제일 좋", "가장 좋", "효능", "효과", "치료", "완치", "예방", "개선", "부작용", "통증", "질병", "면역", "혈압", "혈당", "당뇨", "관절", "염증", "변비", "숙취", "항암", "항산화", "노화", "주름", "피로 회복", "피로회복", "다이어트", "살이 빠", "살 빠", "체중", "미백", "만 명", "http", "안 보셔도", "안 봐도", "확인하지 마", "묻지 마", "확인 안 ", "팩 더", "개 더 드", "병 더 드", "하나 더 드", "덤으로", "몸에 좋"];
+/// 먹어 보거나 만져 보지 않고는 모르는 말. 자료에 있을 때만 쓴다.
+const SENSES: [&str; 13] = ["쫀득", "쫄깃", "촉촉", "바삭", "달콤", "달달", "고소", "담백", "신선", "싱싱", "부드러", "향긋", "일품"];
+/// 손님이 꼭 봐야 하는 것을 보지 말라고 하지 않는다.
+const PAPERS: [&str; 10] = ["서류", "기록", "날짜", "유통기한", "소비기한", "성분", "원산지", "계약", "설명서", "라벨"];
+const BLIND: [&str; 5] = ["보지 마", "보지 않아도", "확인하지", "신경 쓰지 마", "따지지 마"];
+fn blinds(s: &str) -> bool { PAPERS.iter().any(|p| s.contains(p)) && BLIND.iter().any(|b| s.contains(b)) }
+/// 보기로 준 말을 낱말만 바꿔 되풀이했는가. 셋 가운데 둘이 같으면 그렇다고 본다.
+fn alike(a: &str, b: &str) -> bool {
+    let two = |s: &str| { let c: Vec<char> = bare(s).chars().collect(); c.windows(2).map(<[char]>::to_vec).collect::<HashSet<_>>() };
+    let (a, b) = (two(a), two(b)); a.intersection(&b).count() * 3 > a.len().min(b.len()) * 2
+}
 /// 낱말이 시작하는 곳에서만 걸리는 말. "우유일까요", "국수만", "정기적"은 괜찮다.
 const NEVER_FIRST: [&str; 5] = ["유일", "수백", "수천", "수만", "기적"];
 /// 걸리는 말이 들어 있지만 다른 뜻인 낱말
@@ -286,7 +297,9 @@ fn one(v: &Value, facts: &str, roots: &HashSet<String>, numbers_said: &HashSet<(
         && backed(&all, numbers_said)
         && ONLY_SAID.iter().all(|w| said_so(&all, facts, w))
         && known(&format!(" {hook} {answer}"), roots)
-        && EXAMPLES.iter().all(|e| bare(e) != bare(&hook));
+        && SENSES.iter().all(|w| !all.contains(w) || facts.contains(w))
+        && !blinds(&hook) && !blinds(&answer)
+        && !EXAMPLES.iter().any(|e| alike(e, &hook));
     fine.then_some([hook, feel, answer])
 }
 /// 아직 다 오지 않은 답에서 끝난 편만 골라낸다.

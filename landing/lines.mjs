@@ -1,8 +1,9 @@
 // 첫마디 쓰기의 입출력만 맡는다. 무엇을 읽고 무엇을 보여 줄지는 Rust(video/src/lines.rs)가 정한다.
 // 손님이 적은 주소와 말은 저장하지 않는다. 같은 물음의 답만 하루 동안 두었다가 다시 쓴다.
 import { judge, bodyOf } from "./video-order.mjs";
-const MODEL = "@cf/deepseek-ai/deepseek-v4.1-flash-1214";
-const PAGE_MOST = 500_000, PAGE_WAIT = 6000, MODEL_WAIT = 20_000, TURNS = 4;
+// 첫 모델이 답하지 못하면 두 번째에게 한 번 더 묻는다. 무엇을 보여 줄지는 같은 규칙이 정한다.
+const MODEL = "@cf/deepseek-ai/deepseek-v4.1-flash-1214", SPARE = "@cf/openai/gpt-oss-120b";
+const PAGE_MOST = 500_000, PAGE_WAIT = 6000, MODEL_WAIT = 14_000, TURNS = 4;
 const LATER = { code: "later", say: "지금은 쓰지 못했어요. 적으신 말은 그대로 있으니 잠시 뒤 다시 눌러 주세요." };
 const SLOW = { code: "slow", say: "조금 빨라요. 1분 뒤에 다시 눌러 주세요." };
 const head = (type) => ({ "Content-Type": `${type}; charset=utf-8`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
@@ -32,12 +33,12 @@ export async function pageAt(address, allowed) {
   return "";
 }
 /** 모델이 쓰는 글을 오는 대로 넘겨준다. 끝까지 온 글을 돌려준다. */
-async function modelSays(env, facts, turn, heard = () => {}) {
+async function modelSays(env, facts, turn, heard = () => {}, model = MODEL) {
   const ask = judge(env.ORDER, { op: "lines_prompt", facts, turn });
   let timer, reader;
   const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error("the model is late")), env.LINES_WAIT || MODEL_WAIT); });
   const listen = async () => {
-    const r = await env.AI.run(MODEL, { ...ask, stream: true, chat_template_kwargs: { thinking: false, enable_thinking: false } });
+    const r = await env.AI.run(model, { ...ask, stream: true, ...(model === MODEL ? { chat_template_kwargs: { thinking: false, enable_thinking: false } } : { reasoning_effort: "low", max_tokens: 2000 }) });
     if (!(r instanceof ReadableStream)) return r?.response ?? "";
     reader = r.pipeThrough(new TextDecoderStream()).getReader();
     let left = "", said = "";
@@ -82,7 +83,11 @@ async function write(env, asked, tell) {
   const heard = (raw) => { for (const line of judge(env.ORDER, { op: "lines_part", facts, raw }).lines) if (!told.has(line.i)) { told.set(line.i, line); tell({ line }); } };
   // 쓰다가 끊겨도 이미 보여 드린 말이 둘이면 그걸로 마친다.
   const rest = (problem) => { if (told.size < 2) throw problem; console.error("[first lines] cut short", String(problem)); return { name: "", lines: [...told.values()] }; };
-  const raw = await modelSays(env, facts, asked.turn, heard).catch(rest);
+  const raw = await modelSays(env, facts, asked.turn, heard).catch((problem) => {
+    if (told.size) return rest(problem);
+    console.error("[first lines] asking the spare", String(problem));
+    return modelSays(env, facts, asked.turn, heard, SPARE).catch(rest);
+  });
   if (raw.lines) return raw;
   const first = judge(env.ORDER, { op: "lines_judge", facts, raw });
   if (!first.again) return first;

@@ -1,8 +1,31 @@
-# HIOB product film / scroll site
+# hi-ob.com public pages
 
-The `hiob-creative-landing` Worker owns only `hi-ob.com/`, `/erp`, `/erp/`, `/favicon.ico`, and `/site/*`. Its `hi-ob.com/*` route also receives every other path, because Cloudflare matches a query string (`/?fbclid=…`) only on a pattern ending in `*`; the Worker forwards those requests unchanged to the old Pages app. More specific routes (`/help*`, `/mcp`, `/sitemap.xml`, …) still win. Help, account, Studio, credit, API and legal routes retain their existing owners. No generation endpoint is changed or called by this website.
+The `hiob-creative-landing` Worker owns `hi-ob.com/`, `/studio`, `/erp`, `/first`, `/first/ask`, `/lines`, `/favicon.ico`, and `/site/*`. Its `hi-ob.com/*` route also receives every other path, because Cloudflare matches a query string (`/?fbclid=…`) only on a pattern ending in `*`; the Worker forwards those requests unchanged to the old Pages app. More specific routes (`/help*`, `/mcp`, `/sitemap.xml`, …) still win.
 
-## Experience
+## Home (`/`)
+
+A shop owner writes one line about what they sell and gets three ad openings on the spot, then takes the chosen one to the order form at `/first`. Completion conditions: `docs/home/DONE.md`. What was found and fixed: `docs/home/ROUNDS.md`.
+
+- `home/page.html` is the template. Prices and terms are filled in by Rust (`video/src/page.rs`) from `video/offer.json`; the sample scripts come from `home/examples.json`.
+- `src/home.js`, `src/home.css` only draw and send.
+- `POST /lines` → `lines.mjs` (fetches the page, calls Workers AI, streams NDJSON). Every decision is in Rust: `video/src/lines.rs` (what may be fetched, what is read from a page, which openings may be shown, daily limits) and `video/src/ask.txt` (what the model is told). After changing either, run `landing/video/wasm.sh`.
+- Openings may not contain numbers, ranks, health claims, discounts, tastes and so on that the owner did not write. Add a case to `video/tests/lines.rs` before changing a rule.
+- What the visitor typed is not stored. The answer is kept in the edge cache for a day under a hash. D1 `home_days` holds daily counts only.
+- Try real writing (about 1 won each): `node landing/lines.real.mjs "부천에서 손만두 팔아요"` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment.
+
+Daily numbers (`open` home opened, `asked` openings requested, `made` openings shown, `looked` pages read, `no-…` refusals):
+
+```sh
+npx wrangler d1 execute leads-db --remote --command "SELECT day, what, n FROM home_days ORDER BY day DESC, what LIMIT 60"
+```
+
+Tests: `landing/check.sh` runs everything. `PARTS`/`PART` split the browser suites, `ONLY=name` runs one.
+
+## The film page (`/studio`)
+
+This was the homepage until 2026-12-24. Old anchors (`/#how`, `/#workflow`, `/#start`) are sent here by `src/home.js`.
+
+### Experience
 
 The first viewport displays the film immediately. Native scroll position directly selects its frame, forwards and backwards, including movement within each chapter. The inline video never advances on its own: stop scrolling to hold the frame. There is no scroll-settle timer. A 1000svh section spreads the 30-second film over nine viewport heights, while each scene's stable result supplies reading time. The controller retains only the newest requested position during a seek and gives the decoded frame a paint opportunity before seeking again. Scrolling is never intercepted or locked. Chapter buttons jump to their scroll positions; “이 장면 처음으로” returns to the current chapter's beginning.
 

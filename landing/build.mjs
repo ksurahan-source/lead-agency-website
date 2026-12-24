@@ -144,7 +144,7 @@ await writeFile(new URL("erp.html", destination), erpHtml);
   await rename(new URL("site/home.js", destination), new URL(`site/${jsName}`, destination));
   await rm(new URL("site/home.css", destination));
   let home = page.stdout.replace("<!-- LOGO -->", () => logo).replace("/site/home.js", `/site/${jsName}`).replace('<link rel="stylesheet" href="/site/home.css">', () => `<style>${css}</style>`);
-  for (const ref of new Set(home.match(/\/site\/media\/first-[a-z0-9-]+\.[a-z0-9]+/g))) {
+  for (const ref of new Set(home.match(/\/site\/media\/(?:first|home)-[a-z0-9-]+\.[a-z0-9]+/g))) {
     const content = await readFile(new URL(`./public${ref}`, import.meta.url)), dot = ref.lastIndexOf(".");
     const name = `${ref.slice(0, dot)}-${createHash("sha256").update(content).digest("hex").slice(0, 12)}${ref.slice(dot)}`;
     await writeFile(new URL(`.${name}`, destination), content);

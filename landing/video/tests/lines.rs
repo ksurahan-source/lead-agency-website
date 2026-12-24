@@ -135,3 +135,9 @@ fn page(title: &str, more: &str) -> Value { handle(&json!({"op":"lines_facts","w
     for bad in ["http://127.0.0.1.nip.io/", "https://localtest.me/"] { assert!(asked(bad)["url"].is_null(), "{bad}"); }
 }
 #[test] fn reading_pages_has_its_own_limit() { assert_eq!(handle(&json!({"op":"lines_admit","what":"looked","today":700}))["ok"], true); assert_eq!(handle(&json!({"op":"lines_admit","what":"looked","today":5000}))["status"], 429); }
+
+// 2차 개선
+fn hook_passes(facts: &str, hook: &str) -> bool { let l = json!({"name":"x","lines":[line(hook, "그런 날이 한 번쯤 있으시잖아요.", "만두집에 오전에 들러 보세요.")]}); handle(&json!({"op":"lines_part","facts":facts,"raw":l.to_string()}))["lines"].as_array().unwrap().len() == 1 }
+#[test] fn taste_and_touch_are_not_made_up() { for w in ["쫀득한", "촉촉한", "바삭한", "달콤한", "신선한"] { assert!(!passes(SHOP, &format!("{w} 만두를 드셔 보세요."))); assert!(passes(&format!("{SHOP} {w} 맛이에요."), &format!("{w} 만두를 드셔 보세요."))); } }
+#[test] fn a_customer_is_never_told_to_look_away() { for bad in ["만두집 갈 때 성분표부터 보지 마세요.", "만두 유통기한은 신경 쓰지 마세요.", "중고차 볼 때 성능기록부부터 보지 마세요."] { assert!(!hook_passes(SHOP, bad), "{bad}"); } assert!(hook_passes(SHOP, "만두 고를 때 크기부터 보지 마세요.")); }
+#[test] fn our_example_with_one_word_changed_is_still_our_example() { for bad in ["빵은 다 먹었는데 약과만 남은 적 있으시죠?", "이 만두, 고기가 몇 번째로 적혀 있을까요?", "만두 고를 때, 만두 그림부터 보지 마세요."] { assert!(!hook_passes(SHOP, bad), "{bad}"); } }

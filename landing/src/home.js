@@ -2,7 +2,7 @@
 import "./analytics.mjs";
 const $ = (id) => document.getElementById(id);
 const OLD = { "#how": 1, "#workflow": 1, "#start": 1 };
-if (OLD[location.hash]) location.replace(`/studio${location.hash}`);
+if (OLD[location.hash]) location.replace(`/studio${location.search}${location.hash}`);
 const EXAMPLES = JSON.parse($("examples").textContent), WAYS = ["거꾸로 말하기", "장면 떠올리기", "질문 던지기"], WAIT = window.LINES_WAIT || 45000;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const what = $("what"), ask = $("ask"), door = $("door"), lit = $("lit"), loop = $("loop"), kinds = [...document.querySelectorAll("#kinds button")];
@@ -60,7 +60,10 @@ const forget = () => { try { sessionStorage.removeItem("hiob-tried"); } catch { 
 $("again").addEventListener("click", () => { reset(); forget(); turn = 0; what.focus(); });
 $("back").addEventListener("click", (e) => { e.preventDefault(); if (!$("next").hidden) return up(); reset(); up(); what.focus({ preventScroll: true }); });
 $("more").addEventListener("click", () => { turn += 1; write(); });
-$("copy").addEventListener("click", async () => { if (!picked) return; try { await navigator.clipboard.writeText([picked.hook, picked.feel, picked.answer].join("\n")); $("copy").textContent = "복사했습니다"; } catch { $("copy").textContent = "복사하지 못했습니다"; } setTimeout(() => { $("copy").textContent = "대본 복사"; }, 2000); });
+// 휴대폰에서는 가족이나 동업자에게 바로 보낸다.
+const sends = matchMedia("(pointer: coarse)").matches && Boolean(navigator.share);
+if (sends) $("copy").textContent = "대본 보내기";
+$("copy").addEventListener("click", async () => { if (!picked) return; const script = [picked.hook, picked.feel, picked.answer].join("\n"); if (sends) return void navigator.share({ text: script }).catch(() => {}); try { await navigator.clipboard.writeText(script); $("copy").textContent = "복사했습니다"; } catch { $("copy").textContent = "복사하지 못했습니다"; } setTimeout(() => { $("copy").textContent = "대본 복사"; }, 2000); });
 
 function problem(say, code) {
   const e = $("what-e"); e.textContent = say;
@@ -121,6 +124,8 @@ try { const t = JSON.parse(sessionStorage.getItem("hiob-tried")); if (t?.lines?.
 
 // 첫 화면 영상은 글이 먼저 그려진 뒤 소리 없이 돈다.
 if (!still && !navigator.connection?.saveData) addEventListener("load", () => { if (!document.body.classList.contains("shown") && !asking) loop.play().catch(() => {}); }, { once: true });
+// 보이지 않는 영상은 돌리지 않는다.
+if (!still && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting) loop.pause(); else if (loop.currentTime > 0 && !door.classList.contains("on") && !asking) loop.play().catch(() => {}); }).observe(door);
 // 완성본은 눌렀을 때만 받아서 소리와 함께 튼다.
 const film = $("film"), play = $("play"), rows = [...$("lines").children];
 play.addEventListener("click", () => { if (!film.getAttribute("src")) film.src = film.dataset.src; if (film.paused) film.play().catch(() => { play.textContent = "다시 눌러 주세요"; }); else film.pause(); });

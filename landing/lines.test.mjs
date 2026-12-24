@@ -65,7 +65,7 @@ test("a weak answer is asked for once more, then told kindly", async () => {
 });
 test("a broken or silent model is told, not left hanging", async () => {
   assert.equal((await world({ answers: [new Error("down")] }).ask(WORDS)).last.error.code, "later");
-  const w = world({ answers: ["never"] }); w.env.LINES_WAIT = 50; assert.equal((await w.ask(WORDS)).last.error.code, "later");
+  const w = world({ answers: ["never"] }); w.env.LINES_WAIT = 30; assert.equal((await w.ask(WORDS)).last.error.code, "later");
 });
 test("the same question is not paid for twice in a day", async () => {
   const w = world(); await w.ask(WORDS); const r = await w.ask(WORDS); assert.equal(r.last.lines.length, 3); assert.equal(w.asked.length, 1);
@@ -106,3 +106,6 @@ test("old names of the Korean encoding are read right", async (t) => {
   for (const [head, type] of [["", "text/html; charset=MS949"], ['<script charset="utf-8" src="a.js"></script><meta charset="cp949">', "text/html"]]) { net(t, { "https://old.kr/": new Response(Buffer.concat([Buffer.from(`${head}<title>`), Buffer.from([0xb8, 0xb8, 0xb5, 0xce]), Buffer.from("</title>")]), { headers: { "content-type": type } }) }); assert.match(await pageAt("https://old.kr/", () => true), /<title>만두</); t.mock.restoreAll(); }
 });
 test("two good openings are kept when the second asking fails", async () => { let n = 0; const w = world(); w.env.AI.run = async () => { n += 1; if (n > 1) throw new Error("down"); return { response: JSON.stringify({ ...GOOD, lines: GOOD.lines.slice(0, 2) }) }; }; assert.equal((await w.ask(WORDS)).last.lines.length, 2); });
+test("when the first model is down the spare one answers, under the same rules", async () => {
+  const w = world(), models = []; w.env.AI.run = async (model) => { models.push(model); if (models.length === 1) throw new Error("down"); return sse(JSON.stringify(GOOD)); }; const r = await w.ask(WORDS); assert.equal(r.last.lines.length, 3); assert.equal(new Set(models).size, 2);
+});
