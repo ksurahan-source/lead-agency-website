@@ -141,7 +141,7 @@ export function renderPage(route, context) {
     '"><meta property="og:image" content="' +
     ORIGIN +
     context.media.poster +
-    '"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/site/favicon.svg"><style>' +
+    '"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/site/favicon.svg?v=2"><style>' +
     context.cssText +
     '</style><script type="application/ld+json">' +
     JSON.stringify(schemas(route, context)).replaceAll("<", "\\u003c") +

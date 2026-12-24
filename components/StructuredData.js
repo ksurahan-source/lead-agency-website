@@ -7,7 +7,7 @@ const structuredData = {
       name: 'hi-ob',
       alternateName: '히옵 마케팅',
       url: 'https://hi-ob.com',
-      logo: 'https://hi-ob.com/favicon.svg',
+      logo: 'https://hi-ob.com/logo/hiob-logo.png',
       sameAs: ['https://hi-ob.com'],
       description:
         '네이버·쿠팡 셀러를 위한 성과 마케팅 + 서버사이드 측정(sGTM·Meta CAPI) 대행. 광고 기여 매출을 측정으로 보이게 만들고, 성과가 날 때만 정산합니다.',

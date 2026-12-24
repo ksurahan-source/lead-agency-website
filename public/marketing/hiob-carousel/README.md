@@ -1,12 +1,6 @@
 # HIOB marketing image pack
 
-Logo:
-- /public/logo/hiob-symbol.svg
-- /public/logo/hiob-symbol.png
-- /public/logo/hiob-logo-en.svg
-- /public/logo/hiob-logo-en.png
-- /public/logo/hiob-logo-kr.svg
-- /public/logo/hiob-logo-kr.png
+Logo: /public/logo/hiob-logo.svg (made in hiob/docs/brand/logo)
 
 Marketing carousel:
 - Korean: ko-01-hook, ko-02-diagnosis, ko-03-proof, ko-04-offer

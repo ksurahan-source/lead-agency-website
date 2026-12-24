@@ -235,10 +235,12 @@ test("landing publishes unified favicon suite and multi-size ICO", async () => {
 
   for (const file of ["./dist/index.html", "./dist/erp.html"]) {
     const html = await readFile(new URL(file, import.meta.url), "utf8");
-    assert.ok(html.includes('<link rel="icon" href="/favicon.ico" sizes="any" />'), file);
-    assert.ok(html.includes('<link rel="icon" href="/site/favicon.svg" type="image/svg+xml" />'), file);
-    assert.ok(html.includes('<link rel="icon" href="/site/favicon-32.png" type="image/png" sizes="32x32" />'), file);
-    assert.ok(html.includes('<link rel="apple-touch-icon" href="/site/apple-icon.png" />'), file);
+    assert.ok(html.includes('<link rel="icon" href="/favicon.ico?v=2" sizes="any" />'), file);
+    assert.ok(html.includes('<link rel="icon" href="/site/favicon.svg?v=2" type="image/svg+xml" />'), file);
+    assert.ok(html.includes('<link rel="icon" href="/site/favicon-32.png?v=2" type="image/png" sizes="32x32" />'), file);
+    assert.ok(html.includes('<link rel="apple-touch-icon" href="/site/apple-icon.png?v=2" />'), file);
+    assert.ok(!html.includes("<!-- LOGO -->") && !/>\s*hiob<(span|i)/.test(html), `${file} has the drawn logo, not letters`);
+    assert.ok(html.match(/<svg class="logo"/g).length >= 2, file);
   }
 
   const wrangler = await readFile(new URL("./wrangler.toml", import.meta.url), "utf8");

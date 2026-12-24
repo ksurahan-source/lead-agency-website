@@ -92,22 +92,21 @@ summary:focus-visible {
 }
 
 .wordmark {
-  font: 800 32px/1 Arial, sans-serif;
-  letter-spacing: -2.4px;
   display: inline-flex;
   align-items: center;
   min-width: 44px;
   min-height: 44px;
-  gap: 2px;
 }
 
-.wordmark > span {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--accent);
-  margin: 6px 0 0 2px;
+.logo {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 28px;
+}
+
+.logo-sun {
+  fill: #e4511f;
 }
 
 .site-header {
@@ -1531,14 +1530,15 @@ summary:focus-visible {
 }
 
 .footer .wordmark {
-  font-size: 38px;
   justify-self: start;
 }
 
-.footer .wordmark > span {
-  width: 17px;
-  height: 17px;
-  background: var(--dark-accent);
+.footer .logo {
+  height: 32px;
+}
+
+.footer .logo-sun {
+  fill: var(--dark-accent);
 }
 
 .footer nav {
@@ -1717,12 +1717,8 @@ summary:focus-visible {
     overflow-x: visible;
     gap: 0 4px;
   }
-  .wordmark {
-    font-size: 28px;
-  }
-  .wordmark > span {
-    width: 12px;
-    height: 12px;
+  .site-header .logo {
+    height: 25px;
   }
   .fact-grid > div {
     padding: 20px 14px 20px 0;

@@ -12,6 +12,9 @@ html = html.replace(
   await readFile(new URL("./src/cinema.html", import.meta.url), "utf8"),
 );
 let erpHtml = await readFile(new URL("./src/erp.html", import.meta.url), "utf8");
+const logo = (await readFile(new URL("./src/logo.html", import.meta.url), "utf8")).trim();
+html = html.replaceAll("<!-- LOGO -->", logo);
+erpHtml = erpHtml.replaceAll("<!-- LOGO -->", logo);
 // Publish only assets referenced by published pages. Rejected or untracked old films
 // must never hitch a ride from the public directory into a production build.
 const references = [
