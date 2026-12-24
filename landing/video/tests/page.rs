@@ -27,3 +27,8 @@ const T: &str = include_str!("../page.html");
     for say in ["결제하시기 전에는 언제든 취소", "만들기 시작하기 전에는 전액", "마음이 바뀌어도 환불되지 않습니다", "영업일 5일 안에 완성하지 못하면", "두 번"] { assert!(part.contains(say), "{say}: {part}"); }
     assert!(h[..at].matches("<details").count() == h[..at].matches("</details>").count(), "hidden in a fold");
 }
+#[test] fn what_is_agreed_to_is_told_beside_the_box() {
+    let mut o = offer(); o.first.months = 7; let h = fill(T, &o, Mode::Draft).unwrap();
+    let form = &h[h.find("<form id=\"form\"").unwrap()..]; let told = &form[form.find("<details class=\"told\"").expect("nothing is told")..]; let told = &told[..told.find("</details>").unwrap()];
+    for say in ["받는 것", "휴대폰 번호나 이메일", "쓰는 곳", "대본 안내, 주문 진행", "7개월 뒤 삭제", "동의하지 않으면"] { assert!(told.contains(say), "{say}"); }
+}
