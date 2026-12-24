@@ -1,6 +1,6 @@
 # HIOB product film / scroll site
 
-The `hiob-creative-landing` Worker owns only `hi-ob.com/`, `/erp`, `/erp/`, `/favicon.ico`, and `/site/*`. Help, account, Studio, credit, API and legal routes retain their existing owners. No generation endpoint is changed or called by this website.
+The `hiob-creative-landing` Worker owns only `hi-ob.com/`, `/erp`, `/erp/`, `/favicon.ico`, and `/site/*`. Its `hi-ob.com/*` route also receives every other path, because Cloudflare matches a query string (`/?fbclid=…`) only on a pattern ending in `*`; the Worker forwards those requests unchanged to the old Pages app. More specific routes (`/help*`, `/mcp`, `/sitemap.xml`, …) still win. Help, account, Studio, credit, API and legal routes retain their existing owners. No generation endpoint is changed or called by this website.
 
 ## Experience
 
