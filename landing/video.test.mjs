@@ -59,9 +59,9 @@ test("the page is not published while letters cannot go", async () => { const { 
 test("even when the page is taken down, the promise to erase and the waiting letters are kept", async () => { const w = world(); const o = order(); delete w.env.OWNER_MAIL; await w.post(o); w.db.prepare("UPDATE leads SET created_at=datetime('now','-400 days')").run(); const p = order(); await w.post(p); w.env.OWNER_MAIL = "o@hi-ob.com"; w.env.ASSETS = { fetch: async () => new Response("no", { status: 404 }) }; await w.cron(); assert.equal(w.rows().find((r) => r.id === o.id).phone, ""); assert.ok(w.sent.some((s) => textOf(s.raw).includes(p.id))); });
 test("a corrected letter is not taken for a copy of the first", async () => { const w = world(); const o = order(); await w.post(o); await w.post({ ...o, reach: "010-9999-8888" }); const ids = w.sent.map((s) => /Message-ID: (\S+)/.exec(s.raw)[1]); assert.equal(new Set(ids).size, 2); assert.match(textOf(w.sent[1].raw), /12개월/); });
 test("an undecided page never stops the homepage from being built", async () => { const { openValues, sellerShown } = await import("./video/letters.mjs"); assert.deepEqual(openValues('{"undecided":["days"]}'), ["days"]); assert.deepEqual(openValues('{"undecided":[]}'), []); assert.equal(sellerShown("사업자등록번호: 1-2-3", "1-2-3"), true); assert.equal(sellerShown("사업자등록번호: 1-2-3", "9-9-9"), false); assert.equal(sellerShown("사업자등록번호: 1-2-3", ""), false); });
-test("the owner confirmed eight values on 2026-12-24; only three still keep the page closed", async () => {
+test("the owner confirmed eight values on 2026-12-24; only two still keep the page closed", async () => {
   const offer = JSON.parse(await readFile(new URL("./video/offer.json", import.meta.url), "utf8"));
-  assert.deepEqual(offer.undecided, ["letter", "privacy", "refund"]);
+  assert.deepEqual(offer.undecided, ["privacy", "refund"]);
   assert.deepEqual(offer.first, { won: 50000, times: 1, seconds: 30, days: 3, edits: 1, months: 12, pay: "대본을 보고 정하신 뒤", reply: "영업일 하루" });
   assert.deepEqual(offer.packs.map((p) => [p.films, p.won]), [[3, 190000], [8, 490000], [18, 990000]]);
 });

@@ -18,7 +18,7 @@ run_worker_first = true
 html_handling = "none"
 
 # 첫 편 접수는 기존 문의 목록(leads-db)에 남는다. 편지는 OWNER_MAIL로 간다.
-# Cloudflare는 확인된 수신 주소로만 보낸다. support@hi-ob.com을 확인하기 전에는 접수만 남고 편지는 다시 시도한다.
+# Cloudflare는 확인된 수신 주소로만 보낸다. support@hi-ob.com은 2026-12-24에 확인했고 시험 편지가 도착했다.
 [[d1_databases]]
 binding = "DB"
 database_name = "leads-db"
