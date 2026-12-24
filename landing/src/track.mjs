@@ -16,7 +16,7 @@ let answer = null, waiting = [], done = new Set(), seconds = 0, told = 0, at = "
 const erase = (name) => { for (const d of [`; Domain=.${SITE}`, ""]) document.cookie = `${name}=; Max-Age=0; Path=/${d}`; };
 function record(said) { keep(RULES.cookie.name, said, RULES.cookie.days); if (said === "no") keep(RULES.refused, 1, RULES.cookie.days); else erase(RULES.refused); }
 function remembered() {
-  if (jar(RULES.refused)) return "no";
+  if (jar(RULES.refused)) { if (jar(RULES.cookie.name) !== "no") record("no"); return "no"; }
   const said = jar(RULES.cookie.name);
   if (said === "yes" || said === "no") return said;
   // /first가 하루 먼저 쓰던 자리. 그 페이지에만 묻던 것이라 "안 함"만 옮기고, "동의"는 다시 묻는다.
@@ -77,7 +77,7 @@ addEventListener("message", (e) => {
 });
 const toServer = (body) => fetch(`${location.hostname === SITE ? "" : HOME}/api/track-view`, {
   method: "POST", mode: location.hostname === SITE ? "same-origin" : "no-cors", credentials: "include", keepalive: true, headers: { "content-type": "text/plain" }, body: JSON.stringify(body),
-}).catch(() => {}).then(() => { if (answer === "no") forgetCookies(); });
+}).catch(() => {}).then(() => { if (answer === "no") { remembered(); forgetCookies(); } });
 
 function tell({ key, id, product, page, more }) {
   const a = act[key], { fbp, fbc, visitor } = numbers(), ad = new URLSearchParams(tails), name = more?.kind ? `${product}:${more.kind}` : product;
@@ -164,4 +164,5 @@ const safe = (work) => (given) => { try { work(given); } catch (error) { console
 window.hiobTrack = { lead: safe(({ id }) => did("lead", undefined, { id })), applied: safe(() => did("applied")) };
 document.dispatchEvent(new Event("hiob-track"));
 answer = remembered();
+if (answer === "no") forgetCookies();
 arrive();
