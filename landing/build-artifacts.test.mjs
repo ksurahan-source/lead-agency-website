@@ -96,7 +96,8 @@ test("homepage encompasses both HIOB Studio and HIOB ERP without forbidden place
   assert.ok(html.includes("HIOB Studio에서 HIOB와 LLM은"), "scopes LLM FAQ to Studio");
   assert.ok(html.includes("HIOB Studio를 쓰려면 Codex가 있어야 하나요?"), "scopes Codex FAQ to Studio");
   assert.ok(html.includes("erp_ai_quota = 0"), "mentions ERP default AI quota in pricing FAQ");
-  assert.doesNotMatch(html, /올리브코스메틱|최수라|sura@hi-ob\.com/);
+  // 대표자 이름은 하단 사업자 정보에만 나온다.
+  assert.doesNotMatch(html.replace(/<div class="footer-biz"[\s\S]*?<\/div>/, ""), /올리브코스메틱|최수라|sura@hi-ob\.com/);
 });
 
 test("dedicated ERP page is built with inlined CSS, strict CSP safety, and factual disclosures", async () => {
@@ -135,7 +136,8 @@ test("dedicated ERP page is built with inlined CSS, strict CSP safety, and factu
     assert.doesNotThrow(() => JSON.parse(body), "JSON-LD parses cleanly");
   }
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i, "no inline event handlers");
-  assert.doesNotMatch(html, /올리브코스메틱|최수라|sura@hi-ob\.com/);
+  // 대표자 이름은 하단 사업자 정보에만 나온다.
+  assert.doesNotMatch(html.replace(/<div class="footer-biz"[\s\S]*?<\/div>/, ""), /올리브코스메틱|최수라|sura@hi-ob\.com/);
 
   const visible = html
     .replace(/<script[\s\S]*?<\/script>/gi, "")
