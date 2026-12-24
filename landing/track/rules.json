@@ -73,10 +73,19 @@
       "server": true
     },
     {
+      "key": "applied",
+      "meta": "SignupSent",
+      "own": true,
+      "google": "sign_up",
+      "tag": null,
+      "goal": false,
+      "server": false
+    },
+    {
       "key": "signup",
       "meta": "CompleteRegistration",
       "own": false,
-      "google": "sign_up",
+      "google": "",
       "tag": null,
       "goal": true,
       "server": true

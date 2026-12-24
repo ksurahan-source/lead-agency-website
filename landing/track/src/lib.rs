@@ -18,7 +18,7 @@ pub struct Act {
     pub server: bool,
 }
 const fn act(key: &'static str, meta: &'static str, own: bool, google: &'static str, tag: Option<&'static str>, goal: bool, server: bool) -> Act { Act { key, meta, own, google, tag, goal, server } }
-pub const ACTS: [Act; 9] = [
+pub const ACTS: [Act; 10] = [
     act("arrive", "PageView", false, "page_view", Some("hiob_page_view"), false, true),
     act("half", "ReadHalf", true, "scroll_depth", Some("hiob_scroll_depth"), false, false),
     act("stay", "ViewContent", false, "stay_duration", Some("stay_3min"), false, false),
@@ -27,7 +27,10 @@ pub const ACTS: [Act; 9] = [
     act("begin", "BeginForm", true, "begin_form", None, false, false),
     act("contact", "Contact", false, "Contact", None, true, true),
     act("lead", "Lead", false, "generate_lead", Some("generate_lead"), true, true),
-    act("signup", "CompleteRegistration", false, "sign_up", None, true, true),
+    // 가입 칸을 보내 확인 메일이 나간 때. Google은 이때 센다.
+    act("applied", "SignupSent", true, "sign_up", None, false, false),
+    // 메일의 링크로 확인을 끝낸 때. Studio와 ERP의 서버가 알린다. 브라우저는 보내지 않는다.
+    act("signup", "CompleteRegistration", false, "", None, true, true),
 ];
 
 /// 한 줄이 한 자리다. 가장 길게 맞는 줄을 따른다. `product`가 없으면 재지 않는다.

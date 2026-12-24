@@ -109,7 +109,7 @@ document.addEventListener("input", (e) => { if (e.target.closest?.("form") && e.
 document.addEventListener("click", (e) => { if (e.target.closest?.("[data-cookie-settings]")) { e.preventDefault(); if (here()) ask(say); } });
 
 // 접수를 마친 페이지가 부른다. 서버가 이미 알린 접수는 server: false로 부른다.
-window.hiobTrack = { lead: ({ id, email, phone, server }) => did("lead", undefined, { id, who: { email, phone }, server }) };
+window.hiobTrack = { lead: ({ id, email, phone, server }) => did("lead", undefined, { id, who: { email, phone }, server }), applied: () => did("applied") };
 document.dispatchEvent(new Event("hiob-track"));
 answer = answered();
 arrive();
