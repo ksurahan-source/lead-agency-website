@@ -13,26 +13,17 @@ import {
   Bar,
   Cell,
 } from 'recharts';
+import { fetchAdminJson } from '@/lib/adminApi';
 import styles from './page.module.css';
 
-const fetchJson = async (path, pw) => {
-  const url = `${path}${path.includes('?') ? '&' : '?'}pw=${encodeURIComponent(pw)}`;
-  const res = await fetch(url, { cache: 'no-store' });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.message || `요청 실패 (${res.status})`);
-  }
-  return data;
-};
-
 const fetchLeads = async (pw) => {
-  const data = await fetchJson('/api/leads', pw);
+  const data = await fetchAdminJson('/api/leads', pw);
   return Array.isArray(data.leads) ? data.leads : [];
 };
 
-const fetchOverview = async (pw) => (await fetchJson('/api/dashboard/overview', pw)).overview;
-const fetchTimeseries = async (pw) => (await fetchJson('/api/dashboard/timeseries', pw)).timeseries;
-const fetchSources = async (pw) => (await fetchJson('/api/dashboard/sources', pw)).sources;
+const fetchOverview = async (pw) => (await fetchAdminJson('/api/dashboard/overview', pw)).overview;
+const fetchTimeseries = async (pw) => (await fetchAdminJson('/api/dashboard/timeseries', pw)).timeseries;
+const fetchSources = async (pw) => (await fetchAdminJson('/api/dashboard/sources', pw)).sources;
 
 const DATE_RANGES = [
   { key: 'today', label: '오늘', ms: 24 * 60 * 60 * 1000 },

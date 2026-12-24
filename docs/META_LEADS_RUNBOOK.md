@@ -104,13 +104,24 @@ Cron job이 30분마다 리드를 동기화하도록 설정합니다.
 ```bash
 gcloud scheduler jobs create http hiob-meta-leads-30min \
   --schedule="*/30 * * * *" \
-  --uri="https://hi-ob.com/api/cron/pull-meta-leads?key=<CRON_SECRET>" \
+  --uri="https://hi-ob.com/api/cron/pull-meta-leads" \
+  --headers="Authorization=Bearer <CRON_SECRET>" \
   --http-method=GET \
   --location=asia-northeast3 \
   --project=rising-goal-498613-a1
 ```
 
 **주의**: `<CRON_SECRET>`을 실제 값으로 바꾸세요.
+
+기존 작업이 `?key=` 주소를 쓰고 있으면 헤더 방식으로 바꾸세요. 서버는 바꾸는 동안만 둘 다 받습니다.
+
+```bash
+gcloud scheduler jobs update http hiob-meta-leads-30min \
+  --uri="https://hi-ob.com/api/cron/pull-meta-leads" \
+  --update-headers="Authorization=Bearer <CRON_SECRET>" \
+  --location=asia-northeast3 \
+  --project=rising-goal-498613-a1
+```
 
 ### 5.2 Cron 스케줄 확인
 
@@ -125,7 +136,7 @@ gcloud scheduler jobs list --location=asia-northeast3
 ### 6.1 드라이런 (데이터 불러오기만, 저장 없음)
 
 ```bash
-curl "https://hi-ob.com/api/cron/pull-meta-leads?key=<CRON_SECRET>&dry=1&days=7"
+curl -H "Authorization: Bearer <CRON_SECRET>" "https://hi-ob.com/api/cron/pull-meta-leads?dry=1&days=7"
 ```
 
 **응답 예시:**
@@ -147,7 +158,7 @@ curl "https://hi-ob.com/api/cron/pull-meta-leads?key=<CRON_SECRET>&dry=1&days=7"
 ### 6.2 전체 백필 (90일, 실제 저장)
 
 ```bash
-curl "https://hi-ob.com/api/cron/pull-meta-leads?key=<CRON_SECRET>&days=90"
+curl -H "Authorization: Bearer <CRON_SECRET>" "https://hi-ob.com/api/cron/pull-meta-leads?days=90"
 ```
 
 ---
@@ -190,7 +201,7 @@ Meta CRM 또는 자체 DB와 연동:
 
 리드 목록 조회:
 ```bash
-curl "https://hi-ob.com/api/leads?pw=<ADMIN_PASSWORD>"
+curl -H "x-admin-password: <ADMIN_PASSWORD>" https://hi-ob.com/api/leads
 ```
 
 ### 상태 업데이트
@@ -198,7 +209,8 @@ curl "https://hi-ob.com/api/leads?pw=<ADMIN_PASSWORD>"
 관리자 대시보드에서 리드 상태를 변경하면, 자동으로 Meta CAPI로 이벤트가 전송됩니다.
 
 ```bash
-curl -X PATCH https://hi-ob.com/api/leads?pw=<ADMIN_PASSWORD> \
+curl -X PATCH https://hi-ob.com/api/leads \
+  -H "x-admin-password: <ADMIN_PASSWORD>" \
   -H "Content-Type: application/json" \
   -d '{"id":"lead-uuid","status":"consulted"}'
 ```
@@ -283,7 +295,7 @@ SELECT status, COUNT(*) as count FROM leads GROUP BY status;
 1. Meta Lead Form이 활성화되어 있는지 확인
 2. 테스트 리드 제출 후 API로 확인:
    ```bash
-   curl "https://hi-ob.com/api/cron/pull-meta-leads?key=<CRON_SECRET>&dry=1&days=1"
+   curl -H "Authorization: Bearer <CRON_SECRET>" "https://hi-ob.com/api/cron/pull-meta-leads?dry=1&days=1"
    ```
 3. `scanned` > 0인지 확인
 

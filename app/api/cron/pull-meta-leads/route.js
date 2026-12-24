@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getRequestContext } from '@cloudflare/next-on-pages';
+import { secretsMatch } from '@/lib/adminAuth';
 import { fetchMetaLeads, buildLeadRow, upsertLead } from '@/lib/metaLeadSync';
 
 export const runtime = 'edge';
@@ -14,15 +15,17 @@ const getEnv = () => {
 
 /**
  * GET /api/cron/pull-meta-leads
+ * Auth: "Authorization: Bearer <CRON_SECRET>". ?key= is still accepted only until
+ * the existing Cloud Scheduler job is switched to the header.
  * Query params:
- *   - key: Must match env.CRON_SECRET (required)
  *   - dry: '1' to fetch but not insert
  *   - days: Number of days to look back (default 7, min 1, max 90)
  */
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
-    const key = searchParams.get('key');
+    const bearer = request.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1];
+    const key = searchParams.get('key') ?? bearer;
     const env = getEnv();
 
     // Verify CRON_SECRET
@@ -34,7 +37,7 @@ export async function GET(request) {
       );
     }
 
-    if (!key || key !== env.CRON_SECRET) {
+    if (!(await secretsMatch(key, env.CRON_SECRET))) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 403 }
