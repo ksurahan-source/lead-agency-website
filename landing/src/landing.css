@@ -1065,7 +1065,16 @@ video {
   flex-wrap: wrap;
   gap: 8px 20px;
 }
-.footer nav a {
+.footer nav button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.footer nav a,
+.footer nav button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1073,6 +1082,7 @@ video {
   color: #c2c2c2;
   font-size: 14px;
 }
+.footer nav button:hover,
 .footer nav a:hover { text-decoration: underline; }
 .footer-biz {
   grid-column: 1/-1;
