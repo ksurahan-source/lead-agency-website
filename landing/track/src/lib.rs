@@ -39,8 +39,8 @@ pub struct Place { host: &'static str, path: &'static str, only: bool, product: 
 const fn on(host: &'static str, path: &'static str, only: bool, product: &'static str) -> Place { Place { host, path, only, product: Some(product) } }
 const fn off(host: &'static str, path: &'static str) -> Place { Place { host, path, only: false, product: None } }
 const SITE: &str = "hi-ob.com"; const STUDIO: &str = "studio.hi-ob.com"; const ERP: &str = "erp.hi-ob.com";
-pub const PLACES: [Place; 17] = [
-    on(SITE, "", false, "ads"), on(SITE, "/", true, "home"), on(SITE, "/erp", true, "erp"), on(SITE, "/first", true, "video"),
+pub const PLACES: [Place; 18] = [
+    on(SITE, "", false, "ads"), on(SITE, "/", true, "home"), on(SITE, "/erp", true, "erp"), on(SITE, "/studio", true, "studio"), on(SITE, "/first", true, "video"),
     on(SITE, "/blog", false, "blog"), on(SITE, "/help", false, "help"), on(SITE, "/mcp", true, "help"), on(SITE, "/watch", false, "home"),
     on(SITE, "/privacy", true, "home"), on(SITE, "/terms", true, "home"),
     off(SITE, "/admin"), off(SITE, "/agent"), off(SITE, "/api"),

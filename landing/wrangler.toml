@@ -34,6 +34,14 @@ name = "GATE"
 namespace_id = "20261224"
 simple = { limit = 10, period = 60 }
 
+# 홈의 첫마디 쓰기. 한 회선이 1분에 6번, 하루 전체 횟수는 Rust(video/src/lines.rs)가 정한다.
+[ai]
+binding = "AI"
+[[ratelimits]]
+name = "LINES_GATE"
+namespace_id = "20261225"
+simple = { limit = 6, period = 60 }
+
 [triggers]
 crons = ["*/10 * * * *"]
 

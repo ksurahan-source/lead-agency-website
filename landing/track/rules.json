@@ -123,6 +123,12 @@
     },
     {
       "host": "hi-ob.com",
+      "path": "/studio",
+      "only": true,
+      "product": "studio"
+    },
+    {
+      "host": "hi-ob.com",
       "path": "/first",
       "only": true,
       "product": "video"

@@ -32,3 +32,9 @@ const T: &str = include_str!("../page.html");
     let form = &h[h.find("<form id=\"form\"").unwrap()..]; let told = &form[form.find("<details class=\"told\"").expect("nothing is told")..]; let told = &told[..told.find("</details>").unwrap()];
     for say in ["받는 것", "휴대폰 번호나 이메일", "쓰는 곳", "대본 안내, 주문 진행", "7개월 뒤 삭제", "동의하지 않으면"] { assert!(told.contains(say), "{say}"); }
 }
+
+// 새 홈
+const HOME: &str = include_str!("../../home/page.html");
+#[test] fn the_home_takes_its_price_from_the_same_place() { let mut o = offer(); o.first.won = 70_000; o.first.days = 5; let h = fill(HOME, &o, Mode::Publish).unwrap(); assert!(h.contains("7만원") && h.contains("\"price\":\"70000\"") && h.contains("영업일 5일")); assert!(!h.contains("5만원") && !h.contains("영업일 3일") && !h.contains("{{")); }
+#[test] fn the_home_speaks_to_a_shop_owner() { let h = fill(HOME, &offer(), Mode::Publish).unwrap(); for w in ["MCP", "REST", "API", "JSON-RPC", "Codex", "객체", "워크스페이스", "LLM", "OpenAPI"] { assert!(!h.contains(w), "{w}"); } let at: Vec<usize> = ["id=\"what\"", "id=\"real\"", "class=\"steps\"", "id=\"price\"", "class=\"wrap faq\"", "class=\"wrap erp\"", "class=\"end\""].iter().map(|s| h.find(s).unwrap_or_else(|| panic!("{s}"))).collect(); assert!(at.windows(2).all(|w| w[0] < w[1]), "{at:?}"); }
+#[test] fn the_examples_keep_the_rules_we_hold_the_machine_to() { let e: serde_json::Value = serde_json::from_str(hiob_video::page::EXAMPLES).unwrap(); let e = e.as_array().unwrap(); assert_eq!(e.len(), 4); for k in e { let l = k["lines"].as_array().unwrap(); assert_eq!(l.len(), 3); for x in l { for p in ["hook", "feel", "answer"] { let s = x[p].as_str().unwrap(); assert!(s.chars().count() < 45, "{s}"); for w in ["최고", "완벽", "효과", "보장", "!", "할인"] { assert!(!s.contains(w), "{s}"); } } } assert!(T.contains(l[0]["hook"].as_str().unwrap()), "/first와 같은 첫 예시"); } }

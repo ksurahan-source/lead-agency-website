@@ -6,7 +6,7 @@ import worker from "./worker.mjs";
 
 test("published assets are only the new film and its own component references", async () => {
   const html = await readFile(
-    new URL("./dist/index.html", import.meta.url),
+    new URL("./dist/studio.html", import.meta.url),
     "utf8",
   );
   const erpHtml = await readFile(
@@ -15,6 +15,8 @@ test("published assets are only the new film and its own component references", 
   );
   // 값이 모두 정해지면 첫 편 페이지도 함께 나간다.
   const firstHtml = await readFile(new URL("./dist/first.html", import.meta.url), "utf8").catch(() => "");
+  const homeHtml = await readFile(new URL("./dist/index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(homeHtml, /hiob-reel|viewok|showcase\/|hiob-product-film/);
   const files = await readdir(new URL("./dist/site/media/", import.meta.url));
   assert.doesNotMatch(html, /hiob-reel|viewok|showcase\/|hiob-product-film/);
   assert.doesNotMatch(erpHtml, /hiob-reel|viewok|showcase\/|hiob-product-film/);
@@ -28,7 +30,7 @@ test("published assets are only the new film and its own component references", 
   );
   for (const file of files) {
     assert.ok(
-      html.includes(`/site/media/${file}`) || erpHtml.includes(`/site/media/${file}`) || firstHtml.includes(`/site/media/${file}`),
+      homeHtml.includes(`/site/media/${file}`) || html.includes(`/site/media/${file}`) || erpHtml.includes(`/site/media/${file}`) || firstHtml.includes(`/site/media/${file}`),
       file,
     );
     const content = await readFile(
@@ -77,8 +79,8 @@ test("fingerprinted film and chunks are immutable but release marker is revalida
   assert.match(result.headers.get("cache-control"), /must-revalidate/);
 });
 
-test("homepage start calls open the welcome hub while login returns to the same hub", async () => {
-  const html = await readFile(new URL('./dist/index.html', import.meta.url), 'utf8');
+test("studio page start calls open the welcome hub while login returns to the same hub", async () => {
+  const html = await readFile(new URL('./dist/studio.html', import.meta.url), 'utf8');
   assert.equal([...html.matchAll(/href="https:\/\/studio\.hi-ob\.com\/start"/g)].length, 3);
   assert.ok(html.includes('href="https://studio.hi-ob.com/studio/login?next=%2Fstart"'));
   assert.doesNotMatch(html, /next=%2Fmcp|studio\.hi-ob\.com\/onboarding/);
@@ -88,8 +90,8 @@ test("homepage start calls open the welcome hub while login returns to the same 
   assert.ok(steps.indexOf('내 정보·작업공간') < steps.indexOf('첫 프로젝트·Codex 연결'));
 });
 
-test("homepage encompasses both HIOB Studio and HIOB ERP without forbidden placeholder strings", async () => {
-  const html = await readFile(new URL("./dist/index.html", import.meta.url), "utf8");
+test("studio page names both HIOB Studio and HIOB ERP without forbidden placeholder strings", async () => {
+  const html = await readFile(new URL("./dist/studio.html", import.meta.url), "utf8");
   assert.ok(html.includes('href="/erp"'), "links to dedicated /erp page");
   assert.ok(html.includes("HIOB Studio"), "names HIOB Studio");
   assert.ok(html.includes("HIOB ERP"), "names HIOB ERP");
@@ -238,7 +240,7 @@ test("landing publishes unified favicon suite and multi-size ICO", async () => {
     await readFile(new URL("../public/apple-icon.png", import.meta.url)),
   );
 
-  for (const file of ["./dist/index.html", "./dist/erp.html"]) {
+  for (const file of ["./dist/studio.html", "./dist/erp.html"]) {
     const html = await readFile(new URL(file, import.meta.url), "utf8");
     assert.ok(html.includes('<link rel="icon" href="/favicon.ico?v=2" sizes="any" />'), file);
     assert.ok(html.includes('<link rel="icon" href="/site/favicon.svg?v=2" type="image/svg+xml" />'), file);

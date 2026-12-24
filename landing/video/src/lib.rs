@@ -1,4 +1,5 @@
 //! 첫 편 페이지의 판단: 값(offer), 페이지 채우기(page), 접수(order). 화면과 저장은 밖에서 한다.
+pub mod lines;
 pub mod offer;
 pub mod order;
 pub mod page;

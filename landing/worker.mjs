@@ -1,4 +1,5 @@
 import { mediaRange } from "./media-range.mjs";
+import { count, takeLines } from "./lines.mjs";
 import { takeOrder, tidy } from "./video-order.mjs";
 import { countAct } from "../lib/acts.js";
 import { place } from "./src/track-rules.mjs";
@@ -41,6 +42,11 @@ const landingWorker = {
     // 격리 창은 자기 주소에서만 열린다. 우리 페이지와 같은 주소에서 열리면 페이지 안을 볼 수 있다.
     const framed = ["/site/tags.html", "/site/tags.js"].includes(url.pathname);
     if (framed !== (url.hostname === TAG_HOST)) return new Response("Not found", { status: 404, headers: applySecurityHeaders(new Headers({ "Cache-Control": "no-store" })) });
+    if (url.pathname === "/lines" && request.method === "POST") {
+      const lines = await takeLines(request, env, ctx);
+      applySecurityHeaders(lines.headers);
+      return lines;
+    }
     const allowed =
       url.pathname === "/" ||
       url.pathname === "/erp" ||
@@ -48,6 +54,9 @@ const landingWorker = {
       url.pathname === "/first" ||
       url.pathname === "/first/" ||
       url.pathname === "/first/ask" ||
+      url.pathname === "/studio" ||
+      url.pathname === "/studio/" ||
+      url.pathname === "/lines" ||
       url.pathname === "/favicon.ico" ||
       url.pathname.startsWith("/site/");
     // The "/*" route brings every path here; the rest belongs to the old Pages app.
@@ -57,12 +66,12 @@ const landingWorker = {
       return old;
     }
     const asked = new URL(url);
-    const asking = url.pathname === "/first/ask";
+    const asking = url.pathname === "/first/ask" || url.pathname === "/lines";
     if (asking || !["GET", "HEAD"].includes(request.method)) {
       const headers = applySecurityHeaders(new Headers({ Allow: asking ? "POST" : "GET, HEAD" }));
       return new Response("Method not allowed", { status: 405, headers });
     }
-    if (url.pathname === "/erp/" || url.pathname === "/first/") {
+    if (["/erp/", "/first/", "/studio/"].includes(url.pathname)) {
       url.pathname = url.pathname.slice(0, -1);
       if (url.hostname === "hi-ob.com") {
         url.protocol = "https:";
@@ -73,7 +82,10 @@ const landingWorker = {
       headers.set("Cache-Control", "public, max-age=300");
       return new Response(null, { status: 308, headers });
     }
+    // 홈을 연 횟수만 센다. 쿠키도 손님 정보도 없다.
+    if (url.pathname === "/" && request.method === "GET" && request.headers.get("sec-fetch-dest") === "document" && env.DB) ctx?.waitUntil(count(env, "open").catch(() => {}));
     if (url.pathname === "/") url.pathname = "/index.html";
+    else if (url.pathname === "/studio") url.pathname = "/studio.html";
     else if (url.pathname === "/erp") url.pathname = "/erp.html";
     else if (url.pathname === "/first") url.pathname = "/first.html";
     const response = await mediaRange(
@@ -94,6 +106,7 @@ const landingWorker = {
           : url.pathname === "/index.html" ||
               url.pathname === "/erp.html" ||
               url.pathname === "/first.html" ||
+              url.pathname === "/studio.html" ||
               url.pathname.endsWith("version.json")
             ? "public, max-age=0, must-revalidate"
             : ["/site/hiob-track.js", "/site/tags.js", "/site/tags.html"].includes(url.pathname)

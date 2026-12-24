@@ -18,10 +18,10 @@ async function checkFilmPlacement(page, header) {
 }
 
 for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1440, 900]]) {
-  test(`home fits the film, reading copy and controls at ${width}px`, async () => {
+  test(`studio fits the film, reading copy and controls at ${width}px`, async () => {
     const page = await browser.newPage({ viewport: { width, height } });
     try {
-      await page.goto(origin);
+      await page.goto(`${origin}/studio`);
       await page.locator(".cinema-stage[data-progress]").waitFor();
       await checkFilmPlacement(page, ".intro-copy");
       assert.ok(await page.getByRole("link", { name: "로그인" }).isVisible());
@@ -58,7 +58,7 @@ for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1440, 900]]
 test("reduced motion keeps the film controls and keyboard return path", async () => {
   const page = await browser.newPage({ viewport: {width: 375, height: 667}, reducedMotion: "reduce" });
   try {
-    await page.goto(origin);
+    await page.goto(`${origin}/studio`);
     await page.locator("html.reduced-motion").waitFor();
     await checkFilmPlacement(page, ".intro-copy");
     const watch = page.getByRole("button", { name: /소리 켜고/ });
@@ -75,7 +75,7 @@ for (const width of [320, 375, 768, 1440]) {
   test(`online connection guidance uses the same rail and exposes real destinations at ${width}px`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     try {
-      await page.goto(origin);
+      await page.goto(`${origin}/studio`);
       const section = page.locator("#workflow");
       const link = page.locator('header nav a[href="#workflow"]');
       assert.equal(await link.count(), 1, "connection information is reachable from the first screen");
@@ -112,7 +112,7 @@ for (const [width, height] of [[320, 568], [375, 812], [1440, 900]]) {
   test(`the opening film has room and the reading sections are usable at ${width}px`, async () => {
     const page = await browser.newPage({ viewport: { width, height } });
     try {
-      await page.goto(origin);
+      await page.goto(`${origin}/studio`);
       await page.locator(".cinema-stage[data-progress]").waitFor();
       const frame = await page.locator(".film-viewport").boundingBox();
       await checkFilmPlacement(page, ".intro-copy");
@@ -149,7 +149,7 @@ for (const width of [700, 720, 768, 899, 900]) {
   test(`FAQ heading and answers fit the tablet reading rail at ${width}px`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     try {
-      await page.goto(origin);
+      await page.goto(`${origin}/studio`);
       const faq = page.getByRole("region", { name: "자주 묻는 질문" });
       const first = faq.locator("summary").first();
       await first.click();
