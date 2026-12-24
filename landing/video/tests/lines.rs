@@ -18,6 +18,8 @@ fn url(what: &str) -> String { asked(what)["url"].as_str().unwrap_or("-").into()
     let a = asked("부천에서 손만두 팔아요. 새벽에 피를 직접 밀어요");
     assert!(a["url"].is_null()); assert!(a["facts"].as_str().unwrap().contains("손만두"));
     let short = asked("만두"); assert_eq!(short["error"]["code"], "more"); assert!(short["error"]["say"].as_str().unwrap().contains("조금만 더"));
+    for enough in ["매일 아침 굽는 소금빵", "새벽에 만든 두부"] { assert_eq!(asked(enough)["facts"], enough, "특징이 하나 있으면 짧아도 쓴다"); }
+    for thin in ["소금빵", "수제 소금빵", "소금빵 팔아요", "!!! 소금빵 !!!"] { let e = &asked(thin)["error"]; assert_eq!(e["code"], "more", "{thin}"); assert!(e["say"].as_str().unwrap().contains("다른 점 하나"), "무엇을 더 적을지 알려 준다"); }
     assert_eq!(asked("")["status"], 400); assert_eq!(asked(&"가".repeat(3000))["status"], 400);
     assert!(asked("1.5kg 가벼운 청소기를 팔아요")["url"].is_null());
     assert!(asked("손만두를 파는 집이에요.새벽마다 피를 밀어요")["url"].is_null(), "띄어쓰기를 빼먹은 말은 주소가 아니다");

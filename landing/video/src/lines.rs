@@ -12,7 +12,8 @@ const LOOK_MOST: i64 = 3000;
 const WORDS_MOST: usize = 600;
 const FACTS_MOST: usize = 2500;
 /// 이보다 짧은 설명으로는 지어낼 수밖에 없다.
-const WORDS_LEAST: usize = 10;
+// 진짜 모델로 재 보니 6자 이하(제품 이름만)는 없는 사실을 지어냈다
+const WORDS_LEAST: usize = 7;
 const PAGE_LEAST: usize = 40;
 const TURNS: i64 = 2;
 const WAYS: [&str; 3] = ["거꾸로 말하기", "장면 떠올리기", "질문 던지기"];
@@ -58,7 +59,7 @@ fn read(q: &Value) -> Value {
     let turn = body["turn"].as_i64().unwrap_or(0).clamp(0, TURNS);
     if let Some(url) = url { return json!({"url":url,"words":words,"turn":turn}); }
     if what.contains("://") { return no(400, "address", "열 수 없는 주소예요. 누구나 볼 수 있는 제품이나 가게 주소를 넣어 주세요."); }
-    if letters(&words) < WORDS_LEAST { return no(400, "more", "조금만 더 적어 주세요. 예: 부천에서 손만두를 팔아요. 새벽에 피를 직접 밀어요."); }
+    if letters(&words) < WORDS_LEAST { return no(400, "more", "조금만 더 적어 주세요. 다른 집과 다른 점 하나면 됩니다. 예: 새벽에 피를 직접 밀어요."); }
     json!({"facts":words,"turn":turn})
 }
 const TOPS: [&str; 26] = ["kr", "com", "net", "org", "shop", "store", "io", "co", "me", "biz", "info", "site", "online", "app", "ai", "cafe", "xyz", "link", "page", "jp", "tv", "한국", "닷컴", "닷넷", "asia", "life"];
