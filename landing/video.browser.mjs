@@ -87,3 +87,12 @@ test("the deck prints with its words, and high contrast shows the field", async 
 
 // 마지막 개선
 test("nothing moves under the thumb on a slow phone", async () => { for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) { const c = await browser.newContext({ viewport: size, deviceScaleFactor: 2 }); try { const p = await c.newPage(), d = await c.newCDPSession(p); await d.send("Network.enable"); await d.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 90000 }); await d.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await p.addInitScript(() => { window.moved = 0; window.what = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.hadRecentInput) return; window.moved += e.value; window.what.push(`${Math.round(e.startTime)}ms ${e.value.toFixed(3)}`, ...e.sources.map((s) => `${s.node?.id || s.node?.className || s.node?.nodeName} ${s.previousRect.y}+${s.previousRect.height} → ${s.currentRect.y}+${s.currentRect.height}`)); })).observe({ type: "layout-shift", buffered: true }); }); await p.goto(`${site.origin}/first`); await p.waitForTimeout(3000); const [moved, what] = await p.evaluate(() => [window.moved, window.what]); assert.ok(moved < 0.05, `${size.width}: ${moved} ${what.join(" | ")}`); } finally { await c.close(); } } });
+test("an order sends the contact to HIOB only: no outside tag loads, and the visit note carries no contact", async () => { for (const quiet of [false, true]) { const page = await browser.newPage(), asked = []; try {
+  await page.addInitScript((q) => { Object.defineProperty(navigator, "globalPrivacyControl", { value: q }); }, quiet);
+  page.on("request", (q) => asked.push({ url: new URL(q.url()), body: q.postData() || "" })); await asLive(page);
+  await page.fill("#product", "shop.kr"); await page.fill("#reach", `visit-${quiet}@shop.kr`); await page.check("#agree"); await page.click("#form .go"); await page.waitForSelector("#got:not([hidden])"); await page.waitForTimeout(3500);
+  assert.deepEqual([...new Set(asked.map((a) => a.url.hostname))], ["hi-ob.com"]);
+  const notes = asked.filter((a) => a.url.pathname === "/api/track-view"); assert.equal(notes.length, quiet ? 0 : 1);
+  for (const n of notes) { assert.deepEqual(Object.keys(JSON.parse(n.body)).sort(), ["eventId", "eventName", "eventSourceUrl"]); }
+  assert.deepEqual(asked.filter((a) => /shop\.kr/.test(a.url.href + a.body)).map((a) => a.url.pathname), ["/first/ask"]);
+} finally { await page.close(); } } });

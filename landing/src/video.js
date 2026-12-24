@@ -1,5 +1,5 @@
 // 그리기와 전달만 한다. 접수 판단은 서버의 Rust가 한다.
-import "./analytics.mjs";
+import "./visit.mjs";
 import { uid } from "./uid.mjs";
 const $ = (id) => document.getElementById(id);
 const count = (event) => (window.dataLayer = window.dataLayer || []).push({ event });
