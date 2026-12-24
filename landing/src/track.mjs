@@ -3,7 +3,7 @@ import { uid } from "./uid.mjs";
 import { ask } from "./track-ask.mjs";
 // 모든 공개 페이지가 같이 쓰는 측정 파일. 무엇을 보낼지는 Rust 표가 정하고, 여기서는 듣고 전하기만 한다.
 // 동의하기 전에는 아무것도 싣지도 보내지도 않는다. 그 사이의 행동은 이 페이지 안에만 두었다가, 동의하면 보낸다.
-const SITE = RULES.cookie.domain, PIXEL = "1715625702927911", GTM = "GTM-P74PV945";
+const SITE = RULES.cookie.domain, PIXEL = "1715625702927911", GTM = "GTM-P74PV945", GA = "G-ZSRNLEWD1F";
 const act = Object.fromEntries(RULES.acts.map((a) => [a.key, a]));
 const here = () => place(location.hostname, location.pathname);
 const refused = Boolean(navigator.globalPrivacyControl);
@@ -51,7 +51,8 @@ function tell({ key, id, product, page, title, more, who, server }) {
   const facts = { event_id: id, event_name: a.meta, action_source: "website", event_source_url: page, page_location: page, page_title: title, page_path: new URL(page).pathname, content_name: name, product, ...more };
   const tag = more?.kind === "kakao" ? "kakao_chat_click" : a.tag;
   if (tag) window.dataLayer.push({ ...facts, event: tag, ...(key === "half" && { scroll_threshold: RULES.half }) });
-  else gtag("event", a.google, facts);
+  // 태그 매니저에 태그가 없는 행동은 받을 곳을 적어야 도착한다.
+  else if (a.google) gtag("event", a.google, { ...facts, send_to: GA });
   if (a.server && server !== false) fetch(`${location.hostname === SITE ? "" : `https://${SITE}`}/api/track-view`, {
     method: "POST", mode: location.hostname === SITE ? "same-origin" : "no-cors", keepalive: true, headers: { "content-type": "text/plain" },
     body: JSON.stringify({ eventSourceUrl: page, eventId: id, eventName: a.meta, contentName: name, fbp, fbc, ...who }),
