@@ -73,3 +73,11 @@ test("HIOB sells the first film: its own details stand at the foot of this page,
   assert.doesNotMatch(html, /부림트레이딩|481-54-00634|박청운/);
   assert.doesNotMatch(build, /<!-- BIZ -->/);
 });
+test("order letters go to the support address, and the public repository holds no private mailbox", async () => {
+  const { lettersReady } = await import("./video/letters.mjs");
+  const toml = await readFile(new URL("./wrangler.toml", import.meta.url), "utf8");
+  assert.equal(lettersReady(toml), true);
+  assert.match(toml, /^OWNER_MAIL = "support@hi-ob\.com"$/m);
+  assert.match(toml, /^ORDER_FROM = "order@hi-ob\.com"$/m);
+  assert.doesNotMatch(toml, /@gmail\.com/);
+});

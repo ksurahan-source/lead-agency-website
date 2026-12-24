@@ -13,7 +13,7 @@ pub struct Pack { pub name: String, pub won: u32, pub films: u32, pub what: Stri
 #[serde(deny_unknown_fields)]
 pub struct Offer { pub first: First, pub packs: Vec<Pack>, pub undecided: Vec<String>, pub consult: Option<String>, /// 하단에 보여야 하는 사업자등록번호
     #[serde(default)] pub seller: String }
-const NAMES: [(&str, &str); 13] = [("won", "첫 편 값"), ("times", "업체당 횟수"), ("seconds", "영상 길이"), ("days", "납품일"), ("edits", "수정 횟수"), ("packs", "묶음 편수"), ("pay", "결제 시점"), ("reply", "연락 기한"), ("months", "개인정보 보관 기간"), ("letter", "접수 알림 받을 메일"), ("privacy", "개인정보처리방침에 이 접수 넣기"), ("refund", "취소와 환불 조건"), ("seller", "판매 주체(하단 사업자 정보)")];
+const NAMES: [(&str, &str); 13] = [("won", "첫 편 값"), ("times", "업체당 횟수"), ("seconds", "영상 길이"), ("days", "납품일"), ("edits", "수정 횟수"), ("packs", "묶음 편수"), ("pay", "결제 시점"), ("reply", "연락 기한"), ("months", "개인정보 보관 기간"), ("letter", "접수 알림 메일이 도착하는지 확인"), ("privacy", "개인정보처리방침에 이 접수 넣기"), ("refund", "취소와 환불 조건"), ("seller", "판매 주체(하단 사업자 정보)")];
 impl Offer {
     /// 대표가 아직 정하지 않은 값의 이름
     pub fn open(&self) -> Vec<&str> { self.undecided.iter().map(|u| NAMES.iter().find(|n| n.0 == u).map_or(u.as_str(), |n| n.1)).collect() }
