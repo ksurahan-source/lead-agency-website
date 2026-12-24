@@ -11,7 +11,8 @@ const test = (name, fn) => { if (turnOf++ % PARTS === PART) run(name, fn); };
 const SHOTS = process.env.SHOTS;
 before(async () => { site = await start(); browser = await chromium.launch({ executablePath: process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--autoplay-policy=no-user-gesture-required"] }); });
 after(async () => { await browser?.close(); site?.close(); });
-async function open(options = {}) { const page = await browser.newPage(options); page.errors = []; page.on("pageerror", (e) => page.errors.push(String(e))); page.on("console", (m) => m.type() === "error" && page.errors.push(m.text())); await page.goto(`${site.origin}/first`); return page; }
+const answered = () => localStorage.setItem("hiob-cookies", "no");
+async function open(options = {}) { const page = await browser.newPage(options); await page.addInitScript(answered); page.errors = []; page.on("pageerror", (e) => page.errors.push(String(e))); page.on("console", (m) => m.type() === "error" && page.errors.push(m.text())); await page.goto(`${site.origin}/first`); return page; }
 const settle = (page) => page.evaluate(async () => { for (const c of document.querySelectorAll(".card")) { c.scrollIntoView({ block: "center" }); await new Promise((r) => setTimeout(r, 60)); c.classList.add("on"); } document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* 끝이 없는 움직임 */ } }); scrollTo(0, 0); await new Promise((r) => setTimeout(r, 700)); });
 
 for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]]) test(`nothing spills, is cut or is too small to press at ${width}`, async () => {
@@ -87,12 +88,22 @@ test("the deck prints with its words, and high contrast shows the field", async 
 
 // 마지막 개선
 test("nothing moves under the thumb on a slow phone", async () => { for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) { const c = await browser.newContext({ viewport: size, deviceScaleFactor: 2 }); try { const p = await c.newPage(), d = await c.newCDPSession(p); await d.send("Network.enable"); await d.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 90000 }); await d.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await p.addInitScript(() => { window.moved = 0; window.what = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.hadRecentInput) return; window.moved += e.value; window.what.push(`${Math.round(e.startTime)}ms ${e.value.toFixed(3)}`, ...e.sources.map((s) => `${s.node?.id || s.node?.className || s.node?.nodeName} ${s.previousRect.y}+${s.previousRect.height} → ${s.currentRect.y}+${s.currentRect.height}`)); })).observe({ type: "layout-shift", buffered: true }); }); await p.goto(`${site.origin}/first`); await p.waitForTimeout(3000); const [moved, what] = await p.evaluate(() => [window.moved, window.what]); assert.ok(moved < 0.05, `${size.width}: ${moved} ${what.join(" | ")}`); } finally { await c.close(); } } });
-test("an order sends the contact to HIOB only: no outside tag loads, and the visit note carries no contact", async () => { for (const quiet of [false, true]) { const page = await browser.newPage(), asked = []; try {
-  await page.addInitScript((q) => { Object.defineProperty(navigator, "globalPrivacyControl", { value: q }); }, quiet);
-  page.on("request", (q) => asked.push({ url: new URL(q.url()), body: q.postData() || "" })); await asLive(page);
-  await page.fill("#product", "shop.kr"); await page.fill("#reach", `visit-${quiet}@shop.kr`); await page.check("#agree"); await page.click("#form .go"); await page.waitForSelector("#got:not([hidden])"); await page.waitForTimeout(3500);
-  assert.deepEqual([...new Set(asked.map((a) => a.url.hostname))], ["hi-ob.com"]);
-  const notes = asked.filter((a) => a.url.pathname === "/api/track-view"); assert.equal(notes.length, quiet ? 0 : 1);
-  for (const n of notes) { assert.deepEqual(Object.keys(JSON.parse(n.body)).sort(), ["eventId", "eventName", "eventSourceUrl"]); }
-  assert.deepEqual(asked.filter((a) => /shop\.kr/.test(a.url.href + a.body)).map((a) => a.url.pathname), ["/first/ask"]);
-} finally { await page.close(); } } });
+async function visitor(quiet = false) { const page = await browser.newPage({ viewport: { width: 375, height: 700 } }), asked = []; await page.addInitScript((q) => { Object.defineProperty(navigator, "globalPrivacyControl", { value: q }); }, quiet); page.on("request", (q) => asked.push({ host: new URL(q.url()).hostname, path: new URL(q.url()).pathname, body: q.postData() || "" })); await asLive(page); return { page, asked, outside: () => asked.filter((a) => a.host !== "hi-ob.com"), notes: () => asked.filter((a) => a.path === "/api/track-view").map((a) => JSON.parse(a.body)) }; }
+async function orders(page, reach) { await page.fill("#product", "shop.kr"); await page.fill("#reach", reach); await page.check("#agree"); await page.click("#form .go"); await page.waitForSelector("#got:not([hidden])"); await page.waitForTimeout(300); }
+test("saying yes to cookies tells Meta of the visit and of the order", async () => { const v = await visitor(); try {
+  await v.page.waitForSelector("#cookies:not([hidden])"); assert.deepEqual([v.outside(), v.notes()], [[], []], "대답하기 전에 보냈다");
+  await v.page.click("#cookies-yes"); assert.equal(await v.page.isVisible("#cookies"), false); await v.page.waitForTimeout(300);
+  assert.deepEqual([...new Set(v.outside().map((a) => a.host))].sort(), ["connect.facebook.net", "www.googletagmanager.com"]); assert.deepEqual(v.notes().map((n) => n.eventName), ["PageView"]);
+  await orders(v.page, "010-2222-3333 yes@shop.kr"); const lead = v.notes()[1]; assert.equal(lead.eventName, "Lead"); assert.equal(lead.phone, "010-2222-3333"); assert.equal(lead.email, "yes@shop.kr");
+  const px = await v.page.evaluate(() => fbq.queue.map((a) => [...a])); const said = px.find((a) => a[1] === "Lead"); assert.equal(said[3].eventID, lead.eventId, "두 번 세지 않게 번호가 같아야 한다");
+  await v.page.reload(); await v.page.waitForTimeout(400); assert.equal(await v.page.isVisible("#cookies"), false, "다시 묻는다"); assert.equal(v.notes().length, 3);
+} finally { await v.page.close(); } });
+test("saying no, or a browser that says no, sends nothing out and still takes the order", async () => { for (const quiet of [false, true]) { const v = await visitor(quiet); try {
+  if (quiet) assert.equal(await v.page.isVisible("#cookies"), false); else await v.page.click("#cookies-no");
+  await orders(v.page, `no-${quiet}@shop.kr`); assert.deepEqual([v.outside(), v.notes()], [[], []]);
+} finally { await v.page.close(); } } });
+test("the answer can be changed at the foot, and an order made before the yes is told after it", async () => { const v = await visitor(); try {
+  await orders(v.page, "late@shop.kr"); assert.deepEqual(v.notes(), []); await v.page.click("#cookies-yes"); await v.page.waitForTimeout(300); assert.deepEqual(v.notes().map((n) => n.eventName), ["PageView", "Lead"]);
+  await v.page.click("#cookies-again"); await v.page.waitForSelector("#cookies:not([hidden])"); await Promise.all([v.page.waitForNavigation(), v.page.click("#cookies-no")]); const had = v.outside().length; await v.page.waitForTimeout(400); assert.equal(v.outside().length, had, "거절한 뒤에도 보낸다");
+} finally { await v.page.close(); } });
+test("both answers are equally easy to press, and the question covers neither the film nor the button for good", async () => { for (const width of [320, 375, 1440]) { const page = await browser.newPage({ viewport: { width, height: 700 } }); try { await page.goto(`${site.origin}/first`); await page.waitForSelector("#cookies:not([hidden])"); const [y, n, box] = await Promise.all(["#cookies-yes", "#cookies-no", "#cookies"].map((q) => page.locator(q).boundingBox())); assert.ok(Math.abs(y.height - n.height) < 1 && n.height >= 44 && Math.abs(y.width - n.width) < 1, "크기가 다르다"); assert.ok(box.height <= 300 && box.x >= 0 && box.x + box.width <= width, JSON.stringify(box)); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); } finally { await page.close(); } } });

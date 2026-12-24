@@ -81,11 +81,6 @@ test("order letters go to the support address, and the public repository holds n
   assert.match(toml, /^ORDER_FROM = "order@hi-ob\.com"$/m);
   assert.doesNotMatch(toml, /@gmail\.com/);
 });
-test("the browser itself refuses outside tags on the order page, and the homepage keeps its own", async () => {
-  const w = world(), policy = async (path) => (await worker.fetch(new Request(`https://hi-ob.com${path}`), w.env, { waitUntil() {} })).headers.get("Content-Security-Policy");
-  for (const path of ["/first", "/first?fbclid=x"]) assert.doesNotMatch(await policy(path), /facebook|google|doubleclick|run\.app|\.on\.aws/);
-  assert.match(await policy("/"), /connect\.facebook\.net/);
-});
 test("the order page carries the one HIOB logo", async () => {
   const [page, logo, built] = await Promise.all(["./video/page.html", "./src/logo.html", "./dist-draft/first.html"].map((f) => readFile(new URL(f, import.meta.url), "utf8")));
   assert.match(page, /<a class="mark"[^>]*><!-- LOGO --><\/a>/); assert.ok(built.includes(logo.trim()));

@@ -4,10 +4,6 @@ import { takeOrder, tidy } from "./video-order.mjs";
 const CONTENT_SECURITY_POLICY =
   "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.facebook.com https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://ad.doubleclick.net; media-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://www.google.com https://ad.doubleclick.net https://cloudflareinsights.com https://bded8a3c6ae-1-1053047382554.us-central1.run.app/events https://e1-0850197d5e074be58352ddc860645af6.ecs.us-east-1.on.aws/events; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 
-// 접수 페이지는 연락처를 받으므로 바깥 태그를 브라우저가 막게 한다.
-const ORDER_PAGE_POLICY =
-  "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
-
 function applySecurityHeaders(headers) {
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -63,7 +59,6 @@ const landingWorker = {
       await env.ASSETS.fetch(new Request(url, request)),
     );
     const headers = applySecurityHeaders(new Headers(response.headers));
-    if (url.pathname === "/first.html") headers.set("Content-Security-Policy", ORDER_PAGE_POLICY);
     const fingerprinted =
       /-[a-f0-9]{12}\.(js|css|jpg|png|mp4|m4a|vtt)$/.test(url.pathname) ||
       /^\/site\/chunks\/[\w-]+-[A-Z0-9]{8}\.js$/.test(url.pathname);

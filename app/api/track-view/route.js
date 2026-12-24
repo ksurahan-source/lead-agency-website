@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getRequestContext } from '@cloudflare/next-on-pages';
-import { resolveFbc } from '@/lib/metaAttribution';
+import { FBP_COOKIE_NAME, getCookieFromString, resolveFbc } from '@/lib/metaAttribution';
+import { hashedContact } from '@/lib/metaContact';
 
 export const runtime = 'edge';
 
@@ -18,13 +19,15 @@ export async function POST(request) {
     const {
       eventSourceUrl,
       fbc: clientFbc,
-      fbp,
+      fbp: clientFbp,
       fbclid,
       eventId,
       eventName = 'PageView',
       contentName,
       value,
       currency = 'KRW',
+      email,
+      phone,
     } = body;
 
     const clientIp = request.headers.get('CF-Connecting-IP')
@@ -37,6 +40,10 @@ export async function POST(request) {
       pageUrl: eventSourceUrl,
       referer: request.headers.get('referer'),
     });
+
+    const fbp = getCookieFromString(request.headers.get('cookie'), FBP_COOKIE_NAME) || clientFbp;
+    // A contact comes only with an order whose sender agreed to cookies, and leaves only hashed.
+    const contact = eventName === 'Lead' ? await hashedContact({ email, phone }) : {};
 
     const env = getEnv();
     const PIXEL_ID = env.META_PIXEL_ID || '1715625702927911';
@@ -62,6 +69,7 @@ export async function POST(request) {
           ...(fbp && { fbp }),
           ...(clientIp && { client_ip_address: clientIp }),
           ...(userAgent && { client_user_agent: userAgent }),
+          ...contact,
         },
         custom_data: Object.fromEntries(
           Object.entries({

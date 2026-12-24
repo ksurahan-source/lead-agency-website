@@ -1,5 +1,5 @@
 // 그리기와 전달만 한다. 접수 판단은 서버의 Rust가 한다.
-import "./visit.mjs";
+import { ordered } from "./cookies.mjs";
 import { uid } from "./uid.mjs";
 const $ = (id) => document.getElementById(id);
 const count = (event) => (window.dataLayer = window.dataLayer || []).push({ event });
@@ -117,6 +117,6 @@ form.addEventListener("submit", async (event) => {
     const answer = await r.json();
     if (!r.ok || answer.id !== id) return say(answer.error?.field, answer.error?.say || "접수를 확인하지 못했어요. 다시 눌러 주세요.");
     $("got-reach").textContent = answer.reach; $("got-id").textContent = id.slice(0, 8).toUpperCase();
-    form.hidden = true; follow.remove(); $("turn").hidden = true; $("o").textContent = "이제 히옵 차례입니다"; document.querySelectorAll(".start").forEach((s) => (s.hidden = true)); $("got").hidden = false; $("got").focus({ preventScroll: true }); $("got").scrollIntoView({ block: "center" }); count("video_order");
+    form.hidden = true; follow.remove(); $("turn").hidden = true; $("o").textContent = "이제 히옵 차례입니다"; document.querySelectorAll(".start").forEach((s) => (s.hidden = true)); $("got").hidden = false; $("got").focus({ preventScroll: true }); $("got").scrollIntoView({ block: "center" }); count("video_order"); ordered(id, answer.reach);
   } catch { say("", "연결이 끊겼어요. 적으신 내용은 그대로 있으니 다시 눌러 주세요."); } finally { clearTimeout(late); button.disabled = false; button.textContent = label; }
 });
